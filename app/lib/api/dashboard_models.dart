@@ -579,3 +579,140 @@ class SupportSignalItem {
         createdAt: DateTime.parse(json['created_at'] as String),
       );
 }
+
+class AdminAuditEvent {
+  const AdminAuditEvent({
+    required this.id,
+    required this.occurredAt,
+    required this.actionType,
+    required this.outcome,
+    this.actorUserId,
+    this.actorName,
+    this.actorRole,
+    this.targetUserId,
+    this.targetName,
+    this.targetRole,
+    this.childId,
+    this.detail,
+  });
+
+  final String id;
+  final DateTime occurredAt;
+  final String actionType;
+  final String outcome;
+  final String? actorUserId;
+  final String? actorName;
+  final String? actorRole;
+  final String? targetUserId;
+  final String? targetName;
+  final String? targetRole;
+  final String? childId;
+  final String? detail;
+
+  factory AdminAuditEvent.fromJson(Map<String, dynamic> json) =>
+      AdminAuditEvent(
+        id: json['id'] as String,
+        occurredAt: DateTime.parse(json['occurred_at'] as String),
+        actionType: json['action_type'] as String,
+        outcome: json['outcome'] as String,
+        actorUserId: json['actor_user_id'] as String?,
+        actorName: json['actor_name'] as String?,
+        actorRole: json['actor_role'] as String?,
+        targetUserId: json['target_user_id'] as String?,
+        targetName: json['target_name'] as String?,
+        targetRole: json['target_role'] as String?,
+        childId: json['child_id'] as String?,
+        detail: json['detail'] as String?,
+      );
+}
+
+class AdminAuditPage {
+  const AdminAuditPage({
+    required this.items,
+    required this.total,
+    required this.limit,
+    required this.offset,
+    required this.hasMore,
+  });
+
+  final List<AdminAuditEvent> items;
+  final int total;
+  final int limit;
+  final int offset;
+  final bool hasMore;
+
+  factory AdminAuditPage.fromJson(Map<String, dynamic> json) => AdminAuditPage(
+    items: [
+      for (final entry in (json['items'] as List? ?? const []))
+        AdminAuditEvent.fromJson(entry as Map<String, dynamic>),
+    ],
+    total: (json['total'] as num?)?.toInt() ?? 0,
+    limit: (json['limit'] as num?)?.toInt() ?? 25,
+    offset: (json['offset'] as num?)?.toInt() ?? 0,
+    hasMore: json['has_more'] == true,
+  );
+}
+
+class ContentVersionItem {
+  const ContentVersionItem({
+    required this.source,
+    required this.activity,
+    required this.activityVersion,
+    required this.contentVersion,
+    required this.status,
+    required this.locales,
+    required this.hasApprovedLocales,
+    required this.hasAssets,
+    required this.readyToPublish,
+    this.id,
+    this.createdAt,
+    this.approvedBy,
+    this.approvedByName,
+    this.approvedAt,
+    this.approvalNote,
+    this.publishedBy,
+    this.publishedByName,
+    this.publishedAt,
+  });
+
+  final String? id;
+  final String source;
+  final String activity;
+  final String activityVersion;
+  final String contentVersion;
+  final String status;
+  final List<String> locales;
+  final bool hasApprovedLocales;
+  final bool hasAssets;
+  final bool readyToPublish;
+  final DateTime? createdAt;
+  final String? approvedBy;
+  final String? approvedByName;
+  final DateTime? approvedAt;
+  final String? approvalNote;
+  final String? publishedBy;
+  final String? publishedByName;
+  final DateTime? publishedAt;
+
+  factory ContentVersionItem.fromJson(Map<String, dynamic> json) =>
+      ContentVersionItem(
+        id: json['id'] as String?,
+        source: json['source'] as String,
+        activity: json['activity'] as String,
+        activityVersion: json['activity_version'] as String,
+        contentVersion: json['content_version'] as String,
+        status: json['status'] as String,
+        locales: List<String>.from((json['locales'] as List?) ?? const []),
+        hasApprovedLocales: json['has_approved_locales'] == true,
+        hasAssets: json['has_assets'] == true,
+        readyToPublish: json['ready_to_publish'] == true,
+        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+        approvedBy: json['approved_by'] as String?,
+        approvedByName: json['approved_by_name'] as String?,
+        approvedAt: DateTime.tryParse(json['approved_at'] as String? ?? ''),
+        approvalNote: json['approval_note'] as String?,
+        publishedBy: json['published_by'] as String?,
+        publishedByName: json['published_by_name'] as String?,
+        publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      );
+}

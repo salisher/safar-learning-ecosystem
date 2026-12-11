@@ -230,7 +230,7 @@ def assign_game_to_class(
     teacher_id = _require_teacher(principal)
     cls = _owned_class(db, class_id, teacher_id)
 
-    manifest = get_manifest(body.activity)
+    manifest = get_manifest(body.activity, db=db)
     if manifest is None or RESUMABLE_VERSIONS.get(body.activity) != manifest.activity_version:
         raise HTTPException(
             status_code=422, detail="activity is not available for assigned practice"

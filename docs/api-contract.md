@@ -166,3 +166,19 @@ All staff directory and review-queue listing endpoints strictly require `role ==
 - `POST /users/{user_id}/deactivate`: requires a non-blank written `reason` (`1..500` chars). Locks the target user row (`FOR UPDATE`), blocks self-deactivation (`409`), blocks deactivating the last active administrator (`409`), rejects non-staff accounts (`422`), and rejects already-deactivated accounts (`409`). Atomically sets `is_active = false`, revokes all active `refresh_tokens`, invalidates any unused `otp_codes` for that phone, and writes a `deactivated` row to `staff_audit_events`. Existing access tokens, refresh tokens, and OTP sign-ins are rejected immediately (`401`).
 - `GET /users/{user_id}/audit`: returns the newest-first lifecycle audit trail (`created`, `deactivated`) with actor ID/name, reason, and timestamp (`404` for unknown or non-staff accounts).
 - Review queues: `GET /safety-flags` and `GET /support-signals` (admin-only, bounded via `limit` `1..200`, default `50`), plus `PATCH /safety-flags/{flag_id}` and `PATCH /support-signals/{signal_id}` (per-child `Access.CLINICAL` recorded in `access_log` with reviewer audit details).
+
+## Admin Extensions: Access Audit Explorer (AD01) & Content Review (AD02)
+
+All `/admin/*` endpoints strictly require `role == "admin"` (`403` for guardians, teachers, and therapists; `401` unauthenticated).
+
+- **Access Audit Explorer (AD01):**
+  - `GET /admin/audit-events`: unified newest-first read-only explorer over care-team grants & revocations (`care_team_grants`), staff account creations & deactivations (`staff_audit_events`), and per-child access logs (`access_log`).
+  - Supports filters: `action_type` (`grant_created | grant_revoked | staff_created | staff_deactivated | child_access`), `staff_user_id`, `child_id`, `date_from`, `date_to` (`422` if `date_from > date_to`), and bounded pagination (`limit` `1..100` default `25`, `offset >= 0`).
+  - Privacy-hardened: returns actor/target display names and opaque child IDs only; phone numbers, child names, and dates of birth are never exposed.
+- **Activity Content Review & Publishing (AD02):**
+  - `GET /admin/content-versions`: lists built-in bundled manifests (`source: "builtin"`, e.g. `2026.12.1`) and database-managed versions (`activity_content_versions`, `source: "managed"`) with optional `activity` and `status` (`draft | approved | published`) filters plus readiness flags (`has_approved_locales`, `has_assets`, `ready_to_publish`).
+  - `POST /admin/content-versions`: creates a `draft` version for a playable activity (`stars_not_clouds`, `watch_the_pond`, `which_word`, `copy_the_pattern`), cloning the current manifest's timing/assets/trial schema unless overridden, with strict `409` duplicate protection on `(activity, content_version)`.
+  - `POST /admin/content-versions/{version_id}/approve`: requires a non-blank `note` (`1..500` chars) and verified approved locales (`en`, `ur`, `ur-Latn`) and assets (`409` if incomplete or already published). Records `approved_by`, `approved_at`, and `approval_note`.
+  - `POST /admin/content-versions/{version_id}/publish`: row-locked (`FOR UPDATE`), requires `status == "approved"` with complete locales and assets (`409` if still draft or already published; DB `CHECK` constraint prevents bypassing approval). Published rows are immutable (`409` on any subsequent mutation).
+  - Catalog integration: `GET /catalog/activities[/{activity}]`, `POST /activity-runs`, and `POST /children/{id}/assignments` resolve the newest DB-published version for an activity when present, while built-in `2026.12.1` and earlier published versions remain permanently fetchable by `?content_version=<ver>` so in-progress runs stay pinned to the version they started with.
+

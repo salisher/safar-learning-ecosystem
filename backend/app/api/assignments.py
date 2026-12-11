@@ -23,11 +23,14 @@ def _assignment_role(principal: Principal, *allowed: str) -> None:
 
 
 @router.get("/practice-games", response_model=list[ActivityManifestOut])
-def practice_games(principal: Principal = Depends(current_principal)) -> list[ActivityManifestOut]:
+def practice_games(
+    principal: Principal = Depends(current_principal),
+    db: Session = Depends(get_db),
+) -> list[ActivityManifestOut]:
     _assignment_role(principal, "teacher")
     return [
         manifest
-        for manifest in list_current_manifests()
+        for manifest in list_current_manifests(db=db)
         if RESUMABLE_VERSIONS.get(manifest.activity) == manifest.activity_version
     ]
 
@@ -64,7 +67,7 @@ def assign_game(
     )
     if grant is None:
         raise HTTPException(status_code=403, detail="teacher sharing is unavailable")
-    manifest = get_manifest(body.activity)
+    manifest = get_manifest(body.activity, db=db)
     if manifest is None or RESUMABLE_VERSIONS.get(body.activity) != manifest.activity_version:
         raise HTTPException(
             status_code=422, detail="activity is not available for assigned practice"

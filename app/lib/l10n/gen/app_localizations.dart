@@ -2815,6 +2815,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Child ID: {id}'**
   String adminChildRef(String id);
+
+  /// No description provided for @adminTabAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Access history'**
+  String get adminTabAudit;
+
+  /// No description provided for @adminTabContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content review'**
+  String get adminTabContent;
+
+  /// No description provided for @auditActionGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Access granted'**
+  String get auditActionGrant;
+
+  /// No description provided for @auditActionRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Access revoked'**
+  String get auditActionRevoke;
+
+  /// No description provided for @auditActionStaffCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff created'**
+  String get auditActionStaffCreated;
+
+  /// No description provided for @auditActionStaffDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff deactivated'**
+  String get auditActionStaffDeactivated;
+
+  /// No description provided for @auditActionChildAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Child access'**
+  String get auditActionChildAccess;
+
+  /// No description provided for @auditOutcomeGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get auditOutcomeGranted;
+
+  /// No description provided for @auditOutcomeDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get auditOutcomeDenied;
+
+  /// No description provided for @auditOutcomeRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get auditOutcomeRecorded;
+
+  /// No description provided for @auditFilterFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get auditFilterFromDate;
+
+  /// No description provided for @auditFilterToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To date'**
+  String get auditFilterToDate;
+
+  /// No description provided for @auditClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get auditClearFilters;
+
+  /// No description provided for @auditNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit events match these filters.'**
+  String get auditNoEvents;
+
+  /// No description provided for @auditDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit event details'**
+  String get auditDetailTitle;
+
+  /// No description provided for @auditActorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Actor: {name}'**
+  String auditActorLabel(String name);
+
+  /// No description provided for @auditTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {name}'**
+  String auditTargetLabel(String name);
+
+  /// No description provided for @contentNewDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'New draft version'**
+  String get contentNewDraft;
+
+  /// No description provided for @contentVersionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Version (e.g., 2026.12.2)'**
+  String get contentVersionHint;
+
+  /// No description provided for @contentVersionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a version like 2026.12.2.'**
+  String get contentVersionRequired;
+
+  /// No description provided for @contentVersionExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This content version already exists for the activity.'**
+  String get contentVersionExists;
+
+  /// No description provided for @contentStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get contentStatusDraft;
+
+  /// No description provided for @contentStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get contentStatusApproved;
+
+  /// No description provided for @contentStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get contentStatusPublished;
+
+  /// No description provided for @contentSourceBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get contentSourceBuiltin;
+
+  /// No description provided for @contentLocalesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved locales ready'**
+  String get contentLocalesReady;
+
+  /// No description provided for @contentLocalesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved locales missing'**
+  String get contentLocalesMissing;
+
+  /// No description provided for @contentAssetsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets ready'**
+  String get contentAssetsReady;
+
+  /// No description provided for @contentAssetsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets missing'**
+  String get contentAssetsMissing;
+
+  /// No description provided for @contentApproveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get contentApproveButton;
+
+  /// No description provided for @contentApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve content draft'**
+  String get contentApproveTitle;
+
+  /// No description provided for @contentApproveNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval review note'**
+  String get contentApproveNoteHint;
+
+  /// No description provided for @contentApproveNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an approval note before saving.'**
+  String get contentApproveNoteRequired;
+
+  /// No description provided for @contentPublishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get contentPublishButton;
+
+  /// No description provided for @contentPublishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish content version'**
+  String get contentPublishTitle;
+
+  /// No description provided for @contentPublishConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish this approved version? New runs will use it, while active runs continue on their original version.'**
+  String get contentPublishConfirm;
+
+  /// No description provided for @contentNoVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'No content versions match this filter.'**
+  String get contentNoVersions;
 }
 
 class _AppLocalizationsDelegate

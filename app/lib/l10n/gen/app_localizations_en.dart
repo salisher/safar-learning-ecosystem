@@ -1501,4 +1501,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String adminChildRef(String id) {
     return 'Child ID: $id';
   }
+
+  @override
+  String get adminTabAudit => 'Access history';
+
+  @override
+  String get adminTabContent => 'Content review';
+
+  @override
+  String get auditActionGrant => 'Access granted';
+
+  @override
+  String get auditActionRevoke => 'Access revoked';
+
+  @override
+  String get auditActionStaffCreated => 'Staff created';
+
+  @override
+  String get auditActionStaffDeactivated => 'Staff deactivated';
+
+  @override
+  String get auditActionChildAccess => 'Child access';
+
+  @override
+  String get auditOutcomeGranted => 'Granted';
+
+  @override
+  String get auditOutcomeDenied => 'Denied';
+
+  @override
+  String get auditOutcomeRecorded => 'Recorded';
+
+  @override
+  String get auditFilterFromDate => 'From date';
+
+  @override
+  String get auditFilterToDate => 'To date';
+
+  @override
+  String get auditClearFilters => 'Clear filters';
+
+  @override
+  String get auditNoEvents => 'No audit events match these filters.';
+
+  @override
+  String get auditDetailTitle => 'Audit event details';
+
+  @override
+  String auditActorLabel(String name) {
+    return 'Actor: $name';
+  }
+
+  @override
+  String auditTargetLabel(String name) {
+    return 'Target: $name';
+  }
+
+  @override
+  String get contentNewDraft => 'New draft version';
+
+  @override
+  String get contentVersionHint => 'Version (e.g., 2026.12.2)';
+
+  @override
+  String get contentVersionRequired => 'Write a version like 2026.12.2.';
+
+  @override
+  String get contentVersionExists =>
+      'This content version already exists for the activity.';
+
+  @override
+  String get contentStatusDraft => 'Draft';
+
+  @override
+  String get contentStatusApproved => 'Approved';
+
+  @override
+  String get contentStatusPublished => 'Published';
+
+  @override
+  String get contentSourceBuiltin => 'Built-in';
+
+  @override
+  String get contentLocalesReady => 'Approved locales ready';
+
+  @override
+  String get contentLocalesMissing => 'Approved locales missing';
+
+  @override
+  String get contentAssetsReady => 'Assets ready';
+
+  @override
+  String get contentAssetsMissing => 'Assets missing';
+
+  @override
+  String get contentApproveButton => 'Approve';
+
+  @override
+  String get contentApproveTitle => 'Approve content draft';
+
+  @override
+  String get contentApproveNoteHint => 'Approval review note';
+
+  @override
+  String get contentApproveNoteRequired =>
+      'Write an approval note before saving.';
+
+  @override
+  String get contentPublishButton => 'Publish';
+
+  @override
+  String get contentPublishTitle => 'Publish content version';
+
+  @override
+  String get contentPublishConfirm =>
+      'Publish this approved version? New runs will use it, while active runs continue on their original version.';
+
+  @override
+  String get contentNoVersions => 'No content versions match this filter.';
 }

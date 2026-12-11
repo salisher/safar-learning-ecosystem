@@ -1497,6 +1497,124 @@ class AppLocalizationsUr extends AppLocalizations {
   String adminChildRef(String id) {
     return 'بچے کا آئی ڈی: $id';
   }
+
+  @override
+  String get adminTabAudit => 'رسائی کی تاریخ';
+
+  @override
+  String get adminTabContent => 'مواد کا جائزہ';
+
+  @override
+  String get auditActionGrant => 'رسائی دی گئی';
+
+  @override
+  String get auditActionRevoke => 'رسائی ختم کی گئی';
+
+  @override
+  String get auditActionStaffCreated => 'عملہ شامل کیا گیا';
+
+  @override
+  String get auditActionStaffDeactivated => 'عملہ غیر فعال کیا گیا';
+
+  @override
+  String get auditActionChildAccess => 'بچے تک رسائی';
+
+  @override
+  String get auditOutcomeGranted => 'منظور';
+
+  @override
+  String get auditOutcomeDenied => 'مسترد';
+
+  @override
+  String get auditOutcomeRecorded => 'محفوظ';
+
+  @override
+  String get auditFilterFromDate => 'شروع کی تاریخ';
+
+  @override
+  String get auditFilterToDate => 'آخری تاریخ';
+
+  @override
+  String get auditClearFilters => 'فلٹر صاف کریں';
+
+  @override
+  String get auditNoEvents => 'ان فلٹرز کے مطابق کوئی آڈٹ ریکارڈ نہیں۔';
+
+  @override
+  String get auditDetailTitle => 'آڈٹ ریکارڈ کی تفصیل';
+
+  @override
+  String auditActorLabel(String name) {
+    return 'کارروائی کنندہ: $name';
+  }
+
+  @override
+  String auditTargetLabel(String name) {
+    return 'متعلقہ فرد: $name';
+  }
+
+  @override
+  String get contentNewDraft => 'نیا مسودہ ورژن';
+
+  @override
+  String get contentVersionHint => 'ورژن (مثلاً: 2026.12.2)';
+
+  @override
+  String get contentVersionRequired => '2026.12.2 جیسا ورژن لکھیں۔';
+
+  @override
+  String get contentVersionExists =>
+      'اس سرگرمی کے لیے یہ ورژن پہلے سے موجود ہے۔';
+
+  @override
+  String get contentStatusDraft => 'مسودہ';
+
+  @override
+  String get contentStatusApproved => 'منظور شدہ';
+
+  @override
+  String get contentStatusPublished => 'شائع شدہ';
+
+  @override
+  String get contentSourceBuiltin => 'بنیادی';
+
+  @override
+  String get contentLocalesReady => 'منظور شدہ زبانیں تیار';
+
+  @override
+  String get contentLocalesMissing => 'منظور شدہ زبانیں نامکمل';
+
+  @override
+  String get contentAssetsReady => 'وسائل تیار';
+
+  @override
+  String get contentAssetsMissing => 'وسائل نامکمل';
+
+  @override
+  String get contentApproveButton => 'منظور کریں';
+
+  @override
+  String get contentApproveTitle => 'مواد کا مسودہ منظور کریں';
+
+  @override
+  String get contentApproveNoteHint => 'منظوری کا جائزہ نوٹ';
+
+  @override
+  String get contentApproveNoteRequired =>
+      'محفوظ کرنے سے پہلے منظوری کا نوٹ لکھیں۔';
+
+  @override
+  String get contentPublishButton => 'شائع کریں';
+
+  @override
+  String get contentPublishTitle => 'مواد کا ورژن شائع کریں';
+
+  @override
+  String get contentPublishConfirm =>
+      'کیا یہ منظور شدہ ورژن شائع کریں؟ نئی مشقیں اس ورژن پر چلیں گی جبکہ جاری مشقیں اپنے اصل ورژن پر رہیں گی۔';
+
+  @override
+  String get contentNoVersions => 'اس فلٹر کے مطابق کوئی ورژن موجود نہیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -3008,4 +3126,123 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String adminChildRef(String id) {
     return 'Bachay ka ID: $id';
   }
+
+  @override
+  String get adminTabAudit => 'Rasai ki tareekh';
+
+  @override
+  String get adminTabContent => 'Mawad ka jaiza';
+
+  @override
+  String get auditActionGrant => 'Rasai di gayi';
+
+  @override
+  String get auditActionRevoke => 'Rasai khatam ki gayi';
+
+  @override
+  String get auditActionStaffCreated => 'Amla shamil kiya gaya';
+
+  @override
+  String get auditActionStaffDeactivated => 'Amla ghair faal kiya gaya';
+
+  @override
+  String get auditActionChildAccess => 'Bachay tak rasai';
+
+  @override
+  String get auditOutcomeGranted => 'Manzoor';
+
+  @override
+  String get auditOutcomeDenied => 'Mustarad';
+
+  @override
+  String get auditOutcomeRecorded => 'Mehfooz';
+
+  @override
+  String get auditFilterFromDate => 'Shuru ki tareekh';
+
+  @override
+  String get auditFilterToDate => 'Aakhri tareekh';
+
+  @override
+  String get auditClearFilters => 'Filters saaf karein';
+
+  @override
+  String get auditNoEvents => 'In filters ke mutabiq koi audit record nahi.';
+
+  @override
+  String get auditDetailTitle => 'Audit record ki tafseel';
+
+  @override
+  String auditActorLabel(String name) {
+    return 'Karrawai kuninda: $name';
+  }
+
+  @override
+  String auditTargetLabel(String name) {
+    return 'Mutalliqa fard: $name';
+  }
+
+  @override
+  String get contentNewDraft => 'Naya draft version';
+
+  @override
+  String get contentVersionHint => 'Version (maslan: 2026.12.2)';
+
+  @override
+  String get contentVersionRequired => '2026.12.2 jaisa version likhein.';
+
+  @override
+  String get contentVersionExists =>
+      'Is sargarmi ke liye yeh version pehlay se mojood hai.';
+
+  @override
+  String get contentStatusDraft => 'Draft';
+
+  @override
+  String get contentStatusApproved => 'Manzoor shuda';
+
+  @override
+  String get contentStatusPublished => 'Shaya shuda';
+
+  @override
+  String get contentSourceBuiltin => 'Bunyadi';
+
+  @override
+  String get contentLocalesReady => 'Manzoor shuda zubanein tayyar';
+
+  @override
+  String get contentLocalesMissing => 'Manzoor shuda zubanein namukammal';
+
+  @override
+  String get contentAssetsReady => 'Assets tayyar';
+
+  @override
+  String get contentAssetsMissing => 'Assets namukammal';
+
+  @override
+  String get contentApproveButton => 'Manzoor karein';
+
+  @override
+  String get contentApproveTitle => 'Mawad ka draft manzoor karein';
+
+  @override
+  String get contentApproveNoteHint => 'Manzoori ka jaiza note';
+
+  @override
+  String get contentApproveNoteRequired =>
+      'Mehfooz karnay se pehlay manzoori ka note likhein.';
+
+  @override
+  String get contentPublishButton => 'Shaya karein';
+
+  @override
+  String get contentPublishTitle => 'Mawad ka version shaya karein';
+
+  @override
+  String get contentPublishConfirm =>
+      'Kya yeh manzoor shuda version shaya karein? Nayi mashqein is version par chalengi jabke jaari mashqein apnay asal version par rahengi.';
+
+  @override
+  String get contentNoVersions =>
+      'Is filter ke mutabiq koi version mojood nahi.';
 }

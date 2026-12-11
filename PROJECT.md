@@ -434,6 +434,20 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Notes/gotchas:
 ```
 
+### 2026-12-11 (AD01 + AD02: admin access audit explorer and versioned content review & publishing)
+- Built:
+  - **AD01 (Access audit explorer):**
+    - Added admin-only `GET /admin/audit-events` (`backend/app/api/admin_audit.py`, `backend/app/schemas/admin_audit.py`) aggregating care-team grants & revocations (`care_team_grants`), staff lifecycle events (`staff_audit_events`), and per-child access checks (`access_log`) with filters (`action_type`, `staff_user_id`, `child_id`, `date_from`, `date_to`) and bounded pagination (`limit` 1..100, `offset`). Never exposes phone numbers or child names/DOBs.
+    - Added **Access history** tab (`AdminAuditTab` in `app/lib/ui/admin_extensions_tabs.dart`, wired into `app/lib/ui/admin_workspace.dart`) with action chips, date pickers, pagination, and event detail dialogs.
+  - **AD02 (Activity content review & publishing):**
+    - Added `ActivityContentVersion` (`activity_content_versions` in `backend/app/models/content.py`) and Alembic migration `d7a9f2e41c6b` (with DB `CHECK` constraints enforcing valid statuses and requiring approval before publish).
+    - Added admin-only `GET/POST /admin/content-versions`, `POST /admin/content-versions/{id}/approve`, and row-locked `POST /admin/content-versions/{id}/publish` (`backend/app/api/content_review.py`, `backend/app/schemas/content_review.py`), enforcing non-blank approval notes, complete locales (`en`, `ur`, `ur-Latn`) and assets, and immutability once published (`409`).
+    - Integrated DB-published versions into `backend/app/catalog/{manifests,week1}.py`, `backend/app/api/{catalog,activity_runs,assignments,classes}.py`, and `backend/app/schemas/activity_runs.py` so new runs resolve the latest published version while earlier active runs remain pinned to their starting version (`2026.12.1` always stays immutable).
+    - Added **Content review** tab (`AdminContentReviewTab` in `app/lib/ui/admin_extensions_tabs.dart`) with draft creation, locale/asset readiness indicators, note-gated approval, and confirmed publishing.
+    - Added backend integration tests (`backend/tests/test_admin_extensions_api.py`), Flutter widget tests (`app/test/admin_extensions_test.dart` including Urdu RTL and Roman Urdu LTR at 2× scale), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/{content,__init__}.py`, `backend/alembic/versions/d7a9f2e41c6b_activity_content_versions.py`, `backend/app/catalog/{manifests,week1}.py`, `backend/app/schemas/{admin_audit,content_review,activity_runs}.py`, `backend/app/api/{admin_audit,content_review,catalog,activity_runs,assignments,classes}.py`, `backend/app/main.py`, `backend/tests/test_admin_extensions_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{admin_extensions_tabs,admin_workspace}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/admin_extensions_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: Teacher (`TE01/TE02`) and Therapist (`TH01/TH02`) extensions, plus `B05/F05` (consent-checked audio capture and upload) once the voice pipeline spec is finalized.
+
 ### 2026-12-11 (B04 + F04: admin staff lifecycle, instant token revocation, and review workspace)
 - Built:
   - **B04 (Staff lifecycle and review access):**

@@ -4,12 +4,13 @@ import '../api/api_client.dart';
 import '../api/dashboard_models.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services.dart';
+import 'admin_extensions_tabs.dart';
 import 'color_blocks_page.dart';
 import 'common.dart';
 import 'dashboard_widgets.dart';
 import 'safar_theme.dart';
 
-enum _AdminSection { staff, reviews }
+enum _AdminSection { staff, reviews, audit, content }
 
 enum _ReviewQueueKind { safety, support }
 
@@ -259,13 +260,27 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
               selected: _section == _AdminSection.reviews,
               onSelected: (_) => _selectSection(_AdminSection.reviews),
             ),
+            ChoiceChip(
+              key: const Key('admin-tab-audit'),
+              label: Text(l10n.adminTabAudit),
+              selected: _section == _AdminSection.audit,
+              onSelected: (_) => _selectSection(_AdminSection.audit),
+            ),
+            ChoiceChip(
+              key: const Key('admin-tab-content'),
+              label: Text(l10n.adminTabContent),
+              selected: _section == _AdminSection.content,
+              onSelected: (_) => _selectSection(_AdminSection.content),
+            ),
           ],
         ),
         const SizedBox(height: 16),
-        if (_section == _AdminSection.staff)
-          _buildStaffSection(context, l10n)
-        else
-          _buildReviewsSection(context, l10n),
+        switch (_section) {
+          _AdminSection.staff => _buildStaffSection(context, l10n),
+          _AdminSection.reviews => _buildReviewsSection(context, l10n),
+          _AdminSection.audit => const AdminAuditTab(),
+          _AdminSection.content => const AdminContentReviewTab(),
+        },
       ],
     );
   }

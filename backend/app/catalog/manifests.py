@@ -17,6 +17,10 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.content import ActivityContentVersion
 from app.schemas.catalog import ActivityManifestOut
 
 CURRENT_CONTENT_VERSIONS: dict[str, str] = {
@@ -198,15 +202,80 @@ MANIFESTS: dict[tuple[str, str], dict[str, Any]] = {
 }
 
 
-def current_content_version(activity: str) -> str | None:
+def _manifest_from_db_row(row: ActivityContentVersion) -> ActivityManifestOut:
+    return ActivityManifestOut.model_validate(
+        {
+            "activity": row.activity,
+            "activity_version": row.activity_version,
+            "content_version": row.content_version,
+            "review_status": "approved",
+            "locales": deepcopy(row.locales),
+            "timing": deepcopy(row.timing),
+            "assets": deepcopy(row.assets),
+            "trial_schema": deepcopy(row.trial_schema),
+        }
+    )
+
+
+def _latest_db_published(db: Session, activity: str) -> ActivityContentVersion | None:
+    return db.scalar(
+        select(ActivityContentVersion)
+        .where(
+            ActivityContentVersion.activity == activity,
+            ActivityContentVersion.status == "published",
+        )
+        .order_by(
+            ActivityContentVersion.published_at.desc(),
+            ActivityContentVersion.created_at.desc(),
+            ActivityContentVersion.id,
+        )
+        .limit(1)
+    )
+
+
+def current_content_version(activity: str, db: Session | None = None) -> str | None:
+    if db is not None:
+        row = _latest_db_published(db, activity)
+        if row is not None:
+            return row.content_version
     return CURRENT_CONTENT_VERSIONS.get(activity)
 
 
-def is_known_content_version(activity: str, content_version: str) -> bool:
-    return (activity, content_version) in MANIFESTS
+def is_known_content_version(
+    activity: str, content_version: str, db: Session | None = None
+) -> bool:
+    if (activity, content_version) in MANIFESTS:
+        return True
+    if db is not None:
+        exists = db.scalar(
+            select(ActivityContentVersion.id).where(
+                ActivityContentVersion.activity == activity,
+                ActivityContentVersion.content_version == content_version,
+                ActivityContentVersion.status == "published",
+            )
+        )
+        return exists is not None
+    return False
 
 
-def get_manifest(activity: str, content_version: str | None = None) -> ActivityManifestOut | None:
+def get_manifest(
+    activity: str, content_version: str | None = None, db: Session | None = None
+) -> ActivityManifestOut | None:
+    if db is not None:
+        if content_version is None:
+            row = _latest_db_published(db, activity)
+            if row is not None:
+                return _manifest_from_db_row(row)
+        else:
+            row = db.scalar(
+                select(ActivityContentVersion).where(
+                    ActivityContentVersion.activity == activity,
+                    ActivityContentVersion.content_version == content_version,
+                    ActivityContentVersion.status == "published",
+                )
+            )
+            if row is not None:
+                return _manifest_from_db_row(row)
     version = CURRENT_CONTENT_VERSIONS.get(activity) if content_version is None else content_version
     if version is None:
         return None
@@ -216,10 +285,20 @@ def get_manifest(activity: str, content_version: str | None = None) -> ActivityM
     return ActivityManifestOut.model_validate(deepcopy(raw))
 
 
-def list_current_manifests() -> list[ActivityManifestOut]:
+def list_current_manifests(db: Session | None = None) -> list[ActivityManifestOut]:
+    activities = list(CURRENT_CONTENT_VERSIONS.keys())
+    if db is not None:
+        extra = db.scalars(
+            select(ActivityContentVersion.activity)
+            .where(ActivityContentVersion.status == "published")
+            .distinct()
+        ).all()
+        for act in extra:
+            if act not in activities:
+                activities.append(act)
     items: list[ActivityManifestOut] = []
-    for activity, version in CURRENT_CONTENT_VERSIONS.items():
-        manifest = get_manifest(activity, version)
+    for activity in activities:
+        manifest = get_manifest(activity, None, db=db)
         if manifest is not None:
             items.append(manifest)
     return items

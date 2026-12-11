@@ -286,7 +286,9 @@ void main() {
       await harness.settle(tester);
 
       expect(find.byKey(const ValueKey('safety-flag-flag-1')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('flag-review-flag-1')));
+      final flagReviewBtn = find.byKey(const ValueKey('flag-review-flag-1'));
+      await tester.ensureVisible(flagReviewBtn);
+      await tester.tap(flagReviewBtn);
       await harness.settle(tester);
       await tester.enterText(
         find.byKey(const Key('review-flag-note')),
@@ -297,13 +299,19 @@ void main() {
       expect(find.byKey(const ValueKey('safety-flag-flag-1')), findsNothing);
 
       // Switch to Support signals and confirm pending signal
-      await tester.tap(find.byKey(const Key('admin-queue-support')));
+      final supportQueueBtn = find.byKey(const Key('admin-queue-support'));
+      await tester.ensureVisible(supportQueueBtn);
+      await tester.tap(supportQueueBtn);
       await harness.settle(tester);
       expect(
         find.byKey(const ValueKey('support-signal-sig-1')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const ValueKey('signal-confirm-sig-1')));
+      final confirmSignalBtn = find.byKey(
+        const ValueKey('signal-confirm-sig-1'),
+      );
+      await tester.ensureVisible(confirmSignalBtn);
+      await tester.tap(confirmSignalBtn);
       await harness.settle(tester);
       await tester.tap(find.byKey(const Key('confirm-signal-review')));
       await harness.settle(tester);

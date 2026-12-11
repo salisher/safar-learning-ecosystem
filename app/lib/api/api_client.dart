@@ -480,6 +480,74 @@ class ApiClient {
     ),
   );
 
+  Future<AdminAuditPage> adminAuditEvents({
+    String? actionType,
+    String? staffUserId,
+    String? childId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    int limit = 25,
+    int offset = 0,
+  }) async => AdminAuditPage.fromJson(
+    await _authed(
+      (o) => _dio.get(
+        '/admin/audit-events',
+        queryParameters: {
+          'action_type': ?actionType,
+          'staff_user_id': ?staffUserId,
+          'child_id': ?childId,
+          if (dateFrom != null)
+            'date_from': dateFrom.toIso8601String().split('T').first,
+          if (dateTo != null)
+            'date_to': dateTo.toIso8601String().split('T').first,
+          'limit': limit,
+          'offset': offset,
+        },
+        options: o,
+      ),
+    ),
+  );
+
+  Future<List<ContentVersionItem>> adminContentVersions({
+    String? activity,
+    String? status,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/admin/content-versions',
+        queryParameters: {'activity': ?activity, 'status': ?status},
+        options: o,
+      ),
+    ))
+      ContentVersionItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<ContentVersionItem> createContentDraft({
+    required String activity,
+    required String contentVersion,
+    List<String>? locales,
+  }) async => ContentVersionItem.fromJson(
+    await postJson('/admin/content-versions', {
+      'activity': activity,
+      'content_version': contentVersion,
+      'locales': ?locales,
+    }),
+  );
+
+  Future<ContentVersionItem> approveContentVersion(
+    String versionId, {
+    required String note,
+  }) async => ContentVersionItem.fromJson(
+    await postJson('/admin/content-versions/$versionId/approve', {
+      'note': note,
+    }),
+  );
+
+  Future<ContentVersionItem> publishContentVersion(String versionId) async =>
+      ContentVersionItem.fromJson(
+        await postJson('/admin/content-versions/$versionId/publish', const {}),
+      );
+
   Future<PracticeReview> practiceReview(String childId) async =>
       PracticeReview.fromJson(
         await _authed(
