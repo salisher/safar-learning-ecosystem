@@ -11,6 +11,7 @@ import 'common.dart';
 import 'dashboard_widgets.dart';
 import 'safar_theme.dart';
 import 'teacher_classes_screen.dart';
+import 'teacher_extensions_screens.dart';
 
 class UnconfirmedRoleScreen extends StatefulWidget {
   const UnconfirmedRoleScreen({super.key});
@@ -125,6 +126,20 @@ class _StaffDashboardState extends State<StaffDashboard>
     if (mounted) _refresh();
   }
 
+  Future<void> _openCalendar() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const TeacherCalendarScreen()),
+    );
+    if (mounted) _refresh();
+  }
+
+  Future<void> _openCoverage() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const TeacherCoverageScreen()),
+    );
+    if (mounted) _refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -152,6 +167,25 @@ class _StaffDashboardState extends State<StaffDashboard>
                       key: const Key('teacher-open-classes'),
                       label: l10n.teacherClassesTitle,
                       onPressed: _openClasses,
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          key: const Key('teacher-open-calendar'),
+                          onPressed: _openCalendar,
+                          icon: const Icon(Icons.event_note_outlined),
+                          label: Text(l10n.teacherCalendarTitle),
+                        ),
+                        OutlinedButton.icon(
+                          key: const Key('teacher-open-coverage'),
+                          onPressed: _openCoverage,
+                          icon: const Icon(Icons.fact_check_outlined),
+                          label: Text(l10n.teacherCoverageTitle),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     Text(

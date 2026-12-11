@@ -434,6 +434,20 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Notes/gotchas:
 ```
 
+### 2026-12-11 (TE01 + TE02: teacher assignment calendar/follow-ups and class practice coverage)
+- Built:
+  - **TE01 (Assignment calendar & follow-ups):**
+    - Extended `PracticeAssignment` (`cancelled_at`, `cancelled_by`, `updated_at`) and added append-only `PracticeAssignmentEvent` (`practice_assignment_events`) in `backend/app/models/assignments.py` with Alembic migration `e9b4c1a83f20`.
+    - Filtered cancelled assignments out of `live_assignment`, `assignments_for` (`backend/app/practice_assignments.py`), and pending guardian timeline items (`backend/app/api/history.py`) while keeping completed runs and Week 1 intact.
+    - Added teacher-only `GET /teacher/assignments`, row-locked `PATCH /teacher/assignments/{id}` (reschedule), and `POST /teacher/assignments/{id}/cancel` in `backend/app/api/teacher_extensions.py` & `backend/app/schemas/teacher_extensions.py` (registered in `backend/app/main.py`), re-checking active child grants and `teacher_share` consent on every read and write.
+    - Built `TeacherCalendarScreen` (`app/lib/ui/teacher_extensions_screens.dart`) with All/Upcoming/Past due/Completed/Cancelled filters, reschedule & cancel dialogs, change-history badges, and API reason banners when actions are unavailable.
+  - **TE02 (Class practice coverage):**
+    - Added teacher-only `GET /teacher/practice-coverage` (`backend/app/api/teacher_extensions.py`) aggregating authorized non-cancelled assignments by class, game, and date range with per-assignment deduplicated completions and zero skill scores or learner rankings.
+    - Built `TeacherCoverageScreen` (`app/lib/ui/teacher_extensions_screens.dart`) with class, game, and date filters, completion totals (`X of Y completed`), per-game counts, and a **Needs follow-up** list; linked both screens from `StaffDashboard` (`app/lib/ui/staff_dashboard.dart`).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) strings, backend integration tests (`backend/tests/test_teacher_extensions_api.py`), Flutter widget tests (`app/test/teacher_extensions_test.dart`, including 2× scale RTL/LTR), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/{assignments,__init__}.py`, `backend/alembic/versions/e9b4c1a83f20_assignment_reschedule_cancel_history.py`, `backend/app/practice_assignments.py`, `backend/app/api/{history,teacher_extensions}.py`, `backend/app/schemas/teacher_extensions.py`, `backend/app/main.py`, `backend/tests/test_teacher_extensions_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{teacher_extensions_screens,staff_dashboard}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/teacher_extensions_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: Therapist extensions (`TH01 + TH02`) and `B05/F05` once the voice pipeline spec is ready.
+
 ### 2026-12-11 (AD01 + AD02: admin access audit explorer and versioned content review & publishing)
 - Built:
   - **AD01 (Access audit explorer):**

@@ -3037,6 +3037,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No content versions match this filter.'**
   String get contentNoVersions;
+
+  /// No description provided for @teacherCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar & follow-ups'**
+  String get teacherCalendarTitle;
+
+  /// No description provided for @teacherCoverageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice coverage'**
+  String get teacherCoverageTitle;
+
+  /// No description provided for @teacherBucketUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get teacherBucketUpcoming;
+
+  /// No description provided for @teacherBucketPastDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Past due'**
+  String get teacherBucketPastDue;
+
+  /// No description provided for @teacherBucketCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get teacherBucketCompleted;
+
+  /// No description provided for @teacherBucketCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get teacherBucketCancelled;
+
+  /// No description provided for @teacherNoAssignmentsInBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments in this view right now.'**
+  String get teacherNoAssignmentsInBucket;
+
+  /// No description provided for @teacherRescheduleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get teacherRescheduleButton;
+
+  /// No description provided for @teacherRescheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update due date'**
+  String get teacherRescheduleTitle;
+
+  /// No description provided for @teacherRescheduleNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note for this change'**
+  String get teacherRescheduleNoteHint;
+
+  /// No description provided for @teacherCancelAssignmentButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get teacherCancelAssignmentButton;
+
+  /// No description provided for @teacherCancelAssignmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel practice assignment'**
+  String get teacherCancelAssignmentTitle;
+
+  /// No description provided for @teacherCancelAssignmentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this pending assignment? It will leave the child’s active list while keeping history and Week 1 intact.'**
+  String get teacherCancelAssignmentConfirm;
+
+  /// No description provided for @teacherClearDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove due date'**
+  String get teacherClearDueDate;
+
+  /// No description provided for @teacherAssignmentHistoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update recorded} other{{count} updates recorded}}'**
+  String teacherAssignmentHistoryCount(int count);
+
+  /// No description provided for @teacherCoverageProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {assigned} completed'**
+  String teacherCoverageProgress(int completed, int assigned);
+
+  /// No description provided for @teacherCoveragePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String teacherCoveragePendingCount(int count);
+
+  /// No description provided for @teacherCoveragePastDueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} past due'**
+  String teacherCoveragePastDueCount(int count);
+
+  /// No description provided for @teacherCoverageAllClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get teacherCoverageAllClasses;
+
+  /// No description provided for @teacherCoverageAllGames.
+  ///
+  /// In en, this message translates to:
+  /// **'All games'**
+  String get teacherCoverageAllGames;
+
+  /// No description provided for @teacherCoverageByGame.
+  ///
+  /// In en, this message translates to:
+  /// **'By game'**
+  String get teacherCoverageByGame;
+
+  /// No description provided for @teacherCoverageFollowUps.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs follow-up'**
+  String get teacherCoverageFollowUps;
+
+  /// No description provided for @teacherCoverageNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No eligible assignments match these filters.'**
+  String get teacherCoverageNoData;
+
+  /// No description provided for @teacherCoverageAllCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending follow-ups for these filters.'**
+  String get teacherCoverageAllCaughtUp;
 }
 
 class _AppLocalizationsDelegate

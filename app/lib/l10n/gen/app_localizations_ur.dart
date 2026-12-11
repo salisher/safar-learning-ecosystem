@@ -1615,6 +1615,90 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get contentNoVersions => 'اس فلٹر کے مطابق کوئی ورژن موجود نہیں۔';
+
+  @override
+  String get teacherCalendarTitle => 'کیلنڈر اور فالو اپ';
+
+  @override
+  String get teacherCoverageTitle => 'مشق کی تکمیل';
+
+  @override
+  String get teacherBucketUpcoming => 'آنے والی';
+
+  @override
+  String get teacherBucketPastDue => 'مقررہ تاریخ گزر گئی';
+
+  @override
+  String get teacherBucketCompleted => 'مکمل';
+
+  @override
+  String get teacherBucketCancelled => 'منسوخ';
+
+  @override
+  String get teacherNoAssignmentsInBucket =>
+      'اس فہرست میں ابھی کوئی مشق موجود نہیں۔';
+
+  @override
+  String get teacherRescheduleButton => 'تاریخ بدلیں';
+
+  @override
+  String get teacherRescheduleTitle => 'آخری تاریخ تبدیل کریں';
+
+  @override
+  String get teacherRescheduleNoteHint => 'اس تبدیلی کے لیے اختیاری نوٹ';
+
+  @override
+  String get teacherCancelAssignmentButton => 'منسوخ کریں';
+
+  @override
+  String get teacherCancelAssignmentTitle => 'مشق منسوخ کریں';
+
+  @override
+  String get teacherCancelAssignmentConfirm =>
+      'کیا یہ زیر التواء مشق منسوخ کریں؟ یہ بچے کی فعال فہرست سے ہٹ جائے گی جبکہ تاریخ اور ہفتہ 1 محفوظ رہیں گے۔';
+
+  @override
+  String get teacherClearDueDate => 'آخری تاریخ ہٹائیں';
+
+  @override
+  String teacherAssignmentHistoryCount(int count) {
+    return '$count تبدیلی محفوظ';
+  }
+
+  @override
+  String teacherCoverageProgress(int completed, int assigned) {
+    return '$assigned میں سے $completed مکمل';
+  }
+
+  @override
+  String teacherCoveragePendingCount(int count) {
+    return '$count باقی';
+  }
+
+  @override
+  String teacherCoveragePastDueCount(int count) {
+    return '$count تاخیر کا شکار';
+  }
+
+  @override
+  String get teacherCoverageAllClasses => 'تمام کلاسیں';
+
+  @override
+  String get teacherCoverageAllGames => 'تمام کھیل';
+
+  @override
+  String get teacherCoverageByGame => 'کھیل کے لحاظ سے';
+
+  @override
+  String get teacherCoverageFollowUps => 'فالو اپ درکار ہے';
+
+  @override
+  String get teacherCoverageNoData =>
+      'ان فلٹرز کے مطابق کوئی اہل مشق موجود نہیں۔';
+
+  @override
+  String get teacherCoverageAllCaughtUp =>
+      'ان فلٹرز کے لیے کوئی باقی فالو اپ نہیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -3245,4 +3329,88 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get contentNoVersions =>
       'Is filter ke mutabiq koi version mojood nahi.';
+
+  @override
+  String get teacherCalendarTitle => 'Calendar aur follow-ups';
+
+  @override
+  String get teacherCoverageTitle => 'Mashq ki takmeel';
+
+  @override
+  String get teacherBucketUpcoming => 'Aanay wali';
+
+  @override
+  String get teacherBucketPastDue => 'Tareekh guzar gayi';
+
+  @override
+  String get teacherBucketCompleted => 'Mukammal';
+
+  @override
+  String get teacherBucketCancelled => 'Mansookh';
+
+  @override
+  String get teacherNoAssignmentsInBucket =>
+      'Is fehrist mein abhi koi mashq mojood nahi.';
+
+  @override
+  String get teacherRescheduleButton => 'Tareekh badlein';
+
+  @override
+  String get teacherRescheduleTitle => 'Aakhri tareekh tabdeel karein';
+
+  @override
+  String get teacherRescheduleNoteHint => 'Is tabdeeli ke liye ikhtiyari note';
+
+  @override
+  String get teacherCancelAssignmentButton => 'Mansookh karein';
+
+  @override
+  String get teacherCancelAssignmentTitle => 'Mashq mansookh karein';
+
+  @override
+  String get teacherCancelAssignmentConfirm =>
+      'Kya yeh pending mashq mansookh karein? Yeh bachay ki active fehrist se hat jayegi jabke history aur Hafta 1 mehfooz rahenge.';
+
+  @override
+  String get teacherClearDueDate => 'Aakhri tareekh hatayein';
+
+  @override
+  String teacherAssignmentHistoryCount(int count) {
+    return '$count tabdeeli mehfooz';
+  }
+
+  @override
+  String teacherCoverageProgress(int completed, int assigned) {
+    return '$assigned mein se $completed mukammal';
+  }
+
+  @override
+  String teacherCoveragePendingCount(int count) {
+    return '$count baqi';
+  }
+
+  @override
+  String teacherCoveragePastDueCount(int count) {
+    return '$count taakhir ka shikar';
+  }
+
+  @override
+  String get teacherCoverageAllClasses => 'Tamam classes';
+
+  @override
+  String get teacherCoverageAllGames => 'Tamam khel';
+
+  @override
+  String get teacherCoverageByGame => 'Khel ke lehaz se';
+
+  @override
+  String get teacherCoverageFollowUps => 'Follow-up darkar hai';
+
+  @override
+  String get teacherCoverageNoData =>
+      'In filters ke mutabiq koi ehl mashq mojood nahi.';
+
+  @override
+  String get teacherCoverageAllCaughtUp =>
+      'In filters ke liye koi baqi follow-up nahi.';
 }

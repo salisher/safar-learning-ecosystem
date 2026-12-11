@@ -33,6 +33,7 @@ def live_assignment(db: Session, child_id: UUID, assignment_id: UUID) -> Practic
     return db.scalar(
         select(PracticeAssignment).where(
             PracticeAssignment.id == assignment_id,
+            PracticeAssignment.cancelled_at.is_(None),
             PracticeAssignment.grant_id.in_(active_teacher_grants(db, child_id)),
         )
     )
@@ -46,7 +47,10 @@ def assignments_for(db: Session, child_id: UUID, *, teacher_id: UUID | None) -> 
             (ActivityRun.assignment_id == PracticeAssignment.id)
             & (ActivityRun.status == "completed"),
         )
-        .where(PracticeAssignment.grant_id.in_(active_teacher_grants(db, child_id, teacher_id)))
+        .where(
+            PracticeAssignment.cancelled_at.is_(None),
+            PracticeAssignment.grant_id.in_(active_teacher_grants(db, child_id, teacher_id)),
+        )
         .order_by(PracticeAssignment.created_at.desc(), PracticeAssignment.id)
     )
     return [

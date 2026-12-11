@@ -61,7 +61,12 @@ class FieldError {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.kind, {this.statusCode, this.fieldErrors = const []});
+  const ApiException(
+    this.kind, {
+    this.statusCode,
+    this.fieldErrors = const [],
+    this.detail,
+  });
 
   final ApiErrorKind kind;
   final int? statusCode;
@@ -69,6 +74,9 @@ class ApiException implements Exception {
   /// For a 422: the server's validation messages. Kept out of [toString], because
   /// a message can quote what was typed.
   final List<FieldError> fieldErrors;
+
+  /// Optional plain-text server reason (e.g. 403/409). Kept out of [toString].
+  final String? detail;
 
   /// Worth retrying later without any change to the request.
   bool get isTransient =>
@@ -548,6 +556,73 @@ class ApiClient {
         await postJson('/admin/content-versions/$versionId/publish', const {}),
       );
 
+  Future<List<TeacherAssignmentItem>> teacherAssignments({
+    String bucket = 'all',
+    String? classId,
+    String? activity,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/teacher/assignments',
+        queryParameters: {
+          'bucket': bucket,
+          'class_id': ?classId,
+          'activity': ?activity,
+        },
+        options: o,
+      ),
+    ))
+      TeacherAssignmentItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<TeacherAssignmentItem> rescheduleTeacherAssignment(
+    String assignmentId, {
+    DateTime? dueDate,
+    String? reason,
+  }) async => TeacherAssignmentItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/teacher/assignments/$assignmentId',
+        data: {
+          'due_date': dueDate?.toIso8601String().split('T').first,
+          'reason': ?reason,
+        },
+        options: o,
+      ),
+    ),
+  );
+
+  Future<TeacherAssignmentItem> cancelTeacherAssignment(
+    String assignmentId, {
+    String? reason,
+  }) async => TeacherAssignmentItem.fromJson(
+    await postJson('/teacher/assignments/$assignmentId/cancel', {
+      'reason': ?reason,
+    }),
+  );
+
+  Future<PracticeCoverageSummary> teacherPracticeCoverage({
+    String? classId,
+    String? activity,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+  }) async => PracticeCoverageSummary.fromJson(
+    await _authed(
+      (o) => _dio.get(
+        '/teacher/practice-coverage',
+        queryParameters: {
+          'class_id': ?classId,
+          'activity': ?activity,
+          if (dateFrom != null)
+            'date_from': dateFrom.toIso8601String().split('T').first,
+          if (dateTo != null)
+            'date_to': dateTo.toIso8601String().split('T').first,
+        },
+        options: o,
+      ),
+    ),
+  );
+
   Future<PracticeReview> practiceReview(String childId) async =>
       PracticeReview.fromJson(
         await _authed(
@@ -802,12 +877,20 @@ class ApiClient {
       >= 500 => ApiErrorKind.server,
       _ => ApiErrorKind.other,
     };
+    final body = e.response?.data;
+    final detail =
+        (status == 403 || status == 409) &&
+            body is Map &&
+            body['detail'] is String
+        ? (body['detail'] as String).trim()
+        : null;
     return ApiException(
       kind,
       statusCode: status,
       fieldErrors: kind == ApiErrorKind.validation
-          ? FieldError.parse(e.response?.data)
+          ? FieldError.parse(body)
           : const [],
+      detail: detail != null && detail.isNotEmpty ? detail : null,
     );
   }
 }

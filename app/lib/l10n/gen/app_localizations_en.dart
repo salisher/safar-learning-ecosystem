@@ -1619,4 +1619,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contentNoVersions => 'No content versions match this filter.';
+
+  @override
+  String get teacherCalendarTitle => 'Calendar & follow-ups';
+
+  @override
+  String get teacherCoverageTitle => 'Practice coverage';
+
+  @override
+  String get teacherBucketUpcoming => 'Upcoming';
+
+  @override
+  String get teacherBucketPastDue => 'Past due';
+
+  @override
+  String get teacherBucketCompleted => 'Completed';
+
+  @override
+  String get teacherBucketCancelled => 'Cancelled';
+
+  @override
+  String get teacherNoAssignmentsInBucket =>
+      'No assignments in this view right now.';
+
+  @override
+  String get teacherRescheduleButton => 'Reschedule';
+
+  @override
+  String get teacherRescheduleTitle => 'Update due date';
+
+  @override
+  String get teacherRescheduleNoteHint => 'Optional note for this change';
+
+  @override
+  String get teacherCancelAssignmentButton => 'Cancel';
+
+  @override
+  String get teacherCancelAssignmentTitle => 'Cancel practice assignment';
+
+  @override
+  String get teacherCancelAssignmentConfirm =>
+      'Cancel this pending assignment? It will leave the child’s active list while keeping history and Week 1 intact.';
+
+  @override
+  String get teacherClearDueDate => 'Remove due date';
+
+  @override
+  String teacherAssignmentHistoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates recorded',
+      one: '1 update recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teacherCoverageProgress(int completed, int assigned) {
+    return '$completed of $assigned completed';
+  }
+
+  @override
+  String teacherCoveragePendingCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String teacherCoveragePastDueCount(int count) {
+    return '$count past due';
+  }
+
+  @override
+  String get teacherCoverageAllClasses => 'All classes';
+
+  @override
+  String get teacherCoverageAllGames => 'All games';
+
+  @override
+  String get teacherCoverageByGame => 'By game';
+
+  @override
+  String get teacherCoverageFollowUps => 'Needs follow-up';
+
+  @override
+  String get teacherCoverageNoData =>
+      'No eligible assignments match these filters.';
+
+  @override
+  String get teacherCoverageAllCaughtUp =>
+      'No pending follow-ups for these filters.';
 }

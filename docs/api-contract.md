@@ -182,3 +182,16 @@ All `/admin/*` endpoints strictly require `role == "admin"` (`403` for guardians
   - `POST /admin/content-versions/{version_id}/publish`: row-locked (`FOR UPDATE`), requires `status == "approved"` with complete locales and assets (`409` if still draft or already published; DB `CHECK` constraint prevents bypassing approval). Published rows are immutable (`409` on any subsequent mutation).
   - Catalog integration: `GET /catalog/activities[/{activity}]`, `POST /activity-runs`, and `POST /children/{id}/assignments` resolve the newest DB-published version for an activity when present, while built-in `2026.12.1` and earlier published versions remain permanently fetchable by `?content_version=<ver>` so in-progress runs stay pinned to the version they started with.
 
+## Teacher Extensions: Assignment Calendar (TE01) & Class Practice Coverage (TE02)
+
+All `/teacher/*` endpoints strictly require `role == "teacher"` (`403` for guardians, therapists, and admins; `401` unauthenticated) and re-check live per-child grants and `teacher_share` consent on every request.
+
+- **Assignment Calendar & Follow-ups (TE01):**
+  - `GET /teacher/assignments`: lists the signed-in teacher's assignments across currently authorized learners, filterable by `bucket` (`all | upcoming | past_due | completed | cancelled`), `class_id` (ownership verified → `404`), and `activity`. Revoked or consent-paused learners are never exposed. Each item includes `is_past_due`, `can_modify`, `unavailable_reason`, and its newest-first `history` of reschedule/cancel events.
+  - `PATCH /teacher/assignments/{assignment_id}`: row-locked (`FOR UPDATE`), verifies ownership (`404`), active grant + `Access.PLAY` + `teacher_share` consent (`403` with reason if revoked/paused), and pending status (`409` if completed or cancelled). Updates `due_date`, records a `rescheduled` row in `practice_assignment_events`, and reflects the new date immediately on the child's `GET /children/{id}/today`.
+  - `POST /teacher/assignments/{assignment_id}/cancel`: same ownership, lock, access, and pending-status checks. Marks `cancelled_at` / `cancelled_by` and records a `cancelled` row in `practice_assignment_events`. Cancelled assignments immediately leave active lists (`GET /teacher/assignments`, `GET /children/{id}/today`, `GET /children/{id}/assignments`, and pending items in `GET /children/{id}/learning-history`) and cannot start new runs (`403`), while completed runs and Week 1 progress remain untouched.
+- **Class Practice Coverage (TE02):**
+  - `GET /teacher/practice-coverage`: summarizes non-cancelled assignments across currently authorized learners with optional `class_id`, `activity`, and `date_from` / `date_to` (`422` if inverted) filters.
+  - Returns task-completion counts only (`assigned_total`, `completed_total`, `pending_total`, `past_due_total`, `by_game`, and `follow_ups`), deduplicating completed runs per assignment so replayed syncs never double-count. Never exposes child skill scores or learner rankings.
+
+

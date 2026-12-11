@@ -1140,6 +1140,61 @@
   "contentPublishTitle": "Publish content version",
   "contentPublishConfirm": "Publish this approved version? New runs will use it, while active runs continue on their original version.",
   "contentNoVersions": "No content versions match this filter.",
+  "teacherCalendarTitle": "Calendar & follow-ups",
+  "teacherCoverageTitle": "Practice coverage",
+  "teacherBucketUpcoming": "Upcoming",
+  "teacherBucketPastDue": "Past due",
+  "teacherBucketCompleted": "Completed",
+  "teacherBucketCancelled": "Cancelled",
+  "teacherNoAssignmentsInBucket": "No assignments in this view right now.",
+  "teacherRescheduleButton": "Reschedule",
+  "teacherRescheduleTitle": "Update due date",
+  "teacherRescheduleNoteHint": "Optional note for this change",
+  "teacherCancelAssignmentButton": "Cancel",
+  "teacherCancelAssignmentTitle": "Cancel practice assignment",
+  "teacherCancelAssignmentConfirm": "Cancel this pending assignment? It will leave the child’s active list while keeping history and Week 1 intact.",
+  "teacherClearDueDate": "Remove due date",
+  "teacherAssignmentHistoryCount": "{count, plural, =1{1 update recorded} other{{count} updates recorded}}",
+  "@teacherAssignmentHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoverageProgress": "{completed} of {assigned} completed",
+  "@teacherCoverageProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "assigned": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoveragePendingCount": "{count} pending",
+  "@teacherCoveragePendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoveragePastDueCount": "{count} past due",
+  "@teacherCoveragePastDueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoverageAllClasses": "All classes",
+  "teacherCoverageAllGames": "All games",
+  "teacherCoverageByGame": "By game",
+  "teacherCoverageFollowUps": "Needs follow-up",
+  "teacherCoverageNoData": "No eligible assignments match these filters.",
+  "teacherCoverageAllCaughtUp": "No pending follow-ups for these filters.",
   "@dashboardPlanVersion": {
     "placeholders": {
       "version": {

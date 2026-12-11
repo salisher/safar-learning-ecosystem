@@ -1,4 +1,9 @@
-from app.models.assignments import PracticeAssignment, TeacherClass, TeacherClassMember
+from app.models.assignments import (
+    PracticeAssignment,
+    PracticeAssignmentEvent,
+    TeacherClass,
+    TeacherClassMember,
+)
 from app.models.auth import AccessLog, CareTeamGrant, OtpCode, RefreshToken, StaffAuditEvent, User
 from app.models.base import Base
 from app.models.content import ActivityContentVersion
@@ -28,6 +33,7 @@ __all__ = [
     "Plan",
     "PlanModule",
     "PracticeAssignment",
+    "PracticeAssignmentEvent",
     "Recheck",
     "RefreshToken",
     "SafetyFlag",
