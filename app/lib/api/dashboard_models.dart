@@ -374,3 +374,208 @@ class LearningHistory {
         ],
       );
 }
+
+class StaffAccount {
+  const StaffAccount({
+    required this.id,
+    required this.role,
+    required this.phone,
+    required this.isActive,
+    required this.createdAt,
+    this.name,
+    this.deactivatedAt,
+    this.deactivatedBy,
+    this.deactivatedByName,
+    this.deactivatedReason,
+  });
+
+  final String id;
+  final String role;
+  final String phone;
+  final String? name;
+  final bool isActive;
+  final DateTime createdAt;
+  final DateTime? deactivatedAt;
+  final String? deactivatedBy;
+  final String? deactivatedByName;
+  final String? deactivatedReason;
+
+  factory StaffAccount.fromJson(Map<String, dynamic> json) => StaffAccount(
+    id: json['id'] as String,
+    role: json['role'] as String,
+    phone: json['phone'] as String,
+    name: json['name'] as String?,
+    isActive: json['is_active'] == true,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    deactivatedAt: DateTime.tryParse(json['deactivated_at'] as String? ?? ''),
+    deactivatedBy: json['deactivated_by'] as String?,
+    deactivatedByName: json['deactivated_by_name'] as String?,
+    deactivatedReason: json['deactivated_reason'] as String?,
+  );
+}
+
+class StaffDirectoryPage {
+  const StaffDirectoryPage({
+    required this.items,
+    required this.total,
+    required this.limit,
+    required this.offset,
+    required this.hasMore,
+  });
+
+  final List<StaffAccount> items;
+  final int total;
+  final int limit;
+  final int offset;
+  final bool hasMore;
+
+  factory StaffDirectoryPage.fromJson(Map<String, dynamic> json) =>
+      StaffDirectoryPage(
+        items: [
+          for (final entry in (json['items'] as List? ?? const []))
+            StaffAccount.fromJson(entry as Map<String, dynamic>),
+        ],
+        total: (json['total'] as num?)?.toInt() ?? 0,
+        limit: (json['limit'] as num?)?.toInt() ?? 20,
+        offset: (json['offset'] as num?)?.toInt() ?? 0,
+        hasMore: json['has_more'] == true,
+      );
+}
+
+class StaffAuditEntry {
+  const StaffAuditEntry({
+    required this.id,
+    required this.targetUserId,
+    required this.action,
+    required this.createdAt,
+    this.actorUserId,
+    this.actorName,
+    this.reason,
+  });
+
+  final String id;
+  final String targetUserId;
+  final String? actorUserId;
+  final String? actorName;
+  final String action;
+  final String? reason;
+  final DateTime createdAt;
+
+  factory StaffAuditEntry.fromJson(Map<String, dynamic> json) =>
+      StaffAuditEntry(
+        id: json['id'] as String,
+        targetUserId: json['target_user_id'] as String,
+        actorUserId: json['actor_user_id'] as String?,
+        actorName: json['actor_name'] as String?,
+        action: json['action'] as String,
+        reason: json['reason'] as String?,
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}
+
+class SafetyFlagReviewEntry {
+  const SafetyFlagReviewEntry({
+    required this.status,
+    this.note,
+    this.by,
+    this.at,
+  });
+
+  final String status;
+  final String? note;
+  final String? by;
+  final DateTime? at;
+
+  factory SafetyFlagReviewEntry.fromJson(Map<String, dynamic> json) =>
+      SafetyFlagReviewEntry(
+        status: (json['status'] as String?) ?? '',
+        note: json['note'] as String?,
+        by: json['by'] as String?,
+        at: DateTime.tryParse(json['at'] as String? ?? ''),
+      );
+}
+
+class SafetyFlagItem {
+  const SafetyFlagItem({
+    required this.id,
+    required this.childId,
+    required this.rule,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    this.reviewerId,
+    this.reviews = const [],
+  });
+
+  final String id;
+  final String childId;
+  final String rule;
+  final String status;
+  final String? reviewerId;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final List<SafetyFlagReviewEntry> reviews;
+
+  factory SafetyFlagItem.fromJson(Map<String, dynamic> json) {
+    final evidence = json['evidence'] is Map
+        ? json['evidence'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final rawReviews = evidence['reviews'] is List
+        ? evidence['reviews'] as List
+        : const [];
+    return SafetyFlagItem(
+      id: json['id'] as String,
+      childId: json['child_id'] as String,
+      rule: json['rule'] as String,
+      status: json['status'] as String,
+      reviewerId: json['reviewer_id'] as String?,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      reviews: [
+        for (final entry in rawReviews)
+          if (entry is Map)
+            SafetyFlagReviewEntry.fromJson(Map<String, dynamic>.from(entry)),
+      ],
+    );
+  }
+}
+
+class SupportSignalItem {
+  const SupportSignalItem({
+    required this.id,
+    required this.childId,
+    required this.kind,
+    required this.origin,
+    required this.status,
+    required this.createdAt,
+    this.submittedBy,
+    this.note,
+    this.reviewerId,
+    this.reviewedAt,
+  });
+
+  final String id;
+  final String childId;
+  final String kind;
+  final String origin;
+  final String status;
+  final String? submittedBy;
+  final String? note;
+  final String? reviewerId;
+  final DateTime? reviewedAt;
+  final DateTime createdAt;
+
+  factory SupportSignalItem.fromJson(Map<String, dynamic> json) =>
+      SupportSignalItem(
+        id: json['id'] as String,
+        childId: json['child_id'] as String,
+        kind: json['kind'] as String,
+        origin: json['origin'] as String,
+        status: json['status'] as String,
+        submittedBy: json['submitted_by'] as String?,
+        note: json['note'] as String?,
+        reviewerId: json['reviewer_id'] as String?,
+        reviewedAt: DateTime.tryParse(json['reviewed_at'] as String? ?? ''),
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}

@@ -1366,6 +1366,137 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get historyDescDefault =>
       'Safar میں روزمرہ سیکھنے کی مہارتوں کی مشق کی۔';
+
+  @override
+  String get adminTabStaff => 'عملے کی فہرست';
+
+  @override
+  String get adminTabReviews => 'جائزہ قطار';
+
+  @override
+  String get adminAddStaff => 'عملے کا فرد شامل کریں';
+
+  @override
+  String get adminStaffNameHint => 'پورا نام (مثلاً: Demo Teacher Two)';
+
+  @override
+  String get adminStaffNameRequired => 'براہ کرم نام درج کریں۔';
+
+  @override
+  String get adminStaffPhoneHint => 'فون نمبر (مثلاً: +923001234567)';
+
+  @override
+  String get adminStaffPhoneRequired => 'براہ کرم درست فون نمبر درج کریں۔';
+
+  @override
+  String get adminStaffPhoneExists => 'اس فون نمبر پر پہلے سے اکاؤنٹ موجود ہے۔';
+
+  @override
+  String get adminFilterAll => 'سب';
+
+  @override
+  String get adminFilterActive => 'فعال';
+
+  @override
+  String get adminFilterDeactivated => 'غیر فعال';
+
+  @override
+  String get adminNoStaff => 'اس فلٹر کے مطابق عملے کا کوئی اکاؤنٹ نہیں۔';
+
+  @override
+  String get adminStatusActive => 'فعال';
+
+  @override
+  String get adminStatusDeactivated => 'غیر فعال';
+
+  @override
+  String get adminDeactivate => 'غیر فعال کریں';
+
+  @override
+  String get adminDeactivateTitle => 'عملے کا اکاؤنٹ غیر فعال کریں';
+
+  @override
+  String get adminDeactivateConfirm =>
+      'اس اکاؤنٹ کو غیر فعال کرنے سے تمام فعال سیشن فوری ختم ہو جائیں گے اور آئندہ سائن ان بند ہو جائے گا۔';
+
+  @override
+  String get adminDeactivateReasonHint => 'غیر فعال کرنے کی وجہ';
+
+  @override
+  String get adminDeactivateReasonRequired =>
+      'غیر فعال کرنے سے پہلے وجہ لکھیں۔';
+
+  @override
+  String get adminAuditTitle => 'اکاؤنٹ آڈٹ ریکارڈ';
+
+  @override
+  String get adminAuditButton => 'آڈٹ ریکارڈ';
+
+  @override
+  String get adminAuditCreated => 'اکاؤنٹ بنایا گیا';
+
+  @override
+  String get adminAuditDeactivated => 'اکاؤنٹ غیر فعال کیا گیا';
+
+  @override
+  String get adminAuditEmpty => 'ابھی کوئی آڈٹ ریکارڈ موجود نہیں۔';
+
+  @override
+  String get adminLoadMore => 'مزید لوڈ کریں';
+
+  @override
+  String get adminQueueSafety => 'حفاظتی اشارے';
+
+  @override
+  String get adminQueueSupport => 'معاونت کی اطلاعات';
+
+  @override
+  String get adminStatusOpen => 'کھلا';
+
+  @override
+  String get adminStatusReviewed => 'جائزہ لیا گیا';
+
+  @override
+  String get adminStatusReferred => 'حوالہ دیا گیا';
+
+  @override
+  String get adminStatusDismissed => 'خارج کیا گیا';
+
+  @override
+  String get adminStatusPending => 'جائزے کے منتظر';
+
+  @override
+  String get adminStatusConfirmed => 'تصدیق شدہ';
+
+  @override
+  String get adminNoReviewItems => 'اس وقت اس قطار میں کوئی آئٹم نہیں ہے۔';
+
+  @override
+  String get adminReviewActionTitle => 'جائزہ کارروائی کی تصدیق';
+
+  @override
+  String get adminReviewNoteHint => 'اختیاری جائزہ نوٹ';
+
+  @override
+  String get adminReviewMarkReviewed => 'جائزہ مکمل';
+
+  @override
+  String get adminReviewMarkReferred => 'حوالہ دیں';
+
+  @override
+  String get adminReviewMarkDismissed => 'خارج کریں';
+
+  @override
+  String get adminReviewConfirmSignal => 'تصدیق کریں';
+
+  @override
+  String get adminReviewSignalPrompt =>
+      'کیا اس معاونت کی اطلاع کی حیثیت تبدیل کریں؟ یہ کارروائی آپ کے منتظم اکاؤنٹ کے ساتھ محفوظ ہوگی۔';
+
+  @override
+  String adminChildRef(String id) {
+    return 'بچے کا آئی ڈی: $id';
+  }
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -2744,4 +2875,137 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get historyDescDefault =>
       'Safar mein rozmarra seekhnay ki maharaton ki mashq ki.';
+
+  @override
+  String get adminTabStaff => 'Amlay ki fehrist';
+
+  @override
+  String get adminTabReviews => 'Jaiza qataar';
+
+  @override
+  String get adminAddStaff => 'Amlay ka fard shamil karein';
+
+  @override
+  String get adminStaffNameHint => 'Poora naam (maslan: Demo Teacher Two)';
+
+  @override
+  String get adminStaffNameRequired => 'Barah-e-karam naam darj karein.';
+
+  @override
+  String get adminStaffPhoneHint => 'Phone number (maslan: +923001234567)';
+
+  @override
+  String get adminStaffPhoneRequired =>
+      'Barah-e-karam durust phone number darj karein.';
+
+  @override
+  String get adminStaffPhoneExists =>
+      'Is phone number par pehlay se account mojood hai.';
+
+  @override
+  String get adminFilterAll => 'Sab';
+
+  @override
+  String get adminFilterActive => 'Faal';
+
+  @override
+  String get adminFilterDeactivated => 'Ghair faal';
+
+  @override
+  String get adminNoStaff => 'Is filter ke mutabiq amlay ka koi account nahi.';
+
+  @override
+  String get adminStatusActive => 'Faal';
+
+  @override
+  String get adminStatusDeactivated => 'Ghair faal';
+
+  @override
+  String get adminDeactivate => 'Ghair faal karein';
+
+  @override
+  String get adminDeactivateTitle => 'Amlay ka account ghair faal karein';
+
+  @override
+  String get adminDeactivateConfirm =>
+      'Is account ko ghair faal karne se tamam mojooda sessions foran khatam ho jayenge aur aainda sign-in band ho jayega.';
+
+  @override
+  String get adminDeactivateReasonHint => 'Ghair faal karne ki wajah';
+
+  @override
+  String get adminDeactivateReasonRequired =>
+      'Ghair faal karne se pehlay wajah likhein.';
+
+  @override
+  String get adminAuditTitle => 'Account audit record';
+
+  @override
+  String get adminAuditButton => 'Audit record';
+
+  @override
+  String get adminAuditCreated => 'Account banaya gaya';
+
+  @override
+  String get adminAuditDeactivated => 'Account ghair faal kiya gaya';
+
+  @override
+  String get adminAuditEmpty => 'Abhi koi audit record mojood nahi.';
+
+  @override
+  String get adminLoadMore => 'Mazeed load karein';
+
+  @override
+  String get adminQueueSafety => 'Hifazati isharay';
+
+  @override
+  String get adminQueueSupport => 'Muawanat ki ittila\'at';
+
+  @override
+  String get adminStatusOpen => 'Khula';
+
+  @override
+  String get adminStatusReviewed => 'Jaiza liya gaya';
+
+  @override
+  String get adminStatusReferred => 'Hawala diya gaya';
+
+  @override
+  String get adminStatusDismissed => 'Kharij kiya gaya';
+
+  @override
+  String get adminStatusPending => 'Jaizay ke muntazir';
+
+  @override
+  String get adminStatusConfirmed => 'Tasdeeq shuda';
+
+  @override
+  String get adminNoReviewItems => 'Is waqt is qataar mein koi item nahi hai.';
+
+  @override
+  String get adminReviewActionTitle => 'Jaiza karrawai ki tasdeeq';
+
+  @override
+  String get adminReviewNoteHint => 'Ikhtiyari jaiza note';
+
+  @override
+  String get adminReviewMarkReviewed => 'Jaiza mukammal';
+
+  @override
+  String get adminReviewMarkReferred => 'Hawala dein';
+
+  @override
+  String get adminReviewMarkDismissed => 'Kharij karein';
+
+  @override
+  String get adminReviewConfirmSignal => 'Tasdeeq karein';
+
+  @override
+  String get adminReviewSignalPrompt =>
+      'Kya is muawanat ki ittila ki haisiyat tabdeel karein? Yeh karrawai aap ke muntazim account ke saath mehfooz hogi.';
+
+  @override
+  String adminChildRef(String id) {
+    return 'Bachay ka ID: $id';
+  }
 }

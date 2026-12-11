@@ -65,6 +65,59 @@ class StaffUserIn(PhoneIn):
     name: str = Field(min_length=1, max_length=200)
     role: Literal["teacher", "therapist", "admin"]
 
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("name is required")
+        return cleaned
+
+
+class StaffDeactivateIn(BaseModel):
+    """POST /users/{user_id}/deactivate (admin only): mandatory written reason."""
+
+    reason: str = Field(min_length=1, max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def clean_reason(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("deactivation reason is required")
+        return cleaned
+
+
+class StaffAuditOut(BaseModel):
+    id: UUID
+    target_user_id: UUID
+    actor_user_id: UUID | None
+    actor_name: str | None
+    action: Literal["created", "deactivated"]
+    reason: str | None
+    created_at: datetime
+
+
+class StaffDirectoryItemOut(BaseModel):
+    id: UUID
+    role: Literal["teacher", "therapist", "admin"]
+    phone: str
+    name: str | None
+    is_active: bool
+    created_at: datetime
+    deactivated_at: datetime | None = None
+    deactivated_by: UUID | None = None
+    deactivated_by_name: str | None = None
+    deactivated_reason: str | None = None
+
+
+class StaffDirectoryPageOut(BaseModel):
+    items: list[StaffDirectoryItemOut]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
+
 
 class CareTeamGrantIn(PhoneIn):
     """Give a teacher or therapist access to this child, by their registered phone."""

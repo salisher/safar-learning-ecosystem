@@ -5,6 +5,7 @@ import '../api/dashboard_models.dart';
 import '../api/models.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services.dart';
+import 'admin_workspace.dart';
 import 'color_blocks_page.dart';
 import 'common.dart';
 import 'dashboard_widgets.dart';
@@ -139,10 +140,7 @@ class _StaffDashboardState extends State<StaffDashboard>
         ),
       ),
       body: widget.role == 'admin'
-          ? SafarPanel(
-              color: SafarColors.lavender,
-              child: Text(l10n.dashboardAdminLanding),
-            )
+          ? const AdminWorkspace()
           : DashboardLoad(
               future: _roster,
               onRetry: _refresh,

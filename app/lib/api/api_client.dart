@@ -387,6 +387,99 @@ class ApiClient {
     }, idempotencyKey: idempotencyKey),
   );
 
+  Future<StaffDirectoryPage> staffUsers({
+    String? role,
+    bool? isActive,
+    int limit = 20,
+    int offset = 0,
+  }) async => StaffDirectoryPage.fromJson(
+    await _authed(
+      (o) => _dio.get(
+        '/users',
+        queryParameters: {
+          'role': ?role,
+          'is_active': ?isActive,
+          'limit': limit,
+          'offset': offset,
+        },
+        options: o,
+      ),
+    ),
+  );
+
+  Future<void> createStaffUser({
+    required String name,
+    required String phone,
+    required String role,
+  }) async {
+    await postJson('/users', {'name': name, 'phone': phone, 'role': role});
+  }
+
+  Future<StaffAccount> deactivateStaffUser(
+    String userId, {
+    required String reason,
+  }) async => StaffAccount.fromJson(
+    await postJson('/users/$userId/deactivate', {'reason': reason}),
+  );
+
+  Future<List<StaffAuditEntry>> staffUserAudit(String userId) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get('/users/$userId/audit', options: o),
+    ))
+      StaffAuditEntry.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<List<SafetyFlagItem>> safetyFlags({String status = 'open'}) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/safety-flags',
+        queryParameters: {'status': status},
+        options: o,
+      ),
+    ))
+      SafetyFlagItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<SafetyFlagItem> reviewSafetyFlag(
+    String flagId, {
+    required String status,
+    String? note,
+  }) async => SafetyFlagItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/safety-flags/$flagId',
+        data: {'status': status, 'note': ?note},
+        options: o,
+      ),
+    ),
+  );
+
+  Future<List<SupportSignalItem>> supportSignals({
+    String status = 'pending_review',
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/support-signals',
+        queryParameters: {'status': status},
+        options: o,
+      ),
+    ))
+      SupportSignalItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<SupportSignalItem> reviewSupportSignal(
+    String signalId, {
+    required String status,
+  }) async => SupportSignalItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/support-signals/$signalId',
+        data: {'status': status},
+        options: o,
+      ),
+    ),
+  );
+
   Future<PracticeReview> practiceReview(String childId) async =>
       PracticeReview.fromJson(
         await _authed(

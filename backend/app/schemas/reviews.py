@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class SafetyFlagOut(BaseModel):
@@ -21,6 +21,14 @@ class SafetyFlagOut(BaseModel):
 class SafetyFlagReviewIn(BaseModel):
     status: Literal["reviewed", "referred", "dismissed"]
     note: str | None = Field(default=None, max_length=4000)
+
+    @field_validator("note")
+    @classmethod
+    def clean_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
 
 
 class GuardianNoticeOut(BaseModel):

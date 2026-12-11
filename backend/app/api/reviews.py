@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,11 +29,15 @@ ALLOWED = {"open": {"reviewed", "referred", "dismissed"}, "reviewed": {"referred
 @router.get("/safety-flags", response_model=list[SafetyFlagOut])
 def list_safety_flags(
     status: Literal["open", "reviewed", "referred", "dismissed"] = "open",
+    limit: int = Query(default=50, ge=1, le=200),
     _principal: Principal = Depends(admin_only),
     db: Session = Depends(get_db),
 ) -> list[SafetyFlagOut]:
     rows = db.scalars(
-        select(SafetyFlag).where(SafetyFlag.status == status).order_by(SafetyFlag.created_at)
+        select(SafetyFlag)
+        .where(SafetyFlag.status == status)
+        .order_by(SafetyFlag.created_at)
+        .limit(limit)
     ).all()
     return [SafetyFlagOut.model_validate(r) for r in rows]
 
@@ -76,6 +80,7 @@ def review_safety_flag(
 @router.get("/support-signals", response_model=list[SupportSignalOut])
 def support_signal_queue(
     status: Literal["pending_review", "confirmed", "dismissed"] = "pending_review",
+    limit: int = Query(default=50, ge=1, le=200),
     _principal: Principal = Depends(admin_only),
     db: Session = Depends(get_db),
 ) -> list[SupportSignalOut]:
@@ -83,5 +88,6 @@ def support_signal_queue(
         select(SupportSignal)
         .where(SupportSignal.status == status)
         .order_by(SupportSignal.created_at)
+        .limit(limit)
     ).all()
     return [SupportSignalOut.model_validate(r) for r in rows]

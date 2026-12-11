@@ -434,6 +434,20 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Notes/gotchas:
 ```
 
+### 2026-12-11 (B04 + F04: admin staff lifecycle, instant token revocation, and review workspace)
+- Built:
+  - **B04 (Staff lifecycle and review access):**
+    - Added append-only `StaffAuditEvent` (`staff_audit_events`) in `backend/app/models/auth.py` and Alembic migration `c4e2a7f91b03` on top of `8b3c9e1d4a72`.
+    - Added hardened admin-only staff endpoints in `backend/app/api/auth.py` and schemas in `backend/app/schemas/auth.py`: paginated `GET /users` (excluding guardians), audited `POST /users` (whitespace-trimmed non-blank name, `409` duplicate protection), `POST /users/{id}/deactivate` (row-locked, mandatory reason, self-deactivation & last-active-admin guards, immediate `refresh.revoke_all` + unused `OtpCode` invalidation + `StaffAuditEvent`), and `GET /users/{id}/audit`.
+    - Added bounded `limit` queries on `GET /safety-flags` and `GET /support-signals` (`backend/app/api/reviews.py`) and trimmed review notes (`backend/app/schemas/reviews.py`).
+    - Added security integration tests in `backend/tests/test_admin_staff_api.py` covering create/deactivate lifecycle, instant rejection (`401`) of prior access tokens, refresh tokens, pre-issued OTPs, and fresh OTPs, guardrails, review transitions, and full role denial (`403`/`401`).
+  - **F04 (Admin workspace):**
+    - Added `StaffAccount`, `StaffDirectoryPage`, `StaffAuditEntry`, `SafetyFlagItem`, and `SupportSignalItem` models (`app/lib/api/dashboard_models.dart`) and typed API methods (`app/lib/api/api_client.dart`).
+    - Built `AdminWorkspace` (`app/lib/ui/admin_workspace.dart`) replacing the Admin landing placeholder in `app/lib/ui/staff_dashboard.dart`, with **Staff directory** (filters, pagination, Add staff dialog, Deactivate confirmation + mandatory reason dialog, Audit trail dialog) and **Review queue** (Safety flags & Support signals with status filters and confirmed review actions).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) translations and widget tests (`app/test/admin_workspace_test.dart`) covering create/deactivate/audit, queue reviews, non-admin UI exclusion, and 2× text scale RTL/LTR rendering.
+- Files: `backend/app/models/{auth,__init__}.py`, `backend/alembic/versions/c4e2a7f91b03_staff_audit_events.py`, `backend/app/schemas/{auth,reviews}.py`, `backend/app/api/{auth,reviews}.py`, `backend/tests/test_admin_staff_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{admin_workspace,staff_dashboard}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/admin_workspace_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: B05/F05 (Consent-checked audio capture and upload) per the Dashboard milestone backlog.
+
 ### 2026-12-10 (B03 + F03: guardian learning history timeline & filters)
 - Built:
   - **B03 (Progress and activity timeline):**

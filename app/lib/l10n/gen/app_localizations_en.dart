@@ -1369,4 +1369,136 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get historyDescDefault =>
       'Spent time practising everyday learning skills in Safar.';
+
+  @override
+  String get adminTabStaff => 'Staff directory';
+
+  @override
+  String get adminTabReviews => 'Review queue';
+
+  @override
+  String get adminAddStaff => 'Add staff member';
+
+  @override
+  String get adminStaffNameHint => 'Full name (e.g., Demo Teacher Two)';
+
+  @override
+  String get adminStaffNameRequired => 'Please enter a name.';
+
+  @override
+  String get adminStaffPhoneHint => 'Phone number (e.g., +923001234567)';
+
+  @override
+  String get adminStaffPhoneRequired => 'Please enter a valid phone number.';
+
+  @override
+  String get adminStaffPhoneExists =>
+      'An account with this phone number already exists.';
+
+  @override
+  String get adminFilterAll => 'All';
+
+  @override
+  String get adminFilterActive => 'Active';
+
+  @override
+  String get adminFilterDeactivated => 'Deactivated';
+
+  @override
+  String get adminNoStaff => 'No staff accounts match this filter.';
+
+  @override
+  String get adminStatusActive => 'Active';
+
+  @override
+  String get adminStatusDeactivated => 'Deactivated';
+
+  @override
+  String get adminDeactivate => 'Deactivate';
+
+  @override
+  String get adminDeactivateTitle => 'Deactivate staff account';
+
+  @override
+  String get adminDeactivateConfirm =>
+      'Deactivating this account immediately ends all active sessions and prevents future sign-in.';
+
+  @override
+  String get adminDeactivateReasonHint => 'Reason for deactivation';
+
+  @override
+  String get adminDeactivateReasonRequired =>
+      'Write a reason before deactivating.';
+
+  @override
+  String get adminAuditTitle => 'Account audit trail';
+
+  @override
+  String get adminAuditButton => 'Audit trail';
+
+  @override
+  String get adminAuditCreated => 'Account created';
+
+  @override
+  String get adminAuditDeactivated => 'Account deactivated';
+
+  @override
+  String get adminAuditEmpty => 'No audit entries recorded yet.';
+
+  @override
+  String get adminLoadMore => 'Load more';
+
+  @override
+  String get adminQueueSafety => 'Safety flags';
+
+  @override
+  String get adminQueueSupport => 'Support signals';
+
+  @override
+  String get adminStatusOpen => 'Open';
+
+  @override
+  String get adminStatusReviewed => 'Reviewed';
+
+  @override
+  String get adminStatusReferred => 'Referred';
+
+  @override
+  String get adminStatusDismissed => 'Dismissed';
+
+  @override
+  String get adminStatusPending => 'Pending review';
+
+  @override
+  String get adminStatusConfirmed => 'Confirmed';
+
+  @override
+  String get adminNoReviewItems => 'No items in this review queue right now.';
+
+  @override
+  String get adminReviewActionTitle => 'Confirm review action';
+
+  @override
+  String get adminReviewNoteHint => 'Optional review note';
+
+  @override
+  String get adminReviewMarkReviewed => 'Mark reviewed';
+
+  @override
+  String get adminReviewMarkReferred => 'Mark referred';
+
+  @override
+  String get adminReviewMarkDismissed => 'Dismiss';
+
+  @override
+  String get adminReviewConfirmSignal => 'Confirm signal';
+
+  @override
+  String get adminReviewSignalPrompt =>
+      'Update this support signal’s status? This review is recorded with your admin account.';
+
+  @override
+  String adminChildRef(String id) {
+    return 'Child ID: $id';
+  }
 }

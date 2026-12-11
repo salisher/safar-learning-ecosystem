@@ -2563,6 +2563,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spent time practising everyday learning skills in Safar.'**
   String get historyDescDefault;
+
+  /// No description provided for @adminTabStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff directory'**
+  String get adminTabStaff;
+
+  /// No description provided for @adminTabReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Review queue'**
+  String get adminTabReviews;
+
+  /// No description provided for @adminAddStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff member'**
+  String get adminAddStaff;
+
+  /// No description provided for @adminStaffNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name (e.g., Demo Teacher Two)'**
+  String get adminStaffNameHint;
+
+  /// No description provided for @adminStaffNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name.'**
+  String get adminStaffNameRequired;
+
+  /// No description provided for @adminStaffPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number (e.g., +923001234567)'**
+  String get adminStaffPhoneHint;
+
+  /// No description provided for @adminStaffPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid phone number.'**
+  String get adminStaffPhoneRequired;
+
+  /// No description provided for @adminStaffPhoneExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this phone number already exists.'**
+  String get adminStaffPhoneExists;
+
+  /// No description provided for @adminFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get adminFilterAll;
+
+  /// No description provided for @adminFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminFilterActive;
+
+  /// No description provided for @adminFilterDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get adminFilterDeactivated;
+
+  /// No description provided for @adminNoStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff accounts match this filter.'**
+  String get adminNoStaff;
+
+  /// No description provided for @adminStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminStatusActive;
+
+  /// No description provided for @adminStatusDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get adminStatusDeactivated;
+
+  /// No description provided for @adminDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get adminDeactivate;
+
+  /// No description provided for @adminDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate staff account'**
+  String get adminDeactivateTitle;
+
+  /// No description provided for @adminDeactivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivating this account immediately ends all active sessions and prevents future sign-in.'**
+  String get adminDeactivateConfirm;
+
+  /// No description provided for @adminDeactivateReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for deactivation'**
+  String get adminDeactivateReasonHint;
+
+  /// No description provided for @adminDeactivateReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason before deactivating.'**
+  String get adminDeactivateReasonRequired;
+
+  /// No description provided for @adminAuditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account audit trail'**
+  String get adminAuditTitle;
+
+  /// No description provided for @adminAuditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit trail'**
+  String get adminAuditButton;
+
+  /// No description provided for @adminAuditCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created'**
+  String get adminAuditCreated;
+
+  /// No description provided for @adminAuditDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deactivated'**
+  String get adminAuditDeactivated;
+
+  /// No description provided for @adminAuditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit entries recorded yet.'**
+  String get adminAuditEmpty;
+
+  /// No description provided for @adminLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get adminLoadMore;
+
+  /// No description provided for @adminQueueSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety flags'**
+  String get adminQueueSafety;
+
+  /// No description provided for @adminQueueSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support signals'**
+  String get adminQueueSupport;
+
+  /// No description provided for @adminStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminStatusOpen;
+
+  /// No description provided for @adminStatusReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get adminStatusReviewed;
+
+  /// No description provided for @adminStatusReferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Referred'**
+  String get adminStatusReferred;
+
+  /// No description provided for @adminStatusDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get adminStatusDismissed;
+
+  /// No description provided for @adminStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get adminStatusPending;
+
+  /// No description provided for @adminStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get adminStatusConfirmed;
+
+  /// No description provided for @adminNoReviewItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in this review queue right now.'**
+  String get adminNoReviewItems;
+
+  /// No description provided for @adminReviewActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm review action'**
+  String get adminReviewActionTitle;
+
+  /// No description provided for @adminReviewNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional review note'**
+  String get adminReviewNoteHint;
+
+  /// No description provided for @adminReviewMarkReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark reviewed'**
+  String get adminReviewMarkReviewed;
+
+  /// No description provided for @adminReviewMarkReferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark referred'**
+  String get adminReviewMarkReferred;
+
+  /// No description provided for @adminReviewMarkDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get adminReviewMarkDismissed;
+
+  /// No description provided for @adminReviewConfirmSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm signal'**
+  String get adminReviewConfirmSignal;
+
+  /// No description provided for @adminReviewSignalPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Update this support signal’s status? This review is recorded with your admin account.'**
+  String get adminReviewSignalPrompt;
+
+  /// No description provided for @adminChildRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Child ID: {id}'**
+  String adminChildRef(String id);
 }
 
 class _AppLocalizationsDelegate

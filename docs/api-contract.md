@@ -156,3 +156,13 @@ Teachers own private classes (`teacher_classes`) and rosters (`teacher_class_mem
   - Optional query params: `days` (`1..365`, e.g. `7` or `30`) to filter timeline entries by recency, and `limit` (`1..100`, default `50`) to bound results (`has_more: bool`).
   - Returns exact `week1_completed_days` and `week1_total_days`, a guardian-safe `next_practice` summary (`phase`, `day_index`, `recheck_sequence`, `suggested_activities`, `pending_assignments`, `plan_modules`), a `baseline_summary` anchored strictly to the child's own baseline (never peer norms or therapist-only clinical notes), and newest-first `items`.
   - Each timeline item distinguishes `category` (`week1`, `assigned_practice`, `later_practice`, `recheck`) and `status` (`completed`, `skipped`, `stopped`, `assigned`), keeping existing `/recent-activities`, `/week1-progress`, and `/assignments` endpoints unchanged.
+
+## Admin Staff Lifecycle & Review Queues (B04)
+
+All staff directory and review-queue listing endpoints strictly require `role == "admin"` (`403` for guardians, teachers, and therapists; `401` unauthenticated).
+
+- `GET /users`: paginated staff directory (`role` optional across `teacher | therapist | admin`, `is_active` optional, `limit` `1..100` default `20`, `offset >= 0`). Strictly excludes guardian accounts. Includes latest deactivation metadata (`deactivated_at`, `deactivated_by`, `deactivated_by_name`, `deactivated_reason`).
+- `POST /users`: creates a staff account (`teacher`, `therapist`, or `admin`) with trimmed non-blank `name` and normalized phone, and records an append-only `created` row in `staff_audit_events` with the acting admin.
+- `POST /users/{user_id}/deactivate`: requires a non-blank written `reason` (`1..500` chars). Locks the target user row (`FOR UPDATE`), blocks self-deactivation (`409`), blocks deactivating the last active administrator (`409`), rejects non-staff accounts (`422`), and rejects already-deactivated accounts (`409`). Atomically sets `is_active = false`, revokes all active `refresh_tokens`, invalidates any unused `otp_codes` for that phone, and writes a `deactivated` row to `staff_audit_events`. Existing access tokens, refresh tokens, and OTP sign-ins are rejected immediately (`401`).
+- `GET /users/{user_id}/audit`: returns the newest-first lifecycle audit trail (`created`, `deactivated`) with actor ID/name, reason, and timestamp (`404` for unknown or non-staff accounts).
+- Review queues: `GET /safety-flags` and `GET /support-signals` (admin-only, bounded via `limit` `1..200`, default `50`), plus `PATCH /safety-flags/{flag_id}` and `PATCH /support-signals/{signal_id}` (per-child `Access.CLINICAL` recorded in `access_log` with reviewer audit details).

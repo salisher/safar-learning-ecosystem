@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -12,7 +12,9 @@ from app.models.base import Base
 # it reviews safety flags and support signals (rule #8) but never edits a child's
 # onboarding answers or consent, which belong to the guardian.
 USER_ROLES = ("guardian", "teacher", "therapist", "admin")
+STAFF_ROLES = ("teacher", "therapist", "admin")
 CARE_TEAM_ROLES = ("teacher", "therapist")
+STAFF_AUDIT_ACTIONS = ("created", "deactivated")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -110,4 +112,26 @@ class RefreshToken(Base):
     token_hash: Mapped[str] = mapped_column(String, unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class StaffAuditEvent(Base):
+    """Append-only audit trail for admin staff lifecycle actions (B04): account creation
+    and deactivation, recording the acting admin and written reason."""
+
+    __tablename__ = "staff_audit_events"
+    __table_args__ = (
+        CheckConstraint(_in("action", STAFF_AUDIT_ACTIONS), name="ck_staff_audit_events_action"),
+        Index("ix_staff_audit_events_target_created", "target_user_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    target_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    action: Mapped[str] = mapped_column(String(32))
+    reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
