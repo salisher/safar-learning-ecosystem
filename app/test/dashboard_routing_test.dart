@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_harness.dart';
@@ -115,4 +116,63 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'last opened learner is restored for the same staff account only',
+    (tester) async {
+      AppHarness teacher(String id) {
+        final harness = AppHarness(signedIn: true);
+        harness.serverChildren.addAll([
+          childJson('first', 'First Fictional Learner'),
+          childJson('second', 'Second Fictional Learner'),
+        ]);
+        harness.http
+          ..on(
+            'GET',
+            '/auth/me',
+            (_) => FakeResponse(200, {...meJson, 'id': id, 'role': 'teacher'}),
+          )
+          ..on(
+            'GET',
+            '/children/second/assignments',
+            (_) => const FakeResponse(200, []),
+          )
+          ..on('GET', '/practice-games', (_) => const FakeResponse(200, []));
+        return harness;
+      }
+
+      final first = teacher('teacher-1');
+      final firstLearner = find.byKey(const Key('staff-child-first'));
+      final secondLearner = find.byKey(const Key('staff-child-second'));
+      await first.pump(tester);
+      await tester.ensureVisible(secondLearner);
+      await tester.tap(secondLearner);
+      await first.settle(tester);
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      final reopened = teacher('teacher-1');
+      reopened.onboardingStore.values.addAll(first.onboardingStore.values);
+      await reopened.pump(tester);
+      expect(tester.widget<ListTile>(secondLearner).subtitle, isNotNull);
+      expect(
+        tester.getTopLeft(secondLearner).dy,
+        lessThan(tester.getTopLeft(firstLearner).dy),
+      );
+
+      reopened.serverChildren.removeLast();
+      await tester.tap(find.text('Refresh'));
+      await reopened.settle(tester);
+      expect(secondLearner, findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      final other = teacher('teacher-2');
+      other.onboardingStore.values.addAll(first.onboardingStore.values);
+      await other.pump(tester);
+      expect(tester.widget<ListTile>(secondLearner).subtitle, isNull);
+      expect(
+        tester.getTopLeft(firstLearner).dy,
+        lessThan(tester.getTopLeft(secondLearner).dy),
+      );
+    },
+  );
 }

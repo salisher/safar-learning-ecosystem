@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/dashboard_models.dart';
@@ -24,6 +26,7 @@ class TherapistGoalsTab extends StatefulWidget {
 }
 
 class _TherapistGoalsTabState extends State<TherapistGoalsTab> {
+  String get _filterPreference => 'therapist-goals-filter.${widget.childId}';
   String? _statusFilter;
   List<PracticeGoalItem> _goals = const [];
   bool _loading = true;
@@ -36,8 +39,16 @@ class _TherapistGoalsTabState extends State<TherapistGoalsTab> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      _load();
+      unawaited(_restoreFilter());
     }
+  }
+
+  Future<void> _restoreFilter() async {
+    final saved = await ServicesScope.of(context).dashboardPreferences
+        .readChoice(_filterPreference, const {'open', 'reviewed'});
+    if (!mounted) return;
+    _statusFilter = saved;
+    await _load();
   }
 
   Future<void> _load() async {
@@ -174,6 +185,10 @@ class _TherapistGoalsTabState extends State<TherapistGoalsTab> {
                     ? null
                     : (_) {
                         setState(() => _statusFilter = key);
+                        unawaited(
+                          ServicesScope.of(context).dashboardPreferences
+                              .write(_filterPreference, key),
+                        );
                         _load();
                       },
               ),
@@ -462,6 +477,7 @@ class TherapistNotesTab extends StatefulWidget {
 }
 
 class _TherapistNotesTabState extends State<TherapistNotesTab> {
+  String get _filterPreference => 'therapist-notes-filter.${widget.childId}';
   String? _statusFilter;
   List<PracticeNoteItem> _notes = const [];
   bool _loading = true;
@@ -474,8 +490,16 @@ class _TherapistNotesTabState extends State<TherapistNotesTab> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      _load();
+      unawaited(_restoreFilter());
     }
+  }
+
+  Future<void> _restoreFilter() async {
+    final saved = await ServicesScope.of(context).dashboardPreferences
+        .readChoice(_filterPreference, const {'draft', 'shared'});
+    if (!mounted) return;
+    _statusFilter = saved;
+    await _load();
   }
 
   Future<void> _load() async {
@@ -624,6 +648,10 @@ class _TherapistNotesTabState extends State<TherapistNotesTab> {
                     ? null
                     : (_) {
                         setState(() => _statusFilter = key);
+                        unawaited(
+                          ServicesScope.of(context).dashboardPreferences
+                              .write(_filterPreference, key),
+                        );
                         _load();
                       },
               ),

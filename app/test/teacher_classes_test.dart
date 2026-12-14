@@ -227,6 +227,17 @@ void main() {
       expect(find.text('Assignments saved: 2'), findsOneWidget);
       expect(find.text('Copy the pattern'), findsNWidgets(2));
       expect(find.text('Ready to play'), findsNWidgets(2));
+
+      await tester.tap(find.byType(BackButton));
+      await harness.settle(tester);
+      await tester.tap(find.byType(BackButton));
+      await harness.settle(tester);
+      await tester.tap(find.byKey(const Key('teacher-open-classes')));
+      await harness.settle(tester);
+      final remembered = tester.widget<ListTile>(
+        find.byKey(const Key('teacher-class-class-1')),
+      );
+      expect((remembered.subtitle! as Text).data, contains('Last opened'));
     },
   );
 

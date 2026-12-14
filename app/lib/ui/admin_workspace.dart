@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
@@ -23,6 +25,8 @@ class AdminWorkspace extends StatefulWidget {
 
 class _AdminWorkspaceState extends State<AdminWorkspace> {
   static const _pageSize = 20;
+  static const _sectionPreference = 'admin-section';
+  static const _staffFilterPreference = 'admin-staff-filter';
 
   _AdminSection _section = _AdminSection.staff;
 
@@ -34,6 +38,7 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
   bool _staffLoadingMore = false;
   Object? _staffError;
   int _staffRequestId = 0;
+  bool _staffInitialized = false;
 
   // Review queue state
   _ReviewQueueKind _queueKind = _ReviewQueueKind.safety;
@@ -47,17 +52,50 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
   bool _reviewsInitialized = false;
 
   bool _initialized = false;
+  bool _contextReady = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      _loadStaff(reset: true);
+      unawaited(_restoreContext());
+    }
+  }
+
+  Future<void> _restoreContext() async {
+    final prefs = ServicesScope.of(context).dashboardPreferences;
+    final [section, staffFilter] = await Future.wait([
+      prefs.read(_sectionPreference),
+      prefs.read(_staffFilterPreference),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      _section =
+          _AdminSection.values
+              .where((item) => item.name == section)
+              .firstOrNull ??
+          _AdminSection.staff;
+      _activeFilter = switch (staffFilter) {
+        'true' => true,
+        'false' => false,
+        _ => null,
+      };
+      _contextReady = true;
+    });
+    _loadSection();
+  }
+
+  void _loadSection() {
+    if (_section == _AdminSection.staff && !_staffInitialized) {
+      unawaited(_loadStaff(reset: true));
+    } else if (_section == _AdminSection.reviews && !_reviewsInitialized) {
+      unawaited(_loadReviews());
     }
   }
 
   Future<void> _loadStaff({required bool reset}) async {
+    _staffInitialized = true;
     final requestId = ++_staffRequestId;
     final offset = reset ? 0 : _staff.length;
     setState(() {
@@ -127,9 +165,21 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
   void _selectSection(_AdminSection next) {
     if (_section == next) return;
     setState(() => _section = next);
-    if (next == _AdminSection.reviews && !_reviewsInitialized) {
-      _loadReviews();
-    }
+    unawaited(
+      ServicesScope.of(context).dashboardPreferences
+          .write(_sectionPreference, next.name),
+    );
+    _loadSection();
+  }
+
+  void _selectStaffFilter(bool? active) {
+    if (_activeFilter == active) return;
+    setState(() => _activeFilter = active);
+    unawaited(
+      ServicesScope.of(context).dashboardPreferences
+          .write(_staffFilterPreference, active?.toString()),
+    );
+    unawaited(_loadStaff(reset: true));
   }
 
   Future<void> _addStaff() async {
@@ -241,6 +291,11 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (!_contextReady) {
+      return Center(
+        child: CircularProgressIndicator(semanticsLabel: l10n.loadingLabel),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -307,10 +362,7 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
               selected: _activeFilter == null,
               onSelected: _staffLoading
                   ? null
-                  : (_) {
-                      setState(() => _activeFilter = null);
-                      _loadStaff(reset: true);
-                    },
+                  : (_) => _selectStaffFilter(null),
             ),
             ChoiceChip(
               key: const Key('admin-staff-filter-active'),
@@ -318,10 +370,7 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
               selected: _activeFilter == true,
               onSelected: _staffLoading
                   ? null
-                  : (_) {
-                      setState(() => _activeFilter = true);
-                      _loadStaff(reset: true);
-                    },
+                  : (_) => _selectStaffFilter(true),
             ),
             ChoiceChip(
               key: const Key('admin-staff-filter-inactive'),
@@ -329,10 +378,7 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
               selected: _activeFilter == false,
               onSelected: _staffLoading
                   ? null
-                  : (_) {
-                      setState(() => _activeFilter = false);
-                      _loadStaff(reset: true);
-                    },
+                  : (_) => _selectStaffFilter(false),
             ),
           ],
         ),

@@ -300,6 +300,12 @@ abstract class AppLocalizations {
   /// **'Saved on device'**
   String get syncStateSaved;
 
+  /// No description provided for @syncStateWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get syncStateWaiting;
+
   /// No description provided for @syncStateSending.
   ///
   /// In en, this message translates to:
@@ -779,6 +785,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get todayContinue;
+
+  /// No description provided for @todayContinueActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue activity'**
+  String get todayContinueActivity;
 
   /// No description provided for @todaySkip.
   ///
@@ -1942,6 +1954,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get dashboardRefresh;
+
+  /// No description provided for @dashboardLastOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Last opened'**
+  String get dashboardLastOpened;
 
   /// No description provided for @dashboardAssignments.
   ///

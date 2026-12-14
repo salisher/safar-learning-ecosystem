@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
@@ -16,6 +18,7 @@ class TeacherCalendarScreen extends StatefulWidget {
 }
 
 class _TeacherCalendarScreenState extends State<TeacherCalendarScreen> {
+  static const _bucketPreference = 'teacher-calendar-bucket';
   String _bucket = 'all';
   List<TeacherAssignmentItem> _items = const [];
   bool _loading = true;
@@ -29,8 +32,22 @@ class _TeacherCalendarScreenState extends State<TeacherCalendarScreen> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      _load();
+      unawaited(_restoreBucket());
     }
+  }
+
+  Future<void> _restoreBucket() async {
+    final saved = await ServicesScope.of(context).dashboardPreferences
+        .readChoice(_bucketPreference, const {
+          'all',
+          'upcoming',
+          'past_due',
+          'completed',
+          'cancelled',
+        });
+    if (!mounted) return;
+    _bucket = saved ?? 'all';
+    await _load();
   }
 
   Future<void> _load() async {
@@ -148,6 +165,10 @@ class _TeacherCalendarScreenState extends State<TeacherCalendarScreen> {
                             _bucket = key;
                             _actionBanner = null;
                           });
+                          unawaited(
+                            ServicesScope.of(context).dashboardPreferences
+                                .write(_bucketPreference, key),
+                          );
                           _load();
                         },
                 ),

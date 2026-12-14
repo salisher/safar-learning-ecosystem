@@ -7,6 +7,51 @@ import 'support/fake_http.dart';
 
 void main() {
   testWidgets(
+    'admin restores the last tab and its saved staff filter after restart',
+    (tester) async {
+      final harness = AppHarness(signedIn: true);
+      harness.http
+        ..on(
+          'GET',
+          '/auth/me',
+          (_) => FakeResponse(200, {...meJson, 'role': 'admin'}),
+        )
+        ..on(
+          'GET',
+          '/users',
+          (_) => const FakeResponse(200, {
+            'items': <Object>[],
+            'total': 0,
+            'limit': 20,
+            'offset': 0,
+            'has_more': false,
+          }),
+        )
+        ..on('GET', '/safety-flags', (_) => const FakeResponse(200, []));
+      await harness.pump(tester);
+
+      final inactive = find.byKey(const Key('admin-staff-filter-inactive'));
+      await tester.tap(inactive);
+      await harness.settle(tester);
+      final reviews = find.byKey(const Key('admin-tab-reviews'));
+      await tester.tap(reviews);
+      await harness.settle(tester);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.pump(tester);
+      expect(tester.widget<ChoiceChip>(reviews).selected, isTrue);
+      harness.http.requests.clear();
+      await tester.tap(find.byKey(const Key('admin-tab-staff')));
+      await harness.settle(tester);
+      expect(tester.widget<ChoiceChip>(inactive).selected, isTrue);
+      final request = harness.http.requests.singleWhere(
+        (item) => item.path == '/users',
+      );
+      expect(request.query['is_active'], isFalse);
+    },
+  );
+
+  testWidgets(
     'admin creates and deactivates a staff account with reason and inspects audit trail',
     (tester) async {
       final harness = AppHarness(signedIn: true);

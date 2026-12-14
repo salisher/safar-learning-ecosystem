@@ -258,6 +258,29 @@ void main() {
 
       expect(find.text('Shared with guardian'), findsOneWidget);
       expect(shareBtn, findsNothing);
+
+      final sharedFilter = find.byKey(const Key('notes-filter-shared'));
+      await tester.ensureVisible(sharedFilter);
+      await tester.tap(sharedFilter);
+      await harness.settle(tester);
+      final back = find.byType(BackButton);
+      await tester.ensureVisible(back);
+      await tester.tap(back);
+      await harness.settle(tester);
+      harness.http.requests.clear();
+      await tester.tap(find.byKey(const Key('staff-child-child-1')));
+      await harness.settle(tester);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const Key('therapist-tab-notes')))
+            .selected,
+        isTrue,
+      );
+      expect(tester.widget<ChoiceChip>(sharedFilter).selected, isTrue);
+      final notesRequest = harness.http.requests.singleWhere(
+        (item) => item.path == '/children/child-1/practice-notes',
+      );
+      expect(notesRequest.query['status'], 'shared');
     },
   );
 

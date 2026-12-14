@@ -119,6 +119,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncStateSaved => 'Saved on device';
 
   @override
+  String get syncStateWaiting => 'Waiting to sync';
+
+  @override
   String get syncStateSending => 'Sending…';
 
   @override
@@ -388,6 +391,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayContinue => 'Continue';
+
+  @override
+  String get todayContinueActivity => 'Continue activity';
 
   @override
   String get todaySkip => 'Skip for now';
@@ -1012,6 +1018,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardRefresh => 'Refresh';
+
+  @override
+  String get dashboardLastOpened => 'Last opened';
 
   @override
   String get dashboardAssignments => 'Assigned practice';

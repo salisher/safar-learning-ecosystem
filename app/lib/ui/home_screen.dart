@@ -52,6 +52,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   bool get _hasPending => _pendingRun != null || _endingSession;
 
+  bool _isOffline(Object? error) =>
+      error is ApiException && error.kind == ApiErrorKind.network;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -590,6 +593,55 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_activeRun case final active?
+                  when snapshot.connectionState == ConnectionState.done &&
+                      _isOffline(snapshot.error) &&
+                      !_hasPending &&
+                      _runStart == null &&
+                      _playable(active.activity)) ...[
+                SafarPanel(
+                  key: const Key('offline-resume-card'),
+                  color: SafarColors.lavender,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.offlineResumeTitle,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.offlineResumeBody(
+                          activityLabel(l10n, active.activity),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        key: const Key('offline-resume-play'),
+                        onPressed: _busy ? null : _resumeSavedOffline,
+                        child: Text(l10n.offlineResumeButton),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (_services.queue case final queue?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: SyncStatusPanel(
+                    queue: queue,
+                    hasLocalPending: _hasPending,
+                    isSendingLocal: _busy && _hasPending,
+                    localError: _hasPending && _error is ApiException
+                        ? (_error! as ApiException).kind
+                        : null,
+                    onRetry: _hasPending ? () => unawaited(_flush()) : null,
+                    retryButtonKey: _hasPending
+                        ? const Key('retry-play-sync')
+                        : null,
+                  ),
+                ),
               if (snapshot.connectionState != ConnectionState.done)
                 Center(
                   child: Column(
@@ -630,60 +682,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     key: const Key('today-reconnect'),
                     onPressed: _busy ? null : () => setState(_reload),
                     child: Text(
-                      snapshot.error is ApiException &&
-                              (snapshot.error! as ApiException).kind ==
-                                  ApiErrorKind.network
+                      _isOffline(snapshot.error)
                           ? l10n.reconnectAction
                           : l10n.tryAgain,
                     ),
                   ),
                 ],
-                if (_activeRun case final active?
-                    when !_hasPending && _playable(active.activity)) ...[
-                  const SizedBox(height: 12),
-                  SafarPanel(
-                    key: const Key('offline-resume-card'),
-                    color: SafarColors.lavender,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l10n.offlineResumeTitle,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          l10n.offlineResumeBody(
-                            activityLabel(l10n, active.activity),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        FilledButton(
-                          key: const Key('offline-resume-play'),
-                          onPressed: _busy ? null : _resumeSavedOffline,
-                          child: Text(l10n.offlineResumeButton),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ] else ...[
-                if (_services.queue case final queue?) ...[
-                  SyncStatusPanel(
-                    queue: queue,
-                    hasLocalPending: _hasPending,
-                    isSendingLocal: _busy && _hasPending,
-                    localError: _hasPending && _error is ApiException
-                        ? (_error! as ApiException).kind
-                        : null,
-                    onRetry: _hasPending ? () => unawaited(_flush()) : null,
-                    retryButtonKey: _hasPending
-                        ? const Key('retry-play-sync')
-                        : null,
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                ..._assignedPractice(l10n, snapshot.requireData),
                 ..._activities(l10n, snapshot.requireData),
               ],
               if (_busy && !_hasPending)
@@ -734,22 +739,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-              if (snapshot.hasError)
-                if (_services.queue case final queue?) ...[
-                  const SizedBox(height: 8),
-                  SyncStatusPanel(
-                    queue: queue,
-                    hasLocalPending: _hasPending,
-                    isSendingLocal: _busy && _hasPending,
-                    localError: _hasPending && _error is ApiException
-                        ? (_error! as ApiException).kind
-                        : null,
-                    onRetry: _hasPending ? () => unawaited(_flush()) : null,
-                    retryButtonKey: _hasPending
-                        ? const Key('retry-play-sync')
-                        : null,
-                  ),
-                ],
               if (_sessionId != null &&
                   _runStart == null &&
                   !_hasPending &&
@@ -937,25 +926,34 @@ class _HomeScreenState extends State<HomeScreen> {
 
   List<Widget> _activities(AppLocalizations l10n, TodaySchedule schedule) {
     final resumable = schedule.resumableRun?.activity;
+    final pinned =
+        resumable != null && !_done.contains(resumable) && _playable(resumable)
+        ? resumable
+        : null;
     final reoffers = [
-      ...schedule.reoffer,
+      for (final activity in schedule.reoffer)
+        if (activity != pinned) activity,
       if (resumable != null &&
+          resumable != pinned &&
           !schedule.activities.contains(resumable) &&
           !schedule.reoffer.contains(resumable))
         resumable,
     ];
     final firstAvailable =
-        resumable ??
+        pinned ??
         [...schedule.activities, ...reoffers]
             .where(
               (activity) => !_done.contains(activity) && _playable(activity),
             )
             .firstOrNull;
     return [
-      if (schedule.activities.isEmpty && reoffers.isEmpty)
+      if (pinned != null) _activity(l10n, schedule, pinned, next: true),
+      ..._assignedPractice(l10n, schedule),
+      if (pinned == null && schedule.activities.isEmpty && reoffers.isEmpty)
         _notice(l10n.todayNoActivities),
       for (final activity in schedule.activities)
-        _activity(l10n, schedule, activity, next: activity == firstAvailable),
+        if (activity != pinned)
+          _activity(l10n, schedule, activity, next: activity == firstAvailable),
       if (reoffers.isNotEmpty) ...[
         const SizedBox(height: 16),
         Padding(
@@ -1009,7 +1007,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                       child: Text(
                         _activeRun?.assignmentId == assignment.id
-                            ? l10n.todayContinue
+                            ? l10n.todayContinueActivity
                             : l10n.todayPlay,
                       ),
                     ),
@@ -1075,7 +1073,9 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: enabled
                   ? () => _startActivity(schedule, activity, skip: false)
                   : null,
-              child: Text(canResume ? l10n.todayContinue : l10n.todayPlay),
+              child: Text(
+                canResume ? l10n.todayContinueActivity : l10n.todayPlay,
+              ),
             ),
           if (!done &&
               !canResume &&

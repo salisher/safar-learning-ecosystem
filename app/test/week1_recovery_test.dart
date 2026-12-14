@@ -77,6 +77,7 @@ void main() {
           '/children/child/today',
           (_) => FakeResponse(200, {
             ...schedule,
+            'activities': [watchThePond, starsNotClouds],
             'resumable_run': {
               'session_id': 'session',
               'run_id': run,
@@ -93,14 +94,26 @@ void main() {
       await h.pump(tester);
       await tester.tap(find.byKey(const Key('child-other')));
       await h.settle(tester);
-      expect(find.text('Continue'), findsNothing);
+      expect(find.text('Continue activity'), findsNothing);
       final change = find.byKey(const Key('change-child'));
       await tester.ensureVisible(change);
       await tester.tap(change);
       await h.settle(tester);
       await tester.tap(find.byKey(const Key('child-child')));
       await h.settle(tester);
-      await tester.tap(find.text('Continue'));
+      final resume = find.byKey(const Key('activity-stars_not_clouds'));
+      final otherGame = find.byKey(const Key('activity-watch_the_pond'));
+      expect(resume, findsOneWidget);
+      expect(
+        tester.getTopLeft(resume).dy,
+        lessThan(tester.getTopLeft(otherGame).dy),
+      );
+      final continueButton = find.descendant(
+        of: resume,
+        matching: find.text('Continue activity'),
+      );
+      await tester.ensureVisible(continueButton);
+      await tester.tap(continueButton);
       await h.settle(tester);
       final game = tester.widget<StarsNotCloudsScreen>(
         find.byType(StarsNotCloudsScreen),
@@ -362,8 +375,12 @@ void main() {
       await tester.tap(find.text('Back to activities'));
       await h.settle(tester);
 
-      // Still offline: status clearly reports Sync failed with Reconnect and sync.
-      expect(find.text('Sync failed'), findsOneWidget);
+      // The result is still queued locally when the connection is down.
+      expect(find.text('Waiting to sync'), findsOneWidget);
+      expect(
+        find.text('Saved on this device. Waiting to sync.'),
+        findsOneWidget,
+      );
       expect(find.text('Reconnect and sync'), findsOneWidget);
 
       // Reconnect and tap Reconnect and sync: events upload, run closes, and badge shows Synced.
@@ -453,7 +470,7 @@ void main() {
     await h.pump(tester);
     await tester.tap(find.byKey(const Key('child-child')));
     await h.settle(tester);
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Continue activity'));
     await h.settle(tester);
 
     final screen = tester.widget<AssessmentScreen>(

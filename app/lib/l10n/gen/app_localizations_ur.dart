@@ -119,6 +119,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get syncStateSaved => 'آلے پر محفوظ';
 
   @override
+  String get syncStateWaiting => 'ہم وقت سازی کا انتظار';
+
+  @override
   String get syncStateSending => 'بھیجا جا رہا ہے…';
 
   @override
@@ -390,6 +393,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get todayContinue => 'جاری رکھیں';
+
+  @override
+  String get todayContinueActivity => 'سرگرمی جاری رکھیں';
 
   @override
   String get todaySkip => 'ابھی چھوڑ دیں';
@@ -1013,6 +1019,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get dashboardRefresh => 'تازہ کریں';
+
+  @override
+  String get dashboardLastOpened => 'آخری بار کھولا گیا';
 
   @override
   String get dashboardAssignments => 'دی گئی مشق';
@@ -2071,6 +2080,9 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get syncStateSaved => 'Device par mehfooz';
 
   @override
+  String get syncStateWaiting => 'Sync ka intezar';
+
+  @override
   String get syncStateSending => 'Bheja ja raha hai…';
 
   @override
@@ -2342,6 +2354,9 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get todayContinue => 'Jaari rakhein';
+
+  @override
+  String get todayContinueActivity => 'Sargarmi jaari rakhein';
 
   @override
   String get todaySkip => 'Abhi chhor dein';
@@ -2974,6 +2989,9 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
 
   @override
   String get dashboardRefresh => 'Dobara dekhein';
+
+  @override
+  String get dashboardLastOpened => 'Aakhri baar khola gaya';
 
   @override
   String get dashboardAssignments => 'Di gayi mashq';
