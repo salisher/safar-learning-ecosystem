@@ -106,6 +106,39 @@ def test_group_assignment_two_learners_retry_revocation_and_individual_assignmen
         )
         assert conflict.status_code == 409
 
+        # A late retry compares the original payload but reports the current state.
+        by_child = {item["child_id"]: item["assignment"]["id"] for item in body["assignments"]}
+        assert (
+            client.patch(
+                f"/teacher/assignments/{by_child[child_a]}",
+                headers=teacher,
+                json={"due_date": None},
+            ).status_code
+            == 200
+        )
+        assert (
+            client.post(
+                f"/teacher/assignments/{by_child[child_b]}/cancel", headers=teacher
+            ).status_code
+            == 200
+        )
+        replay = client.post(
+            f"/classes/{class_id}/assignments",
+            headers={**teacher, "Idempotency-Key": batch_key},
+            json=payload,
+        )
+        assert replay.status_code == 201 and replay.json()["created_count"] == 0
+        states = {row["child_id"]: row["assignment"] for row in replay.json()["assignments"]}
+        assert states[child_a]["due_date"] is None and states[child_b]["status"] == "cancelled"
+        assert (
+            client.post(
+                f"/classes/{class_id}/assignments",
+                headers={**teacher, "Idempotency-Key": batch_key},
+                json={**payload, "due_date": None},
+            ).status_code
+            == 409
+        )
+
         # Revoking child_b's grant blocks further access & masks child_b's private data on the roster.
         revoked = client.delete(f"/children/{child_b}/care-team/{grant_b}", headers=w.h("parent_b"))
         assert revoked.status_code == 200

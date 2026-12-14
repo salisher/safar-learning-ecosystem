@@ -67,6 +67,18 @@ class StaffUserIn(PhoneIn):
     role: StaffRole
 
 
+class StaffAuditOut(BaseModel):
+    previous_status: str | None
+    new_status: str
+    id: UUID
+    target_user_id: UUID
+    actor_user_id: UUID | None
+    actor_name: str | None
+    action: Literal["created", "deactivated"]
+    reason: str | None
+    created_at: datetime
+
+
 class CareTeamGrantIn(PhoneIn):
     """Give a teacher or therapist access to this child, by their registered phone."""
 

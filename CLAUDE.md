@@ -184,6 +184,10 @@ What onboarding drives: `age_band` (from DOB) → content + starting difficulty;
 | `users` | id, role (guardian/teacher/therapist/admin), phone (unique, login), name?, guardian_id? (guardians only), is_active, created_at |
 | `otp_codes` | id, phone, code_hash (HMAC), attempts, expires_at, used_at?, created_at |
 | `admin_actions` | id, admin_id (users FK), target_id, action, previous_status?, new_status, reason?, at (UTC) |
+| `staff_audit_events` | legacy lifecycle rows with actor, target, action, reason and timestamp. Read with `admin_actions` |
+| `activity_content_versions` | unique activity/version, payload version, locales, timing, assets, trial schema, status, creator, approver, note, publisher and timestamps |
+| `practice_assignments` | grant, optional class and batch key, activity, pinned payload/content versions, due date, cancellation time and actor, update time |
+| `practice_assignment_events` | assignment, actor, action, previous/new due dates, optional reason and timestamp |
 | `refresh_tokens` | id, user_id, token_hash (HMAC), expires_at (90 days), revoked_at?, created_at — one per device sign-in, rotated on every use |
 | `care_team_grants` | id, child_id, user_id, role (teacher/therapist), granted_by, granted_at, revoked_at? |
 | `access_log` | id, user_id?, role, child_id, access (view/play/manage/clinical), method, path, granted, at — every human access to a child's data, refusals included (D6) |
@@ -226,6 +230,14 @@ Sessions and activity runs optionally store a caller-scoped start-key hash and a
 | GET | `/admin/staff`, `/admin/staff/summary` | paginated staff directory and live staff totals |
 | GET | `/admin/staff/{staff_id}` | staff account and deactivation history |
 | POST | `/admin/staff/{staff_id}/deactivate` | deactivate a staff account with a reason and revoke its refresh tokens |
+| GET | `/users`, `/users/{id}/audit` | compatible staff directory and account history |
+| POST | `/users/{id}/deactivate` | compatibility route for the same staff transition |
+| GET | `/admin/audit-events` | admin-only access and staff timeline |
+| GET/POST | `/admin/content-versions` | list content history or create a draft |
+| POST | `/admin/content-versions/{id}/approve`, `/admin/content-versions/{id}/publish` | admin review and immutable publication |
+| GET | `/teacher/assignments`, `/teacher/practice-coverage` | calendar and eligible assignment totals |
+| PATCH | `/teacher/assignments/{id}` | change or clear the due date |
+| POST | `/teacher/assignments/{id}/cancel` | cancel pending practice |
 | GET | `/admin/reviews/queues` | admin workspace queue availability |
 | POST/GET/DELETE | `/children/{id}/care-team[/{grant_id}]` | guardian gives/lists/revokes teacher or therapist access |
 | GET | `/children/{id}/access-log` | guardian reads who accessed their child's data |
@@ -347,6 +359,8 @@ Record every decision here with its date and reason.
 | 2026-10-29 | **Access model and tutor safety (built 2026-10-29; owner confirmed 2026-11-02).** (a) One login for every role: phone OTP, no passwords; staff accounts only from an admin. (b) Teachers see a child only through the guardian's grant AND while consent `teacher_share` is on; therapists through a grant; admins (the owner's team) see every child but can't edit onboarding answers, consent or the care team. (c) Tutor transcripts are admin-only, never shown to guardians. (d) The tutor's disclosure, self-harm, danger and jailbreak replies are fixed templates, never model text; helpline numbers come only from a checked list (15, 1122 for now). (e) A model reply must pass fixed rules and a model judge; if the judge can't answer, the reply is blocked. (f) Agent events from tutor conversations use the conversation id as session_id and activity_run_id. (g) Tutor turn limits 30 per conversation / 60 per day, struggle and notice thresholds, and the low-mood weight of .5 are [DP] placeholders. | (a) Avoids storing passwords for a phone-first population. (b)–(c) Data minimisation, and a child's disclosure must never reach a guardian who may be the person they disclosed about (2026-10-05). (d)–(e) The 2026-10-26 model tests showed models invent helpline numbers and that safety replies vary; for these moments, fixed reviewed wording is safer than generation. (f) Tutor chats aren't activity runs; the columns stay non-null without a schema change |
 | 2026-11-30 | **Frontend stack is the interns' choice.** For the child app and the dashboards, the interns may keep the existing Flutter app (`app/`), build on it, or replace it with any stack they prefer; they record the choice and its reason here. Fixed whatever the stack: the backend API (`/openapi.json`) and `docs/activity-signal-map.md` as the contract; Android tablet first (D3) and offline-first (events saved on the device with a client-made `event_id`, batched, retried, refused ones parked); English, Urdu script (RTL) and Roman Urdu; phone OTP with rotating refresh tokens in secure storage; no personal data in logs or third-party analytics; rules #1-#10. Supersedes the "Flutter" part of D5 and the Flutter row in §4 | Owner's call at the intern handover: the people building the frontend should use the tools they are productive in, and the backend contract keeps the system consistent whatever they choose. The current Flutter app stays as a working reference until a replacement matches it |
 
+| 2026-12-14 | Keep both staff audit ledgers readable, write new lifecycle actions to `admin_actions`, and serve both staff API route families from the same implementation | Preserve both branches’ event history and client compatibility with one write per operation |
+
 ## 12. Tutor-agent delivery model (per module)
 
 Corrects a framing mistake in `docs/activity-signal-map.md`'s "blocked on content design" / "blocked on Phase 3" labels: those meant *the deterministic scoring extractor needs a pre-authored rubric*, not *a human must be in this interaction*. Under the tutor-agent direction (§1, decision log 2026-09-29), the question per item is:
@@ -426,6 +440,8 @@ Cost/latency per tutor turn also isn't estimated yet — flagged, not blocking t
 9. [ ] Write `docs/activity-signal-map.md` for the first 3 activities and hand it to the Flutter dev — rewritten for the whole 2026-10-19 week-1 design; handover to the Flutter dev still pending
 10. [x] Flutter foundations (`app/`): project, Urdu/Roman Urdu/English localisation, API client, phone-OTP login, offline event queue, refresh tokens. Runs on the Pixel_Tablet emulator and in Chrome against the local backend (see the 2026-11-05 build log)
 11. [x] Flutter onboarding (`app/`): the 2-3 minute flow, child picker and add-a-child, with drafts, 422 placement and en/ur/ur_Latn first-draft strings. Runs on the Pixel_Tablet emulator against the local backend (see the 2026-11-05 slice 2 build log)
+12. [x] Integrated the admin staff lifecycle, Access history and content publishing with the teacher assignment calendar and practice coverage. The development database is at `a14c87bb8250`.
+13. [ ] Obtain product-owner approval for the review workspace’s safety and support queues, visible fields and permitted actions.
 
 ## 14. Build log
 
@@ -439,6 +455,14 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Notes/gotchas:
 ```
 
+### 2026-12-14 (integrated staff, audit, publishing and teacher workflows)
+
+- Alembic head `a14c87bb8250` joins `b04a71c2e9d6` and `e9b4c1a83f20`. See [migration procedure](docs/database-integration.md).
+- [Admin workflow](docs/admin-workflow.md) keeps the live totals, directory, session recovery and review gate. New lifecycle writes use `admin_actions` only. Both histories feed account details and Access history. Deactivation consumes outstanding OTPs under the account lock. The earlier B04 notes below describe separate branch histories.
+- Access history filters the whole event stream before pagination. Content review supports drafts, approval with a note and publication. Existing assignments and activity runs retain their content version.
+- [Teacher workflow](docs/teacher-workflow.md) adds calendar changes and practice coverage. The server checks the original grant and consent again after locking the child. Group retries compare the original due dates.
+- Verified 454 backend tests and the Alembic schema check. The development upgrade and restored copy matched the original digests for 3,204 rows across 26 tables. The full Flutter suite passed in the integration session. The safety and support queues await product-owner approval.
+
 ### 2026-12-13 (B04 + F04: Admin staff lifecycle and review workspace)
 
 - Admins use the Safar dashboard to view staff totals, search and filter the directory, create staff accounts, and review account details and deactivation history. The screens support English, Urdu and Roman Urdu.
@@ -446,6 +470,48 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Revision `b04a71c2e9d6` adds the `admin_actions` table for lifecycle changes and administrative actions on the existing safety and support review routes. The F04 workspace displays an empty state until the owner approves available queues, fields and actions.
 - The Flutter client coalesces refreshes, ends refused sessions, and keeps sign-out available during account confirmation. Temporary connection failures preserve the session for retry and locally queued learning events stay on the device.
 - See [API contract](docs/api-contract.md#admin-staff-lifecycle-and-review-workspace-b04) and [Admin workflow and verification](docs/admin-workflow.md).
+
+### 2026-12-11 (TE01 + TE02: teacher assignment calendar/follow-ups and class practice coverage)
+- Built:
+  - **TE01 (Assignment calendar & follow-ups):**
+    - Extended `PracticeAssignment` (`cancelled_at`, `cancelled_by`, `updated_at`) and added append-only `PracticeAssignmentEvent` (`practice_assignment_events`) in `backend/app/models/assignments.py` with Alembic migration `e9b4c1a83f20`.
+    - Filtered cancelled assignments out of `live_assignment`, `assignments_for` (`backend/app/practice_assignments.py`), and pending guardian timeline items (`backend/app/api/history.py`) while keeping completed runs and Week 1 intact.
+    - Added teacher-only `GET /teacher/assignments`, row-locked `PATCH /teacher/assignments/{id}` (reschedule), and `POST /teacher/assignments/{id}/cancel` in `backend/app/api/teacher_extensions.py` & `backend/app/schemas/teacher_extensions.py` (registered in `backend/app/main.py`), re-checking active child grants and `teacher_share` consent on every read and write.
+    - Built `TeacherCalendarScreen` (`app/lib/ui/teacher_extensions_screens.dart`) with All/Upcoming/Past due/Completed/Cancelled filters, reschedule & cancel dialogs, change-history badges, and API reason banners when actions are unavailable.
+  - **TE02 (Class practice coverage):**
+    - Added teacher-only `GET /teacher/practice-coverage` (`backend/app/api/teacher_extensions.py`) aggregating authorized non-cancelled assignments by class, game, and date range with per-assignment deduplicated completions and zero skill scores or learner rankings.
+    - Built `TeacherCoverageScreen` (`app/lib/ui/teacher_extensions_screens.dart`) with class, game, and date filters, completion totals (`X of Y completed`), per-game counts, and a **Needs follow-up** list; linked both screens from `StaffDashboard` (`app/lib/ui/staff_dashboard.dart`).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) strings, backend integration tests (`backend/tests/test_teacher_extensions_api.py`), Flutter widget tests (`app/test/teacher_extensions_test.dart`, including 2× scale RTL/LTR), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/{assignments,__init__}.py`, `backend/alembic/versions/e9b4c1a83f20_assignment_reschedule_cancel_history.py`, `backend/app/practice_assignments.py`, `backend/app/api/{history,teacher_extensions}.py`, `backend/app/schemas/teacher_extensions.py`, `backend/app/main.py`, `backend/tests/test_teacher_extensions_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{teacher_extensions_screens,staff_dashboard}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/teacher_extensions_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: Therapist extensions (`TH01 + TH02`) and `B05/F05` once the voice pipeline spec is ready.
+
+### 2026-12-11 (AD01 + AD02: admin access audit explorer and versioned content review & publishing)
+- Built:
+  - **AD01 (Access audit explorer):**
+    - Added admin-only `GET /admin/audit-events` (`backend/app/api/admin_audit.py`, `backend/app/schemas/admin_audit.py`) aggregating care-team grants & revocations (`care_team_grants`), staff lifecycle events (`staff_audit_events`), and per-child access checks (`access_log`) with filters (`action_type`, `staff_user_id`, `child_id`, `date_from`, `date_to`) and bounded pagination (`limit` 1..100, `offset`). Never exposes phone numbers or child names/DOBs.
+    - Added **Access history** tab (`AdminAuditTab` in `app/lib/ui/admin_extensions_tabs.dart`, wired into `app/lib/ui/admin_workspace.dart`) with action chips, date pickers, pagination, and event detail dialogs.
+  - **AD02 (Activity content review & publishing):**
+    - Added `ActivityContentVersion` (`activity_content_versions` in `backend/app/models/content.py`) and Alembic migration `d7a9f2e41c6b` (with DB `CHECK` constraints enforcing valid statuses and requiring approval before publish).
+    - Added admin-only `GET/POST /admin/content-versions`, `POST /admin/content-versions/{id}/approve`, and row-locked `POST /admin/content-versions/{id}/publish` (`backend/app/api/content_review.py`, `backend/app/schemas/content_review.py`), enforcing non-blank approval notes, complete locales (`en`, `ur`, `ur-Latn`) and assets, and immutability once published (`409`).
+    - Integrated DB-published versions into `backend/app/catalog/{manifests,week1}.py`, `backend/app/api/{catalog,activity_runs,assignments,classes}.py`, and `backend/app/schemas/activity_runs.py` so new runs resolve the latest published version while earlier active runs remain pinned to their starting version (`2026.12.1` always stays immutable).
+    - Added **Content review** tab (`AdminContentReviewTab` in `app/lib/ui/admin_extensions_tabs.dart`) with draft creation, locale/asset readiness indicators, note-gated approval, and confirmed publishing.
+    - Added backend integration tests (`backend/tests/test_admin_extensions_api.py`), Flutter widget tests (`app/test/admin_extensions_test.dart` including Urdu RTL and Roman Urdu LTR at 2× scale), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/{content,__init__}.py`, `backend/alembic/versions/d7a9f2e41c6b_activity_content_versions.py`, `backend/app/catalog/{manifests,week1}.py`, `backend/app/schemas/{admin_audit,content_review,activity_runs}.py`, `backend/app/api/{admin_audit,content_review,catalog,activity_runs,assignments,classes}.py`, `backend/app/main.py`, `backend/tests/test_admin_extensions_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{admin_extensions_tabs,admin_workspace}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/admin_extensions_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: Teacher (`TE01/TE02`) and Therapist (`TH01/TH02`) extensions, plus `B05/F05` (consent-checked audio capture and upload) once the voice pipeline spec is finalized.
+
+### 2026-12-11 (B04 + F04: admin staff lifecycle, instant token revocation, and review workspace)
+- Built:
+  - **B04 (Staff lifecycle and review access):**
+    - Added append-only `StaffAuditEvent` (`staff_audit_events`) in `backend/app/models/auth.py` and Alembic migration `c4e2a7f91b03` on top of `8b3c9e1d4a72`.
+    - Added hardened admin-only staff endpoints in `backend/app/api/auth.py` and schemas in `backend/app/schemas/auth.py`: paginated `GET /users` (excluding guardians), audited `POST /users` (whitespace-trimmed non-blank name, `409` duplicate protection), `POST /users/{id}/deactivate` (row-locked, mandatory reason, self-deactivation & last-active-admin guards, immediate `refresh.revoke_all` + unused `OtpCode` invalidation + `StaffAuditEvent`), and `GET /users/{id}/audit`.
+    - Added bounded `limit` queries on `GET /safety-flags` and `GET /support-signals` (`backend/app/api/reviews.py`) and trimmed review notes (`backend/app/schemas/reviews.py`).
+    - Added security integration tests in `backend/tests/test_admin_staff_api.py` covering create/deactivate lifecycle, instant rejection (`401`) of prior access tokens, refresh tokens, pre-issued OTPs, and fresh OTPs, guardrails, review transitions, and full role denial (`403`/`401`).
+  - **F04 (Admin workspace):**
+    - Added `StaffAccount`, `StaffDirectoryPage`, `StaffAuditEntry`, `SafetyFlagItem`, and `SupportSignalItem` models (`app/lib/api/dashboard_models.dart`) and typed API methods (`app/lib/api/api_client.dart`).
+    - Built `AdminWorkspace` (`app/lib/ui/admin_workspace.dart`) replacing the Admin landing placeholder in `app/lib/ui/staff_dashboard.dart`, with **Staff directory** (filters, pagination, Add staff dialog, Deactivate confirmation + mandatory reason dialog, Audit trail dialog) and **Review queue** (Safety flags & Support signals with status filters and confirmed review actions).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) translations and widget tests (`app/test/admin_workspace_test.dart`) covering create/deactivate/audit, queue reviews, non-admin UI exclusion, and 2× text scale RTL/LTR rendering.
+- Files: `backend/app/models/{auth,__init__}.py`, `backend/alembic/versions/c4e2a7f91b03_staff_audit_events.py`, `backend/app/schemas/{auth,reviews}.py`, `backend/app/api/{auth,reviews}.py`, `backend/tests/test_admin_staff_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{admin_workspace,staff_dashboard}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/admin_workspace_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: B05/F05 (Consent-checked audio capture and upload) per the Dashboard milestone backlog.
 
 ### 2026-12-10 (B03 + F03: guardian learning history timeline & filters)
 - Built:

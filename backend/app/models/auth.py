@@ -24,6 +24,7 @@ from app.models.base import Base
 USER_ROLES = ("guardian", "teacher", "therapist", "admin")
 CARE_TEAM_ROLES = ("teacher", "therapist")
 STAFF_ROLES = (*CARE_TEAM_ROLES, "admin")
+STAFF_AUDIT_ACTIONS = ("created", "deactivated")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -158,3 +159,25 @@ class AdminAction(Base):
     new_status: Mapped[str] = mapped_column(String)
     reason: Mapped[str | None] = mapped_column(String(1000))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class StaffAuditEvent(Base):
+    """Append-only audit trail for admin staff lifecycle actions (B04): account creation
+    and deactivation, recording the acting admin and written reason."""
+
+    __tablename__ = "staff_audit_events"
+    __table_args__ = (
+        CheckConstraint(_in("action", STAFF_AUDIT_ACTIONS), name="ck_staff_audit_events_action"),
+        Index("ix_staff_audit_events_target_created", "target_user_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    target_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    action: Mapped[str] = mapped_column(String(32))
+    reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -1109,6 +1109,163 @@
   "historyDescCopyPattern": "Practised remembering and repeating a sequence of blocks.",
   "historyDescSensory": "Set comfortable sound, colour, and pace preferences.",
   "historyDescDefault": "Spent time practising everyday learning skills in Safar.",
+  "adminTabStaff": "Staff directory",
+  "adminTabReviews": "Review queue",
+  "adminAddStaff": "Add staff member",
+  "adminStaffNameHint": "Full name (e.g., Demo Teacher Two)",
+  "adminStaffNameRequired": "Please enter a name.",
+  "adminStaffPhoneHint": "Phone number (e.g., +923001234567)",
+  "adminStaffPhoneRequired": "Please enter a valid phone number.",
+  "adminStaffPhoneExists": "An account with this phone number already exists.",
+  "adminFilterAll": "All",
+  "adminFilterActive": "Active",
+  "adminFilterDeactivated": "Deactivated",
+  "adminStatusActive": "Active",
+  "adminStatusDeactivated": "Deactivated",
+  "adminDeactivateConfirm": "Deactivating this account immediately ends all active sessions and prevents future sign-in.",
+  "adminDeactivateReasonHint": "Reason for deactivation",
+  "adminDeactivateReasonRequired": "Write a reason before deactivating.",
+  "adminAuditTitle": "Account audit trail",
+  "adminAuditButton": "Audit trail",
+  "adminAuditCreated": "Account created",
+  "adminAuditDeactivated": "Account deactivated",
+  "adminAuditEmpty": "No audit entries recorded yet.",
+  "adminLoadMore": "Load more",
+  "adminQueueSafety": "Safety flags",
+  "adminQueueSupport": "Support signals",
+  "adminStatusOpen": "Open",
+  "adminStatusReviewed": "Reviewed",
+  "adminStatusReferred": "Referred",
+  "adminStatusDismissed": "Dismissed",
+  "adminStatusPending": "Pending review",
+  "adminStatusConfirmed": "Confirmed",
+  "adminNoReviewItems": "No items in this review queue right now.",
+  "adminReviewActionTitle": "Confirm review action",
+  "adminReviewNoteHint": "Optional review note",
+  "adminReviewMarkReviewed": "Mark reviewed",
+  "adminReviewMarkReferred": "Mark referred",
+  "adminReviewMarkDismissed": "Dismiss",
+  "adminReviewConfirmSignal": "Confirm signal",
+  "adminReviewSignalPrompt": "Update this support signal’s status? This review is recorded with your admin account.",
+  "adminChildRef": "Child ID: {id}",
+  "@adminChildRef": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTabAudit": "Access history",
+  "adminTabContent": "Content review",
+  "auditStaffId": "Staff ID",
+  "auditApply": "Apply filters",
+  "auditActionGrant": "Access granted",
+  "auditActionRevoke": "Access revoked",
+  "auditActionStaffCreated": "Staff created",
+  "auditActionStaffDeactivated": "Staff deactivated",
+  "auditActionChildAccess": "Child access",
+  "auditOutcomeGranted": "Granted",
+  "auditOutcomeDenied": "Denied",
+  "auditOutcomeRecorded": "Recorded",
+  "auditFilterFromDate": "From date",
+  "auditFilterToDate": "To date",
+  "auditClearFilters": "Clear filters",
+  "auditNoEvents": "No audit events match these filters.",
+  "auditDetailTitle": "Audit event details",
+  "auditActorLabel": "Actor: {name}",
+  "@auditActorLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditTargetLabel": "Target: {name}",
+  "@auditTargetLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contentNewDraft": "New draft version",
+  "contentVersionHint": "Version (e.g., 2026.12.2)",
+  "contentVersionRequired": "Write a version like 2026.12.2.",
+  "contentVersionExists": "This content version already exists for the activity.",
+  "contentStatusDraft": "Draft",
+  "contentStatusApproved": "Approved",
+  "contentStatusPublished": "Published",
+  "contentSourceBuiltin": "Built-in",
+  "contentLocalesReady": "Approved locales ready",
+  "contentLocalesMissing": "Approved locales missing",
+  "contentAssetsReady": "Assets ready",
+  "contentAssetsMissing": "Assets missing",
+  "contentApproveButton": "Approve",
+  "contentApproveTitle": "Approve content draft",
+  "contentApproveNoteHint": "Approval review note",
+  "contentApproveNoteRequired": "Write an approval note before saving.",
+  "contentPublishButton": "Publish",
+  "contentPublishTitle": "Publish content version",
+  "contentPublishConfirm": "Publish this approved version? New runs will use it, while active runs continue on their original version.",
+  "contentNoVersions": "No content versions match this filter.",
+  "calendarCancelled": "This assignment was cancelled and cannot be changed.",
+  "calendarCompleted": "Completed assignments cannot be changed.",
+  "calendarRevoked": "Teacher access to this child has been revoked.",
+  "teacherCalendarTitle": "Calendar & follow-ups",
+  "teacherCoverageTitle": "Practice coverage",
+  "teacherBucketUpcoming": "Upcoming",
+  "teacherBucketPastDue": "Past due",
+  "teacherBucketCompleted": "Completed",
+  "teacherBucketCancelled": "Cancelled",
+  "teacherNoAssignmentsInBucket": "No assignments in this view right now.",
+  "teacherRescheduleButton": "Reschedule",
+  "teacherRescheduleTitle": "Update due date",
+  "teacherRescheduleNoteHint": "Optional note for this change",
+  "teacherCancelAssignmentButton": "Cancel",
+  "teacherCancelAssignmentTitle": "Cancel practice assignment",
+  "teacherCancelAssignmentConfirm": "Cancel this pending assignment? It will leave the child’s active list while keeping history and Week 1 intact.",
+  "teacherClearDueDate": "Remove due date",
+  "teacherAssignmentHistoryCount": "{count, plural, =1{1 update recorded} other{{count} updates recorded}}",
+  "@teacherAssignmentHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoverageProgress": "{completed} of {assigned} completed",
+  "@teacherCoverageProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "assigned": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoveragePendingCount": "{count} pending",
+  "@teacherCoveragePendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoveragePastDueCount": "{count} past due",
+  "@teacherCoveragePastDueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoverageAllClasses": "All classes",
+  "teacherCoverageAllGames": "All games",
+  "teacherCoverageByGame": "By game",
+  "teacherCoverageFollowUps": "Needs follow-up",
+  "teacherCoverageNoData": "No eligible assignments match these filters.",
+  "teacherCoverageAllCaughtUp": "No pending follow-ups for these filters.",
   "@dashboardPlanVersion": {
     "placeholders": {
       "version": {

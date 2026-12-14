@@ -2857,6 +2857,636 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spent time practising everyday learning skills in Safar.'**
   String get historyDescDefault;
+
+  /// No description provided for @adminTabStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff directory'**
+  String get adminTabStaff;
+
+  /// No description provided for @adminTabReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Review queue'**
+  String get adminTabReviews;
+
+  /// No description provided for @adminAddStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff member'**
+  String get adminAddStaff;
+
+  /// No description provided for @adminStaffNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name (e.g., Demo Teacher Two)'**
+  String get adminStaffNameHint;
+
+  /// No description provided for @adminStaffNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name.'**
+  String get adminStaffNameRequired;
+
+  /// No description provided for @adminStaffPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number (e.g., +923001234567)'**
+  String get adminStaffPhoneHint;
+
+  /// No description provided for @adminStaffPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid phone number.'**
+  String get adminStaffPhoneRequired;
+
+  /// No description provided for @adminStaffPhoneExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this phone number already exists.'**
+  String get adminStaffPhoneExists;
+
+  /// No description provided for @adminFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get adminFilterAll;
+
+  /// No description provided for @adminFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminFilterActive;
+
+  /// No description provided for @adminFilterDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get adminFilterDeactivated;
+
+  /// No description provided for @adminStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminStatusActive;
+
+  /// No description provided for @adminStatusDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get adminStatusDeactivated;
+
+  /// No description provided for @adminDeactivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivating this account immediately ends all active sessions and prevents future sign-in.'**
+  String get adminDeactivateConfirm;
+
+  /// No description provided for @adminDeactivateReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for deactivation'**
+  String get adminDeactivateReasonHint;
+
+  /// No description provided for @adminDeactivateReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason before deactivating.'**
+  String get adminDeactivateReasonRequired;
+
+  /// No description provided for @adminAuditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account audit trail'**
+  String get adminAuditTitle;
+
+  /// No description provided for @adminAuditButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit trail'**
+  String get adminAuditButton;
+
+  /// No description provided for @adminAuditCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created'**
+  String get adminAuditCreated;
+
+  /// No description provided for @adminAuditDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deactivated'**
+  String get adminAuditDeactivated;
+
+  /// No description provided for @adminAuditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit entries recorded yet.'**
+  String get adminAuditEmpty;
+
+  /// No description provided for @adminLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get adminLoadMore;
+
+  /// No description provided for @adminQueueSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety flags'**
+  String get adminQueueSafety;
+
+  /// No description provided for @adminQueueSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support signals'**
+  String get adminQueueSupport;
+
+  /// No description provided for @adminStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adminStatusOpen;
+
+  /// No description provided for @adminStatusReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed'**
+  String get adminStatusReviewed;
+
+  /// No description provided for @adminStatusReferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Referred'**
+  String get adminStatusReferred;
+
+  /// No description provided for @adminStatusDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get adminStatusDismissed;
+
+  /// No description provided for @adminStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get adminStatusPending;
+
+  /// No description provided for @adminStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get adminStatusConfirmed;
+
+  /// No description provided for @adminNoReviewItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in this review queue right now.'**
+  String get adminNoReviewItems;
+
+  /// No description provided for @adminReviewActionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm review action'**
+  String get adminReviewActionTitle;
+
+  /// No description provided for @adminReviewNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional review note'**
+  String get adminReviewNoteHint;
+
+  /// No description provided for @adminReviewMarkReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark reviewed'**
+  String get adminReviewMarkReviewed;
+
+  /// No description provided for @adminReviewMarkReferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark referred'**
+  String get adminReviewMarkReferred;
+
+  /// No description provided for @adminReviewMarkDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get adminReviewMarkDismissed;
+
+  /// No description provided for @adminReviewConfirmSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm signal'**
+  String get adminReviewConfirmSignal;
+
+  /// No description provided for @adminReviewSignalPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Update this support signal’s status? This review is recorded with your admin account.'**
+  String get adminReviewSignalPrompt;
+
+  /// No description provided for @adminChildRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Child ID: {id}'**
+  String adminChildRef(String id);
+
+  /// No description provided for @adminTabAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Access history'**
+  String get adminTabAudit;
+
+  /// No description provided for @adminTabContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content review'**
+  String get adminTabContent;
+
+  /// No description provided for @auditStaffId.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ID'**
+  String get auditStaffId;
+
+  /// No description provided for @auditApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply filters'**
+  String get auditApply;
+
+  /// No description provided for @auditActionGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Access granted'**
+  String get auditActionGrant;
+
+  /// No description provided for @auditActionRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Access revoked'**
+  String get auditActionRevoke;
+
+  /// No description provided for @auditActionStaffCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff created'**
+  String get auditActionStaffCreated;
+
+  /// No description provided for @auditActionStaffDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff deactivated'**
+  String get auditActionStaffDeactivated;
+
+  /// No description provided for @auditActionChildAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Child access'**
+  String get auditActionChildAccess;
+
+  /// No description provided for @auditOutcomeGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Granted'**
+  String get auditOutcomeGranted;
+
+  /// No description provided for @auditOutcomeDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get auditOutcomeDenied;
+
+  /// No description provided for @auditOutcomeRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get auditOutcomeRecorded;
+
+  /// No description provided for @auditFilterFromDate.
+  ///
+  /// In en, this message translates to:
+  /// **'From date'**
+  String get auditFilterFromDate;
+
+  /// No description provided for @auditFilterToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'To date'**
+  String get auditFilterToDate;
+
+  /// No description provided for @auditClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get auditClearFilters;
+
+  /// No description provided for @auditNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit events match these filters.'**
+  String get auditNoEvents;
+
+  /// No description provided for @auditDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit event details'**
+  String get auditDetailTitle;
+
+  /// No description provided for @auditActorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Actor: {name}'**
+  String auditActorLabel(String name);
+
+  /// No description provided for @auditTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target: {name}'**
+  String auditTargetLabel(String name);
+
+  /// No description provided for @contentNewDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'New draft version'**
+  String get contentNewDraft;
+
+  /// No description provided for @contentVersionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Version (e.g., 2026.12.2)'**
+  String get contentVersionHint;
+
+  /// No description provided for @contentVersionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a version like 2026.12.2.'**
+  String get contentVersionRequired;
+
+  /// No description provided for @contentVersionExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This content version already exists for the activity.'**
+  String get contentVersionExists;
+
+  /// No description provided for @contentStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get contentStatusDraft;
+
+  /// No description provided for @contentStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get contentStatusApproved;
+
+  /// No description provided for @contentStatusPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get contentStatusPublished;
+
+  /// No description provided for @contentSourceBuiltin.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get contentSourceBuiltin;
+
+  /// No description provided for @contentLocalesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved locales ready'**
+  String get contentLocalesReady;
+
+  /// No description provided for @contentLocalesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved locales missing'**
+  String get contentLocalesMissing;
+
+  /// No description provided for @contentAssetsReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets ready'**
+  String get contentAssetsReady;
+
+  /// No description provided for @contentAssetsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets missing'**
+  String get contentAssetsMissing;
+
+  /// No description provided for @contentApproveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get contentApproveButton;
+
+  /// No description provided for @contentApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve content draft'**
+  String get contentApproveTitle;
+
+  /// No description provided for @contentApproveNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval review note'**
+  String get contentApproveNoteHint;
+
+  /// No description provided for @contentApproveNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an approval note before saving.'**
+  String get contentApproveNoteRequired;
+
+  /// No description provided for @contentPublishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get contentPublishButton;
+
+  /// No description provided for @contentPublishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish content version'**
+  String get contentPublishTitle;
+
+  /// No description provided for @contentPublishConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish this approved version? New runs will use it, while active runs continue on their original version.'**
+  String get contentPublishConfirm;
+
+  /// No description provided for @contentNoVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'No content versions match this filter.'**
+  String get contentNoVersions;
+
+  /// No description provided for @calendarCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This assignment was cancelled and cannot be changed.'**
+  String get calendarCancelled;
+
+  /// No description provided for @calendarCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed assignments cannot be changed.'**
+  String get calendarCompleted;
+
+  /// No description provided for @calendarRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher access to this child has been revoked.'**
+  String get calendarRevoked;
+
+  /// No description provided for @teacherCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar & follow-ups'**
+  String get teacherCalendarTitle;
+
+  /// No description provided for @teacherCoverageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice coverage'**
+  String get teacherCoverageTitle;
+
+  /// No description provided for @teacherBucketUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get teacherBucketUpcoming;
+
+  /// No description provided for @teacherBucketPastDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Past due'**
+  String get teacherBucketPastDue;
+
+  /// No description provided for @teacherBucketCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get teacherBucketCompleted;
+
+  /// No description provided for @teacherBucketCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get teacherBucketCancelled;
+
+  /// No description provided for @teacherNoAssignmentsInBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'No assignments in this view right now.'**
+  String get teacherNoAssignmentsInBucket;
+
+  /// No description provided for @teacherRescheduleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get teacherRescheduleButton;
+
+  /// No description provided for @teacherRescheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update due date'**
+  String get teacherRescheduleTitle;
+
+  /// No description provided for @teacherRescheduleNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note for this change'**
+  String get teacherRescheduleNoteHint;
+
+  /// No description provided for @teacherCancelAssignmentButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get teacherCancelAssignmentButton;
+
+  /// No description provided for @teacherCancelAssignmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel practice assignment'**
+  String get teacherCancelAssignmentTitle;
+
+  /// No description provided for @teacherCancelAssignmentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this pending assignment? It will leave the child’s active list while keeping history and Week 1 intact.'**
+  String get teacherCancelAssignmentConfirm;
+
+  /// No description provided for @teacherClearDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove due date'**
+  String get teacherClearDueDate;
+
+  /// No description provided for @teacherAssignmentHistoryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 update recorded} other{{count} updates recorded}}'**
+  String teacherAssignmentHistoryCount(int count);
+
+  /// No description provided for @teacherCoverageProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {assigned} completed'**
+  String teacherCoverageProgress(int completed, int assigned);
+
+  /// No description provided for @teacherCoveragePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String teacherCoveragePendingCount(int count);
+
+  /// No description provided for @teacherCoveragePastDueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} past due'**
+  String teacherCoveragePastDueCount(int count);
+
+  /// No description provided for @teacherCoverageAllClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get teacherCoverageAllClasses;
+
+  /// No description provided for @teacherCoverageAllGames.
+  ///
+  /// In en, this message translates to:
+  /// **'All games'**
+  String get teacherCoverageAllGames;
+
+  /// No description provided for @teacherCoverageByGame.
+  ///
+  /// In en, this message translates to:
+  /// **'By game'**
+  String get teacherCoverageByGame;
+
+  /// No description provided for @teacherCoverageFollowUps.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs follow-up'**
+  String get teacherCoverageFollowUps;
+
+  /// No description provided for @teacherCoverageNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No eligible assignments match these filters.'**
+  String get teacherCoverageNoData;
+
+  /// No description provided for @teacherCoverageAllCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending follow-ups for these filters.'**
+  String get teacherCoverageAllCaughtUp;
 }
 
 class _AppLocalizationsDelegate

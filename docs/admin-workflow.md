@@ -12,6 +12,22 @@ The dashboard shows live counts for total staff, active staff, teachers, therapi
 
 Accounts created in steps 2–5 should be in an isolated development database. The test API and local test databases can share the PostgreSQL instance.
 
+## Account and access history
+
+Open **Account details → Audit trail** to see the acting administrator, local date and time, status change and reason. Accounts created outside the API can lack a creation event. The client shows the available history without attributing a synthetic action to an administrator.
+
+Open **Access history** to filter by action, staff UUID, child UUID or date. Choose **Apply filters** after entering IDs. Select a result to see details. **Load more** continues through the same ordered result. A deactivation invalidates outstanding codes as well as refresh and access tokens. The previous phone cannot sign in again while inactive.
+
+## Content review
+
+Use an isolated test API for this walkthrough. Open **Content review → New draft version**, select a supported game, and enter an unused version such as `2026.12.72`. Confirm that it stays out of the child catalog. Check the [review checklist](content-review-checklist.md) and the language and asset indicators. Enter an approval note, then publish and confirm. Verify the new version in the catalog and retrieve the previous manifest by version. Publishing affects future practice. Existing assignments, active games and their offline retries stay on the original version.
+
+## Review permissions
+
+The server advertises an empty queue list. Product-owner sign-off must specify each queue, permitted fields, status changes, notes, child references and visible history. Only after approval should maintainers match the displayed fields and actions to that decision and add the corresponding `safety_flags` or `support_signals` key. Existing review APIs retain their access controls and audit behavior. Widget tests exercise both workflows with fictional queue responses.
+
+See also [teacher workflows](teacher-workflow.md) and [integrated migration checks](database-integration.md).
+
 ## Run the project on Windows
 
 From the repository root, start services, then start the API. The checked-in local Compose override publishes PostgreSQL on `127.0.0.1:5433`. Set the host in your existing `DATABASE_URL` accordingly. Use the existing credentials and keep that setting in your local configuration.
@@ -56,7 +72,7 @@ $env:DATABASE_URL = & .\.venv\Scripts\python.exe -c "from app.config import sett
 Remove-Item Env:DATABASE_URL
 ```
 
-Revision `b04a71c2e9d6` adds the administrative action ledger and a staff role/status index. The downgrade removes the new ledger and index. Any audit records produced after the upgrade exist only in that ledger. Use a disposable database for downgrades and apply only the verified forward migration to the local development database.
+The current merge head is `a14c87bb8250`. Revision `b04a71c2e9d6` adds the administrative action ledger and a staff role/status index. Downgrading to the common ancestor removes both branches’ added tables and indexes. Any audit records produced after the upgrade exist only in that ledger. Use a disposable database for downgrades and apply only the verified forward migration to the local development database.
 
 For a live test, create a separate database the same way with a new name, set `DATABASE_URL` to it in the API terminal, migrate to head and run `.\.venv\Scripts\python.exe -m app.dev_seed`. Start that API on port `8804`. Use the corresponding `API_BASE_URL` for browser testing and the following commands from `app` for Flutter verification:
 

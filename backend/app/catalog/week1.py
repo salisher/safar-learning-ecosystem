@@ -1,5 +1,7 @@
 """Scheduled event contracts that have no published play manifest yet."""
 
+from sqlalchemy.orm import Session
+
 from app.catalog.manifests import get_manifest, list_current_manifests
 from app.schemas.catalog import CatalogEntryOut, CatalogOnlyActivityOut
 
@@ -151,14 +153,16 @@ CATALOG_ONLY = {
 }
 
 
-def get_catalog_entry(activity: str, content_version: str | None) -> CatalogEntryOut | None:
-    manifest = get_manifest(activity, content_version)
+def get_catalog_entry(
+    activity: str, content_version: str | None, db: Session | None = None
+) -> CatalogEntryOut | None:
+    manifest = get_manifest(activity, content_version, db=db)
     if manifest is not None or content_version is not None:
         return manifest
     return CATALOG_ONLY.get(activity)
 
 
-def list_catalog_entries() -> list[CatalogEntryOut]:
-    published = list_current_manifests()
+def list_catalog_entries(db: Session | None = None) -> list[CatalogEntryOut]:
+    published = list_current_manifests(db=db)
     published_keys = {manifest.activity for manifest in published}
     return [*published, *(item for key, item in CATALOG_ONLY.items() if key not in published_keys)]

@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -14,6 +14,7 @@ from app.models import (
     CareTeamGrant,
     Child,
     PracticeAssignment,
+    PracticeAssignmentEvent,
     TeacherClass,
     TeacherClassMember,
 )
@@ -230,7 +231,7 @@ def assign_game_to_class(
     teacher_id = _require_teacher(principal)
     cls = _owned_class(db, class_id, teacher_id)
 
-    manifest = get_manifest(body.activity)
+    manifest = get_manifest(body.activity, db=db)
     if manifest is None or RESUMABLE_VERSIONS.get(body.activity) != manifest.activity_version:
         raise HTTPException(
             status_code=422, detail="activity is not available for assigned practice"
@@ -275,7 +276,24 @@ def assign_game_to_class(
         if existing_rows:
             existing_children = {cid for _, cid, _ in existing_rows}
             existing_activities = {item.activity for item, _, _ in existing_rows}
-            existing_dues = {item.due_date for item, _, _ in existing_rows}
+            # Calendar changes do not change the original idempotency payload.
+            # Preserve an originally empty due date, even after multiple edits.
+            event = PracticeAssignmentEvent
+            changes = db.execute(
+                select(event.assignment_id, event.previous_due_date)
+                .where(event.assignment_id.in_([item.id for item, _, _ in existing_rows]))
+                .order_by(event.created_at, event.id)
+            )
+            original: dict[UUID, date | None] = {}
+            for assignment_id, previous_due in changes:
+                original.setdefault(assignment_id, previous_due)
+            existing_dues = {original.get(item.id, item.due_date) for item, _, _ in existing_rows}
+            if any(
+                item.grant_id != grants[cid].id for item, cid, _ in existing_rows if cid in grants
+            ):
+                raise HTTPException(
+                    status_code=403, detail="original teacher grant no longer active"
+                )
             if (
                 existing_children != set(body.child_ids)
                 or existing_activities != {manifest.activity}
@@ -299,7 +317,11 @@ def assign_game_to_class(
                             activity_version=item.activity_version,
                             content_version=item.content_version,
                             due_date=item.due_date,
-                            status="assigned" if ended is None else "completed",
+                            status=(
+                                "cancelled"
+                                if item.cancelled_at
+                                else ("assigned" if ended is None else "completed")
+                            ),
                             completed_at=ended,
                         ),
                     )

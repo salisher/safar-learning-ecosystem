@@ -80,12 +80,12 @@ The seeder is **idempotent** and refuses to run unless `ENV=development`. In dev
 
 | Role | Fictional Phone | What it provides |
 |---|---|---|
-| Admin | `+923000000001` | Staff directory, staff creation, and review workspace |
+| Admin | `+923000000001` | Staff, access history, content publishing and gated reviews |
 | Therapist | `+923000000002` | Granted care-team access to `Demo Bilal` |
-| Teacher | `+923000000003` | Teacher role account |
+| Teacher | `+923000000003` | Shared learners, classes, assignment calendar and practice coverage |
 | Guardian | `+923000000010` | Three fictional children: `Demo Ayaan` (Week 1 Day 1), `Demo Zoya` (Day 2 with `which_word` re-offer), `Demo Bilal` (Week 1 complete with baseline scores and active practice plan) |
 
-Use a separate database for migration cycles and tests. The [Admin workflow guide](docs/admin-workflow.md#isolated-tests-and-migration-cycle) lists PowerShell commands for the B04 revision and disposable PostgreSQL databases.
+Use a separate database for migration cycles and tests. The [Admin workflow guide](docs/admin-workflow.md#isolated-tests-and-migration-cycle) lists PowerShell commands for the [integrated migrations](docs/database-integration.md) and disposable PostgreSQL databases.
 
 ## 3. Automated checks & tests
 

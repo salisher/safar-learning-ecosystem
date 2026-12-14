@@ -1525,4 +1525,352 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get historyDescDefault =>
       'Spent time practising everyday learning skills in Safar.';
+
+  @override
+  String get adminTabStaff => 'Staff directory';
+
+  @override
+  String get adminTabReviews => 'Review queue';
+
+  @override
+  String get adminAddStaff => 'Add staff member';
+
+  @override
+  String get adminStaffNameHint => 'Full name (e.g., Demo Teacher Two)';
+
+  @override
+  String get adminStaffNameRequired => 'Please enter a name.';
+
+  @override
+  String get adminStaffPhoneHint => 'Phone number (e.g., +923001234567)';
+
+  @override
+  String get adminStaffPhoneRequired => 'Please enter a valid phone number.';
+
+  @override
+  String get adminStaffPhoneExists =>
+      'An account with this phone number already exists.';
+
+  @override
+  String get adminFilterAll => 'All';
+
+  @override
+  String get adminFilterActive => 'Active';
+
+  @override
+  String get adminFilterDeactivated => 'Deactivated';
+
+  @override
+  String get adminStatusActive => 'Active';
+
+  @override
+  String get adminStatusDeactivated => 'Deactivated';
+
+  @override
+  String get adminDeactivateConfirm =>
+      'Deactivating this account immediately ends all active sessions and prevents future sign-in.';
+
+  @override
+  String get adminDeactivateReasonHint => 'Reason for deactivation';
+
+  @override
+  String get adminDeactivateReasonRequired =>
+      'Write a reason before deactivating.';
+
+  @override
+  String get adminAuditTitle => 'Account audit trail';
+
+  @override
+  String get adminAuditButton => 'Audit trail';
+
+  @override
+  String get adminAuditCreated => 'Account created';
+
+  @override
+  String get adminAuditDeactivated => 'Account deactivated';
+
+  @override
+  String get adminAuditEmpty => 'No audit entries recorded yet.';
+
+  @override
+  String get adminLoadMore => 'Load more';
+
+  @override
+  String get adminQueueSafety => 'Safety flags';
+
+  @override
+  String get adminQueueSupport => 'Support signals';
+
+  @override
+  String get adminStatusOpen => 'Open';
+
+  @override
+  String get adminStatusReviewed => 'Reviewed';
+
+  @override
+  String get adminStatusReferred => 'Referred';
+
+  @override
+  String get adminStatusDismissed => 'Dismissed';
+
+  @override
+  String get adminStatusPending => 'Pending review';
+
+  @override
+  String get adminStatusConfirmed => 'Confirmed';
+
+  @override
+  String get adminNoReviewItems => 'No items in this review queue right now.';
+
+  @override
+  String get adminReviewActionTitle => 'Confirm review action';
+
+  @override
+  String get adminReviewNoteHint => 'Optional review note';
+
+  @override
+  String get adminReviewMarkReviewed => 'Mark reviewed';
+
+  @override
+  String get adminReviewMarkReferred => 'Mark referred';
+
+  @override
+  String get adminReviewMarkDismissed => 'Dismiss';
+
+  @override
+  String get adminReviewConfirmSignal => 'Confirm signal';
+
+  @override
+  String get adminReviewSignalPrompt =>
+      'Update this support signal’s status? This review is recorded with your admin account.';
+
+  @override
+  String adminChildRef(String id) {
+    return 'Child ID: $id';
+  }
+
+  @override
+  String get adminTabAudit => 'Access history';
+
+  @override
+  String get adminTabContent => 'Content review';
+
+  @override
+  String get auditStaffId => 'Staff ID';
+
+  @override
+  String get auditApply => 'Apply filters';
+
+  @override
+  String get auditActionGrant => 'Access granted';
+
+  @override
+  String get auditActionRevoke => 'Access revoked';
+
+  @override
+  String get auditActionStaffCreated => 'Staff created';
+
+  @override
+  String get auditActionStaffDeactivated => 'Staff deactivated';
+
+  @override
+  String get auditActionChildAccess => 'Child access';
+
+  @override
+  String get auditOutcomeGranted => 'Granted';
+
+  @override
+  String get auditOutcomeDenied => 'Denied';
+
+  @override
+  String get auditOutcomeRecorded => 'Recorded';
+
+  @override
+  String get auditFilterFromDate => 'From date';
+
+  @override
+  String get auditFilterToDate => 'To date';
+
+  @override
+  String get auditClearFilters => 'Clear filters';
+
+  @override
+  String get auditNoEvents => 'No audit events match these filters.';
+
+  @override
+  String get auditDetailTitle => 'Audit event details';
+
+  @override
+  String auditActorLabel(String name) {
+    return 'Actor: $name';
+  }
+
+  @override
+  String auditTargetLabel(String name) {
+    return 'Target: $name';
+  }
+
+  @override
+  String get contentNewDraft => 'New draft version';
+
+  @override
+  String get contentVersionHint => 'Version (e.g., 2026.12.2)';
+
+  @override
+  String get contentVersionRequired => 'Write a version like 2026.12.2.';
+
+  @override
+  String get contentVersionExists =>
+      'This content version already exists for the activity.';
+
+  @override
+  String get contentStatusDraft => 'Draft';
+
+  @override
+  String get contentStatusApproved => 'Approved';
+
+  @override
+  String get contentStatusPublished => 'Published';
+
+  @override
+  String get contentSourceBuiltin => 'Built-in';
+
+  @override
+  String get contentLocalesReady => 'Approved locales ready';
+
+  @override
+  String get contentLocalesMissing => 'Approved locales missing';
+
+  @override
+  String get contentAssetsReady => 'Assets ready';
+
+  @override
+  String get contentAssetsMissing => 'Assets missing';
+
+  @override
+  String get contentApproveButton => 'Approve';
+
+  @override
+  String get contentApproveTitle => 'Approve content draft';
+
+  @override
+  String get contentApproveNoteHint => 'Approval review note';
+
+  @override
+  String get contentApproveNoteRequired =>
+      'Write an approval note before saving.';
+
+  @override
+  String get contentPublishButton => 'Publish';
+
+  @override
+  String get contentPublishTitle => 'Publish content version';
+
+  @override
+  String get contentPublishConfirm =>
+      'Publish this approved version? New runs will use it, while active runs continue on their original version.';
+
+  @override
+  String get contentNoVersions => 'No content versions match this filter.';
+
+  @override
+  String get calendarCancelled =>
+      'This assignment was cancelled and cannot be changed.';
+
+  @override
+  String get calendarCompleted => 'Completed assignments cannot be changed.';
+
+  @override
+  String get calendarRevoked =>
+      'Teacher access to this child has been revoked.';
+
+  @override
+  String get teacherCalendarTitle => 'Calendar & follow-ups';
+
+  @override
+  String get teacherCoverageTitle => 'Practice coverage';
+
+  @override
+  String get teacherBucketUpcoming => 'Upcoming';
+
+  @override
+  String get teacherBucketPastDue => 'Past due';
+
+  @override
+  String get teacherBucketCompleted => 'Completed';
+
+  @override
+  String get teacherBucketCancelled => 'Cancelled';
+
+  @override
+  String get teacherNoAssignmentsInBucket =>
+      'No assignments in this view right now.';
+
+  @override
+  String get teacherRescheduleButton => 'Reschedule';
+
+  @override
+  String get teacherRescheduleTitle => 'Update due date';
+
+  @override
+  String get teacherRescheduleNoteHint => 'Optional note for this change';
+
+  @override
+  String get teacherCancelAssignmentButton => 'Cancel';
+
+  @override
+  String get teacherCancelAssignmentTitle => 'Cancel practice assignment';
+
+  @override
+  String get teacherCancelAssignmentConfirm =>
+      'Cancel this pending assignment? It will leave the child’s active list while keeping history and Week 1 intact.';
+
+  @override
+  String get teacherClearDueDate => 'Remove due date';
+
+  @override
+  String teacherAssignmentHistoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates recorded',
+      one: '1 update recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teacherCoverageProgress(int completed, int assigned) {
+    return '$completed of $assigned completed';
+  }
+
+  @override
+  String teacherCoveragePendingCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String teacherCoveragePastDueCount(int count) {
+    return '$count past due';
+  }
+
+  @override
+  String get teacherCoverageAllClasses => 'All classes';
+
+  @override
+  String get teacherCoverageAllGames => 'All games';
+
+  @override
+  String get teacherCoverageByGame => 'By game';
+
+  @override
+  String get teacherCoverageFollowUps => 'Needs follow-up';
+
+  @override
+  String get teacherCoverageNoData =>
+      'No eligible assignments match these filters.';
+
+  @override
+  String get teacherCoverageAllCaughtUp =>
+      'No pending follow-ups for these filters.';
 }

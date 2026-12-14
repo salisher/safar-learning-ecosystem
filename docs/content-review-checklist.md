@@ -1,6 +1,6 @@
 # Activity Content Review Checklist (F2 / B2)
 
-This checklist tracks the content-team sign-off required before flipping `review_status` in `backend/app/catalog/manifests.py` from `provisional_pending_content_review` to `approved` and publishing a new `content_version`.
+This checklist tracks content-team sign-off before an administrator approves and publishes a new content version.
 
 ## 1. Which Word? (`which_word`, payload `v1.0.0`, current content `2026.12.1`)
 
@@ -33,6 +33,6 @@ Current provisional parameters: 10 deterministic Corsi block-tapping trials (len
 
 ## Publishing an Approved Version Safely
 
-1. Keep the previous `(activity, "2026.12.1")` entry untouched in `backend/app/catalog/manifests.py` so any active runs in progress continue to resume cleanly with their original stimuli.
-2. Add the new `(activity, "<new_content_version>")` entry with `"review_status": "approved"` and update `CURRENT_CONTENT_VERSIONS[activity]`.
-3. Bundle matching assets in `app/assets/` and verify with `pytest tests/test_catalog_api.py` and `flutter test`.
+1. Keep existing bundled and published manifests available to pinned assignments and runs. Ship and verify any new client assets before referencing them.
+2. Use **Content review** to create a version. Check all three locales and the assets against the actual client bundle. Readiness flags check metadata. Human review is still required for language quality, timing and cultural suitability.
+3. After sign-off, approve with a note and confirm publication. Check the latest and pinned catalog responses, new practice and offline resumption. See [Admin workflow](admin-workflow.md).

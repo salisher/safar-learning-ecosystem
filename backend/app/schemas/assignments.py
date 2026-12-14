@@ -16,7 +16,7 @@ class AssignmentOut(BaseModel):
     activity_version: str
     content_version: str
     due_date: date | None
-    status: Literal["assigned", "completed"]
+    status: Literal["assigned", "completed", "cancelled"]
     completed_at: datetime | None
 
 

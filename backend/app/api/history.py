@@ -168,6 +168,7 @@ def get_learning_history(
                 & (ActivityRun.status == "completed"),
             )
             .where(
+                PracticeAssignment.cancelled_at.is_(None),
                 PracticeAssignment.grant_id.in_(active_teacher_grants(db, child_id)),
                 ActivityRun.id.is_(None),
             )

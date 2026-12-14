@@ -4,7 +4,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
-from app.catalog import is_known_content_version
 from app.models.sessions import WEEK1_DAYS
 from app.schemas.events import REGISTERED_ACTIVITIES
 
@@ -25,12 +24,6 @@ class ActivityRunCreateIn(BaseModel):
 
     @model_validator(mode="after")
     def validate_trial_order(self) -> "ActivityRunCreateIn":
-        if self.content_version is not None and not is_known_content_version(
-            self.activity, self.content_version
-        ):
-            raise ValueError(
-                f"unknown content_version {self.content_version!r} for activity {self.activity!r}"
-            )
         if self.assignment_id is not None and self.day_index is not None:
             raise ValueError("assigned practice cannot count toward a Week 1 day")
         if self.trial_order is not None:

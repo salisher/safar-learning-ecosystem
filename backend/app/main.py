@@ -7,12 +7,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import (
     activity_runs,
     admin,
+    admin_audit,
     assignments,
     auth,
     care_team,
     catalog,
     children,
     classes,
+    content_review,
     events,
     health,
     history,
@@ -27,6 +29,7 @@ from app.api import (
     scoring,
     sessions,
     support_signals,
+    teacher_extensions,
     today,
     tutor,
 )
@@ -84,3 +87,6 @@ app.include_router(support_signals.router)
 app.include_router(tutor.router)
 app.include_router(notices.router)
 app.include_router(reviews.router)
+app.include_router(admin_audit.router)
+app.include_router(content_review.router)
+app.include_router(teacher_extensions.router)

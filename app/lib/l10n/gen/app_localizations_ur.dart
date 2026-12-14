@@ -1522,6 +1522,347 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get historyDescDefault =>
       'Safar میں روزمرہ سیکھنے کی مہارتوں کی مشق کی۔';
+
+  @override
+  String get adminTabStaff => 'عملے کی فہرست';
+
+  @override
+  String get adminTabReviews => 'جائزہ قطار';
+
+  @override
+  String get adminAddStaff => 'عملے کا فرد شامل کریں';
+
+  @override
+  String get adminStaffNameHint => 'پورا نام (مثلاً: Demo Teacher Two)';
+
+  @override
+  String get adminStaffNameRequired => 'براہ کرم نام درج کریں۔';
+
+  @override
+  String get adminStaffPhoneHint => 'فون نمبر (مثلاً: +923001234567)';
+
+  @override
+  String get adminStaffPhoneRequired => 'براہ کرم درست فون نمبر درج کریں۔';
+
+  @override
+  String get adminStaffPhoneExists => 'اس فون نمبر پر پہلے سے اکاؤنٹ موجود ہے۔';
+
+  @override
+  String get adminFilterAll => 'سب';
+
+  @override
+  String get adminFilterActive => 'فعال';
+
+  @override
+  String get adminFilterDeactivated => 'غیر فعال';
+
+  @override
+  String get adminStatusActive => 'فعال';
+
+  @override
+  String get adminStatusDeactivated => 'غیر فعال';
+
+  @override
+  String get adminDeactivateConfirm =>
+      'اس اکاؤنٹ کو غیر فعال کرنے سے تمام فعال سیشن فوری ختم ہو جائیں گے اور آئندہ سائن ان بند ہو جائے گا۔';
+
+  @override
+  String get adminDeactivateReasonHint => 'غیر فعال کرنے کی وجہ';
+
+  @override
+  String get adminDeactivateReasonRequired =>
+      'غیر فعال کرنے سے پہلے وجہ لکھیں۔';
+
+  @override
+  String get adminAuditTitle => 'اکاؤنٹ آڈٹ ریکارڈ';
+
+  @override
+  String get adminAuditButton => 'آڈٹ ریکارڈ';
+
+  @override
+  String get adminAuditCreated => 'اکاؤنٹ بنایا گیا';
+
+  @override
+  String get adminAuditDeactivated => 'اکاؤنٹ غیر فعال کیا گیا';
+
+  @override
+  String get adminAuditEmpty => 'ابھی کوئی آڈٹ ریکارڈ موجود نہیں۔';
+
+  @override
+  String get adminLoadMore => 'مزید لوڈ کریں';
+
+  @override
+  String get adminQueueSafety => 'حفاظتی اشارے';
+
+  @override
+  String get adminQueueSupport => 'معاونت کی اطلاعات';
+
+  @override
+  String get adminStatusOpen => 'کھلا';
+
+  @override
+  String get adminStatusReviewed => 'جائزہ لیا گیا';
+
+  @override
+  String get adminStatusReferred => 'حوالہ دیا گیا';
+
+  @override
+  String get adminStatusDismissed => 'خارج کیا گیا';
+
+  @override
+  String get adminStatusPending => 'جائزے کے منتظر';
+
+  @override
+  String get adminStatusConfirmed => 'تصدیق شدہ';
+
+  @override
+  String get adminNoReviewItems => 'اس وقت اس قطار میں کوئی آئٹم نہیں ہے۔';
+
+  @override
+  String get adminReviewActionTitle => 'جائزہ کارروائی کی تصدیق';
+
+  @override
+  String get adminReviewNoteHint => 'اختیاری جائزہ نوٹ';
+
+  @override
+  String get adminReviewMarkReviewed => 'جائزہ مکمل';
+
+  @override
+  String get adminReviewMarkReferred => 'حوالہ دیں';
+
+  @override
+  String get adminReviewMarkDismissed => 'خارج کریں';
+
+  @override
+  String get adminReviewConfirmSignal => 'تصدیق کریں';
+
+  @override
+  String get adminReviewSignalPrompt =>
+      'کیا اس معاونت کی اطلاع کی حیثیت تبدیل کریں؟ یہ کارروائی آپ کے منتظم اکاؤنٹ کے ساتھ محفوظ ہوگی۔';
+
+  @override
+  String adminChildRef(String id) {
+    return 'بچے کا آئی ڈی: $id';
+  }
+
+  @override
+  String get adminTabAudit => 'رسائی کی تاریخ';
+
+  @override
+  String get adminTabContent => 'مواد کا جائزہ';
+
+  @override
+  String get auditStaffId => 'عملے کی شناخت';
+
+  @override
+  String get auditApply => 'فلٹر لگائیں';
+
+  @override
+  String get auditActionGrant => 'رسائی دی گئی';
+
+  @override
+  String get auditActionRevoke => 'رسائی ختم کی گئی';
+
+  @override
+  String get auditActionStaffCreated => 'عملہ شامل کیا گیا';
+
+  @override
+  String get auditActionStaffDeactivated => 'عملہ غیر فعال کیا گیا';
+
+  @override
+  String get auditActionChildAccess => 'بچے تک رسائی';
+
+  @override
+  String get auditOutcomeGranted => 'منظور';
+
+  @override
+  String get auditOutcomeDenied => 'مسترد';
+
+  @override
+  String get auditOutcomeRecorded => 'محفوظ';
+
+  @override
+  String get auditFilterFromDate => 'شروع کی تاریخ';
+
+  @override
+  String get auditFilterToDate => 'آخری تاریخ';
+
+  @override
+  String get auditClearFilters => 'فلٹر صاف کریں';
+
+  @override
+  String get auditNoEvents => 'ان فلٹرز کے مطابق کوئی آڈٹ ریکارڈ نہیں۔';
+
+  @override
+  String get auditDetailTitle => 'آڈٹ ریکارڈ کی تفصیل';
+
+  @override
+  String auditActorLabel(String name) {
+    return 'کارروائی کنندہ: $name';
+  }
+
+  @override
+  String auditTargetLabel(String name) {
+    return 'متعلقہ فرد: $name';
+  }
+
+  @override
+  String get contentNewDraft => 'نیا مسودہ ورژن';
+
+  @override
+  String get contentVersionHint => 'ورژن (مثلاً: 2026.12.2)';
+
+  @override
+  String get contentVersionRequired => '2026.12.2 جیسا ورژن لکھیں۔';
+
+  @override
+  String get contentVersionExists =>
+      'اس سرگرمی کے لیے یہ ورژن پہلے سے موجود ہے۔';
+
+  @override
+  String get contentStatusDraft => 'مسودہ';
+
+  @override
+  String get contentStatusApproved => 'منظور شدہ';
+
+  @override
+  String get contentStatusPublished => 'شائع شدہ';
+
+  @override
+  String get contentSourceBuiltin => 'بنیادی';
+
+  @override
+  String get contentLocalesReady => 'منظور شدہ زبانیں تیار';
+
+  @override
+  String get contentLocalesMissing => 'منظور شدہ زبانیں نامکمل';
+
+  @override
+  String get contentAssetsReady => 'وسائل تیار';
+
+  @override
+  String get contentAssetsMissing => 'وسائل نامکمل';
+
+  @override
+  String get contentApproveButton => 'منظور کریں';
+
+  @override
+  String get contentApproveTitle => 'مواد کا مسودہ منظور کریں';
+
+  @override
+  String get contentApproveNoteHint => 'منظوری کا جائزہ نوٹ';
+
+  @override
+  String get contentApproveNoteRequired =>
+      'محفوظ کرنے سے پہلے منظوری کا نوٹ لکھیں۔';
+
+  @override
+  String get contentPublishButton => 'شائع کریں';
+
+  @override
+  String get contentPublishTitle => 'مواد کا ورژن شائع کریں';
+
+  @override
+  String get contentPublishConfirm =>
+      'کیا یہ منظور شدہ ورژن شائع کریں؟ نئی مشقیں اس ورژن پر چلیں گی جبکہ جاری مشقیں اپنے اصل ورژن پر رہیں گی۔';
+
+  @override
+  String get contentNoVersions => 'اس فلٹر کے مطابق کوئی ورژن موجود نہیں۔';
+
+  @override
+  String get calendarCancelled =>
+      'یہ کام منسوخ ہو چکا ہے اور تبدیل نہیں ہو سکتا۔';
+
+  @override
+  String get calendarCompleted => 'مکمل شدہ کام تبدیل نہیں ہو سکتا۔';
+
+  @override
+  String get calendarRevoked =>
+      'اس بچے کے لیے استاد کی رسائی واپس لے لی گئی ہے۔';
+
+  @override
+  String get teacherCalendarTitle => 'کیلنڈر اور فالو اپ';
+
+  @override
+  String get teacherCoverageTitle => 'مشق کی تکمیل';
+
+  @override
+  String get teacherBucketUpcoming => 'آنے والی';
+
+  @override
+  String get teacherBucketPastDue => 'مقررہ تاریخ گزر گئی';
+
+  @override
+  String get teacherBucketCompleted => 'مکمل';
+
+  @override
+  String get teacherBucketCancelled => 'منسوخ';
+
+  @override
+  String get teacherNoAssignmentsInBucket =>
+      'اس فہرست میں ابھی کوئی مشق موجود نہیں۔';
+
+  @override
+  String get teacherRescheduleButton => 'تاریخ بدلیں';
+
+  @override
+  String get teacherRescheduleTitle => 'آخری تاریخ تبدیل کریں';
+
+  @override
+  String get teacherRescheduleNoteHint => 'اس تبدیلی کے لیے اختیاری نوٹ';
+
+  @override
+  String get teacherCancelAssignmentButton => 'منسوخ کریں';
+
+  @override
+  String get teacherCancelAssignmentTitle => 'مشق منسوخ کریں';
+
+  @override
+  String get teacherCancelAssignmentConfirm =>
+      'کیا یہ زیر التواء مشق منسوخ کریں؟ یہ بچے کی فعال فہرست سے ہٹ جائے گی جبکہ تاریخ اور ہفتہ 1 محفوظ رہیں گے۔';
+
+  @override
+  String get teacherClearDueDate => 'آخری تاریخ ہٹائیں';
+
+  @override
+  String teacherAssignmentHistoryCount(int count) {
+    return '$count تبدیلی محفوظ';
+  }
+
+  @override
+  String teacherCoverageProgress(int completed, int assigned) {
+    return '$assigned میں سے $completed مکمل';
+  }
+
+  @override
+  String teacherCoveragePendingCount(int count) {
+    return '$count باقی';
+  }
+
+  @override
+  String teacherCoveragePastDueCount(int count) {
+    return '$count تاخیر کا شکار';
+  }
+
+  @override
+  String get teacherCoverageAllClasses => 'تمام کلاسیں';
+
+  @override
+  String get teacherCoverageAllGames => 'تمام کھیل';
+
+  @override
+  String get teacherCoverageByGame => 'کھیل کے لحاظ سے';
+
+  @override
+  String get teacherCoverageFollowUps => 'فالو اپ درکار ہے';
+
+  @override
+  String get teacherCoverageNoData =>
+      'ان فلٹرز کے مطابق کوئی اہل مشق موجود نہیں۔';
+
+  @override
+  String get teacherCoverageAllCaughtUp =>
+      'ان فلٹرز کے لیے کوئی باقی فالو اپ نہیں۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -3060,4 +3401,348 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get historyDescDefault =>
       'Safar mein rozmarra seekhnay ki maharaton ki mashq ki.';
+
+  @override
+  String get adminTabStaff => 'Amlay ki fehrist';
+
+  @override
+  String get adminTabReviews => 'Jaiza qataar';
+
+  @override
+  String get adminAddStaff => 'Amlay ka fard shamil karein';
+
+  @override
+  String get adminStaffNameHint => 'Poora naam (maslan: Demo Teacher Two)';
+
+  @override
+  String get adminStaffNameRequired => 'Barah-e-karam naam darj karein.';
+
+  @override
+  String get adminStaffPhoneHint => 'Phone number (maslan: +923001234567)';
+
+  @override
+  String get adminStaffPhoneRequired =>
+      'Barah-e-karam durust phone number darj karein.';
+
+  @override
+  String get adminStaffPhoneExists =>
+      'Is phone number par pehlay se account mojood hai.';
+
+  @override
+  String get adminFilterAll => 'Sab';
+
+  @override
+  String get adminFilterActive => 'Faal';
+
+  @override
+  String get adminFilterDeactivated => 'Ghair faal';
+
+  @override
+  String get adminStatusActive => 'Faal';
+
+  @override
+  String get adminStatusDeactivated => 'Ghair faal';
+
+  @override
+  String get adminDeactivateConfirm =>
+      'Is account ko ghair faal karne se tamam mojooda sessions foran khatam ho jayenge aur aainda sign-in band ho jayega.';
+
+  @override
+  String get adminDeactivateReasonHint => 'Ghair faal karne ki wajah';
+
+  @override
+  String get adminDeactivateReasonRequired =>
+      'Ghair faal karne se pehlay wajah likhein.';
+
+  @override
+  String get adminAuditTitle => 'Account audit record';
+
+  @override
+  String get adminAuditButton => 'Audit record';
+
+  @override
+  String get adminAuditCreated => 'Account banaya gaya';
+
+  @override
+  String get adminAuditDeactivated => 'Account ghair faal kiya gaya';
+
+  @override
+  String get adminAuditEmpty => 'Abhi koi audit record mojood nahi.';
+
+  @override
+  String get adminLoadMore => 'Mazeed load karein';
+
+  @override
+  String get adminQueueSafety => 'Hifazati isharay';
+
+  @override
+  String get adminQueueSupport => 'Muawanat ki ittila\'at';
+
+  @override
+  String get adminStatusOpen => 'Khula';
+
+  @override
+  String get adminStatusReviewed => 'Jaiza liya gaya';
+
+  @override
+  String get adminStatusReferred => 'Hawala diya gaya';
+
+  @override
+  String get adminStatusDismissed => 'Kharij kiya gaya';
+
+  @override
+  String get adminStatusPending => 'Jaizay ke muntazir';
+
+  @override
+  String get adminStatusConfirmed => 'Tasdeeq shuda';
+
+  @override
+  String get adminNoReviewItems => 'Is waqt is qataar mein koi item nahi hai.';
+
+  @override
+  String get adminReviewActionTitle => 'Jaiza karrawai ki tasdeeq';
+
+  @override
+  String get adminReviewNoteHint => 'Ikhtiyari jaiza note';
+
+  @override
+  String get adminReviewMarkReviewed => 'Jaiza mukammal';
+
+  @override
+  String get adminReviewMarkReferred => 'Hawala dein';
+
+  @override
+  String get adminReviewMarkDismissed => 'Kharij karein';
+
+  @override
+  String get adminReviewConfirmSignal => 'Tasdeeq karein';
+
+  @override
+  String get adminReviewSignalPrompt =>
+      'Kya is muawanat ki ittila ki haisiyat tabdeel karein? Yeh karrawai aap ke muntazim account ke saath mehfooz hogi.';
+
+  @override
+  String adminChildRef(String id) {
+    return 'Bachay ka ID: $id';
+  }
+
+  @override
+  String get adminTabAudit => 'Rasai ki tareekh';
+
+  @override
+  String get adminTabContent => 'Mawad ka jaiza';
+
+  @override
+  String get auditStaffId => 'Amlay ki ID';
+
+  @override
+  String get auditApply => 'Filter lagayen';
+
+  @override
+  String get auditActionGrant => 'Rasai di gayi';
+
+  @override
+  String get auditActionRevoke => 'Rasai khatam ki gayi';
+
+  @override
+  String get auditActionStaffCreated => 'Amla shamil kiya gaya';
+
+  @override
+  String get auditActionStaffDeactivated => 'Amla ghair faal kiya gaya';
+
+  @override
+  String get auditActionChildAccess => 'Bachay tak rasai';
+
+  @override
+  String get auditOutcomeGranted => 'Manzoor';
+
+  @override
+  String get auditOutcomeDenied => 'Mustarad';
+
+  @override
+  String get auditOutcomeRecorded => 'Mehfooz';
+
+  @override
+  String get auditFilterFromDate => 'Shuru ki tareekh';
+
+  @override
+  String get auditFilterToDate => 'Aakhri tareekh';
+
+  @override
+  String get auditClearFilters => 'Filters saaf karein';
+
+  @override
+  String get auditNoEvents => 'In filters ke mutabiq koi audit record nahi.';
+
+  @override
+  String get auditDetailTitle => 'Audit record ki tafseel';
+
+  @override
+  String auditActorLabel(String name) {
+    return 'Karrawai kuninda: $name';
+  }
+
+  @override
+  String auditTargetLabel(String name) {
+    return 'Mutalliqa fard: $name';
+  }
+
+  @override
+  String get contentNewDraft => 'Naya draft version';
+
+  @override
+  String get contentVersionHint => 'Version (maslan: 2026.12.2)';
+
+  @override
+  String get contentVersionRequired => '2026.12.2 jaisa version likhein.';
+
+  @override
+  String get contentVersionExists =>
+      'Is sargarmi ke liye yeh version pehlay se mojood hai.';
+
+  @override
+  String get contentStatusDraft => 'Draft';
+
+  @override
+  String get contentStatusApproved => 'Manzoor shuda';
+
+  @override
+  String get contentStatusPublished => 'Shaya shuda';
+
+  @override
+  String get contentSourceBuiltin => 'Bunyadi';
+
+  @override
+  String get contentLocalesReady => 'Manzoor shuda zubanein tayyar';
+
+  @override
+  String get contentLocalesMissing => 'Manzoor shuda zubanein namukammal';
+
+  @override
+  String get contentAssetsReady => 'Assets tayyar';
+
+  @override
+  String get contentAssetsMissing => 'Assets namukammal';
+
+  @override
+  String get contentApproveButton => 'Manzoor karein';
+
+  @override
+  String get contentApproveTitle => 'Mawad ka draft manzoor karein';
+
+  @override
+  String get contentApproveNoteHint => 'Manzoori ka jaiza note';
+
+  @override
+  String get contentApproveNoteRequired =>
+      'Mehfooz karnay se pehlay manzoori ka note likhein.';
+
+  @override
+  String get contentPublishButton => 'Shaya karein';
+
+  @override
+  String get contentPublishTitle => 'Mawad ka version shaya karein';
+
+  @override
+  String get contentPublishConfirm =>
+      'Kya yeh manzoor shuda version shaya karein? Nayi mashqein is version par chalengi jabke jaari mashqein apnay asal version par rahengi.';
+
+  @override
+  String get contentNoVersions =>
+      'Is filter ke mutabiq koi version mojood nahi.';
+
+  @override
+  String get calendarCancelled =>
+      'Yeh kaam mansookh ho chuka hai aur badla nahin ja sakta.';
+
+  @override
+  String get calendarCompleted => 'Mukammal kaam badla nahin ja sakta.';
+
+  @override
+  String get calendarRevoked =>
+      'Is bachay ke liye ustaad ki rasai wapas le li gayi hai.';
+
+  @override
+  String get teacherCalendarTitle => 'Calendar aur follow-ups';
+
+  @override
+  String get teacherCoverageTitle => 'Mashq ki takmeel';
+
+  @override
+  String get teacherBucketUpcoming => 'Aanay wali';
+
+  @override
+  String get teacherBucketPastDue => 'Tareekh guzar gayi';
+
+  @override
+  String get teacherBucketCompleted => 'Mukammal';
+
+  @override
+  String get teacherBucketCancelled => 'Mansookh';
+
+  @override
+  String get teacherNoAssignmentsInBucket =>
+      'Is fehrist mein abhi koi mashq mojood nahi.';
+
+  @override
+  String get teacherRescheduleButton => 'Tareekh badlein';
+
+  @override
+  String get teacherRescheduleTitle => 'Aakhri tareekh tabdeel karein';
+
+  @override
+  String get teacherRescheduleNoteHint => 'Is tabdeeli ke liye ikhtiyari note';
+
+  @override
+  String get teacherCancelAssignmentButton => 'Mansookh karein';
+
+  @override
+  String get teacherCancelAssignmentTitle => 'Mashq mansookh karein';
+
+  @override
+  String get teacherCancelAssignmentConfirm =>
+      'Kya yeh pending mashq mansookh karein? Yeh bachay ki active fehrist se hat jayegi jabke history aur Hafta 1 mehfooz rahenge.';
+
+  @override
+  String get teacherClearDueDate => 'Aakhri tareekh hatayein';
+
+  @override
+  String teacherAssignmentHistoryCount(int count) {
+    return '$count tabdeeli mehfooz';
+  }
+
+  @override
+  String teacherCoverageProgress(int completed, int assigned) {
+    return '$assigned mein se $completed mukammal';
+  }
+
+  @override
+  String teacherCoveragePendingCount(int count) {
+    return '$count baqi';
+  }
+
+  @override
+  String teacherCoveragePastDueCount(int count) {
+    return '$count taakhir ka shikar';
+  }
+
+  @override
+  String get teacherCoverageAllClasses => 'Tamam classes';
+
+  @override
+  String get teacherCoverageAllGames => 'Tamam khel';
+
+  @override
+  String get teacherCoverageByGame => 'Khel ke lehaz se';
+
+  @override
+  String get teacherCoverageFollowUps => 'Follow-up darkar hai';
+
+  @override
+  String get teacherCoverageNoData =>
+      'In filters ke mutabiq koi ehl mashq mojood nahi.';
+
+  @override
+  String get teacherCoverageAllCaughtUp =>
+      'In filters ke liye koi baqi follow-up nahi.';
 }

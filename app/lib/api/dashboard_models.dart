@@ -374,3 +374,468 @@ class LearningHistory {
         ],
       );
 }
+
+class StaffAuditEntry {
+  const StaffAuditEntry({
+    required this.id,
+    required this.targetUserId,
+    required this.action,
+    required this.createdAt,
+    this.actorUserId,
+    this.actorName,
+    this.reason,
+  });
+
+  final String id;
+  final String targetUserId;
+  final String? actorUserId;
+  final String? actorName;
+  final String action;
+  final String? reason;
+  final DateTime createdAt;
+
+  factory StaffAuditEntry.fromJson(Map<String, dynamic> json) =>
+      StaffAuditEntry(
+        id: json['id'] as String,
+        targetUserId: json['target_user_id'] as String,
+        actorUserId: json['actor_user_id'] as String?,
+        actorName: json['actor_name'] as String?,
+        action: json['action'] as String,
+        reason: json['reason'] as String?,
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}
+
+class SafetyFlagReviewEntry {
+  const SafetyFlagReviewEntry({
+    required this.status,
+    this.note,
+    this.by,
+    this.at,
+  });
+
+  final String status;
+  final String? note;
+  final String? by;
+  final DateTime? at;
+
+  factory SafetyFlagReviewEntry.fromJson(Map<String, dynamic> json) =>
+      SafetyFlagReviewEntry(
+        status: (json['status'] as String?) ?? '',
+        note: json['note'] as String?,
+        by: json['by'] as String?,
+        at: DateTime.tryParse(json['at'] as String? ?? ''),
+      );
+}
+
+class SafetyFlagItem {
+  const SafetyFlagItem({
+    required this.id,
+    required this.childId,
+    required this.rule,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    this.reviewerId,
+    this.reviews = const [],
+  });
+
+  final String id;
+  final String childId;
+  final String rule;
+  final String status;
+  final String? reviewerId;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final List<SafetyFlagReviewEntry> reviews;
+
+  factory SafetyFlagItem.fromJson(Map<String, dynamic> json) {
+    final evidence = json['evidence'] is Map
+        ? json['evidence'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final rawReviews = evidence['reviews'] is List
+        ? evidence['reviews'] as List
+        : const [];
+    return SafetyFlagItem(
+      id: json['id'] as String,
+      childId: json['child_id'] as String,
+      rule: json['rule'] as String,
+      status: json['status'] as String,
+      reviewerId: json['reviewer_id'] as String?,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
+      reviews: [
+        for (final entry in rawReviews)
+          if (entry is Map)
+            SafetyFlagReviewEntry.fromJson(Map<String, dynamic>.from(entry)),
+      ],
+    );
+  }
+}
+
+class SupportSignalItem {
+  const SupportSignalItem({
+    required this.id,
+    required this.childId,
+    required this.kind,
+    required this.origin,
+    required this.status,
+    required this.createdAt,
+    this.submittedBy,
+    this.note,
+    this.reviewerId,
+    this.reviewedAt,
+  });
+
+  final String id;
+  final String childId;
+  final String kind;
+  final String origin;
+  final String status;
+  final String? submittedBy;
+  final String? note;
+  final String? reviewerId;
+  final DateTime? reviewedAt;
+  final DateTime createdAt;
+
+  factory SupportSignalItem.fromJson(Map<String, dynamic> json) =>
+      SupportSignalItem(
+        id: json['id'] as String,
+        childId: json['child_id'] as String,
+        kind: json['kind'] as String,
+        origin: json['origin'] as String,
+        status: json['status'] as String,
+        submittedBy: json['submitted_by'] as String?,
+        note: json['note'] as String?,
+        reviewerId: json['reviewer_id'] as String?,
+        reviewedAt: DateTime.tryParse(json['reviewed_at'] as String? ?? ''),
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}
+
+class AdminAuditEvent {
+  const AdminAuditEvent({
+    required this.id,
+    required this.occurredAt,
+    required this.actionType,
+    required this.outcome,
+    this.actorUserId,
+    this.actorName,
+    this.actorRole,
+    this.targetUserId,
+    this.targetName,
+    this.targetRole,
+    this.childId,
+    this.detail,
+  });
+
+  final String id;
+  final DateTime occurredAt;
+  final String actionType;
+  final String outcome;
+  final String? actorUserId;
+  final String? actorName;
+  final String? actorRole;
+  final String? targetUserId;
+  final String? targetName;
+  final String? targetRole;
+  final String? childId;
+  final String? detail;
+
+  factory AdminAuditEvent.fromJson(Map<String, dynamic> json) =>
+      AdminAuditEvent(
+        id: json['id'] as String,
+        occurredAt: DateTime.parse(json['occurred_at'] as String),
+        actionType: json['action_type'] as String,
+        outcome: json['outcome'] as String,
+        actorUserId: json['actor_user_id'] as String?,
+        actorName: json['actor_name'] as String?,
+        actorRole: json['actor_role'] as String?,
+        targetUserId: json['target_user_id'] as String?,
+        targetName: json['target_name'] as String?,
+        targetRole: json['target_role'] as String?,
+        childId: json['child_id'] as String?,
+        detail: json['detail'] as String?,
+      );
+}
+
+class AdminAuditPage {
+  const AdminAuditPage({
+    required this.items,
+    required this.total,
+    required this.limit,
+    required this.offset,
+    required this.hasMore,
+  });
+
+  final List<AdminAuditEvent> items;
+  final int total;
+  final int limit;
+  final int offset;
+  final bool hasMore;
+
+  factory AdminAuditPage.fromJson(Map<String, dynamic> json) => AdminAuditPage(
+    items: [
+      for (final entry in (json['items'] as List? ?? const []))
+        AdminAuditEvent.fromJson(entry as Map<String, dynamic>),
+    ],
+    total: (json['total'] as num?)?.toInt() ?? 0,
+    limit: (json['limit'] as num?)?.toInt() ?? 25,
+    offset: (json['offset'] as num?)?.toInt() ?? 0,
+    hasMore: json['has_more'] == true,
+  );
+}
+
+class ContentVersionItem {
+  const ContentVersionItem({
+    required this.source,
+    required this.activity,
+    required this.activityVersion,
+    required this.contentVersion,
+    required this.status,
+    required this.locales,
+    required this.hasApprovedLocales,
+    required this.hasAssets,
+    required this.readyToPublish,
+    this.id,
+    this.createdAt,
+    this.approvedBy,
+    this.approvedByName,
+    this.approvedAt,
+    this.approvalNote,
+    this.publishedBy,
+    this.publishedByName,
+    this.publishedAt,
+  });
+
+  final String? id;
+  final String source;
+  final String activity;
+  final String activityVersion;
+  final String contentVersion;
+  final String status;
+  final List<String> locales;
+  final bool hasApprovedLocales;
+  final bool hasAssets;
+  final bool readyToPublish;
+  final DateTime? createdAt;
+  final String? approvedBy;
+  final String? approvedByName;
+  final DateTime? approvedAt;
+  final String? approvalNote;
+  final String? publishedBy;
+  final String? publishedByName;
+  final DateTime? publishedAt;
+
+  factory ContentVersionItem.fromJson(Map<String, dynamic> json) =>
+      ContentVersionItem(
+        id: json['id'] as String?,
+        source: json['source'] as String,
+        activity: json['activity'] as String,
+        activityVersion: json['activity_version'] as String,
+        contentVersion: json['content_version'] as String,
+        status: json['status'] as String,
+        locales: List<String>.from((json['locales'] as List?) ?? const []),
+        hasApprovedLocales: json['has_approved_locales'] == true,
+        hasAssets: json['has_assets'] == true,
+        readyToPublish: json['ready_to_publish'] == true,
+        createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+        approvedBy: json['approved_by'] as String?,
+        approvedByName: json['approved_by_name'] as String?,
+        approvedAt: DateTime.tryParse(json['approved_at'] as String? ?? ''),
+        approvalNote: json['approval_note'] as String?,
+        publishedBy: json['published_by'] as String?,
+        publishedByName: json['published_by_name'] as String?,
+        publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      );
+}
+
+class AssignmentHistoryEvent {
+  const AssignmentHistoryEvent({
+    required this.id,
+    required this.action,
+    required this.createdAt,
+    this.previousDueDate,
+    this.newDueDate,
+    this.reason,
+  });
+
+  final String id;
+  final String action;
+  final DateTime? previousDueDate;
+  final DateTime? newDueDate;
+  final String? reason;
+  final DateTime createdAt;
+
+  factory AssignmentHistoryEvent.fromJson(Map<String, dynamic> json) =>
+      AssignmentHistoryEvent(
+        id: json['id'] as String,
+        action: json['action'] as String,
+        previousDueDate: DateTime.tryParse(
+          json['previous_due_date'] as String? ?? '',
+        ),
+        newDueDate: DateTime.tryParse(json['new_due_date'] as String? ?? ''),
+        reason: json['reason'] as String?,
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}
+
+class TeacherAssignmentItem {
+  const TeacherAssignmentItem({
+    required this.id,
+    required this.childId,
+    required this.childName,
+    required this.activity,
+    required this.activityVersion,
+    required this.contentVersion,
+    required this.status,
+    required this.isPastDue,
+    required this.createdAt,
+    required this.canModify,
+    this.classId,
+    this.className,
+    this.dueDate,
+    this.completedAt,
+    this.cancelledAt,
+    this.updatedAt,
+    this.unavailableReason,
+    this.history = const [],
+  });
+
+  final String id;
+  final String childId;
+  final String childName;
+  final String? classId;
+  final String? className;
+  final String activity;
+  final String activityVersion;
+  final String contentVersion;
+  final DateTime? dueDate;
+  final String status;
+  final bool isPastDue;
+  final DateTime? completedAt;
+  final DateTime? cancelledAt;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final bool canModify;
+  final String? unavailableReason;
+  final List<AssignmentHistoryEvent> history;
+
+  factory TeacherAssignmentItem.fromJson(Map<String, dynamic> json) =>
+      TeacherAssignmentItem(
+        id: json['id'] as String,
+        childId: json['child_id'] as String,
+        childName: json['child_name'] as String,
+        classId: json['class_id'] as String?,
+        className: json['class_name'] as String?,
+        activity: json['activity'] as String,
+        activityVersion: json['activity_version'] as String,
+        contentVersion: json['content_version'] as String,
+        dueDate: DateTime.tryParse(json['due_date'] as String? ?? ''),
+        status: json['status'] as String,
+        isPastDue: json['is_past_due'] == true,
+        completedAt: DateTime.tryParse(json['completed_at'] as String? ?? ''),
+        cancelledAt: DateTime.tryParse(json['cancelled_at'] as String? ?? ''),
+        createdAt: DateTime.parse(json['created_at'] as String),
+        updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+        canModify: json['can_modify'] == true,
+        unavailableReason: json['unavailable_reason'] as String?,
+        history: [
+          for (final entry in (json['history'] as List? ?? const []))
+            AssignmentHistoryEvent.fromJson(entry as Map<String, dynamic>),
+        ],
+      );
+}
+
+class GameCoverageItem {
+  const GameCoverageItem({
+    required this.activity,
+    required this.assignedCount,
+    required this.completedCount,
+    required this.pendingCount,
+  });
+
+  final String activity;
+  final int assignedCount;
+  final int completedCount;
+  final int pendingCount;
+
+  factory GameCoverageItem.fromJson(Map<String, dynamic> json) =>
+      GameCoverageItem(
+        activity: json['activity'] as String,
+        assignedCount: (json['assigned_count'] as num?)?.toInt() ?? 0,
+        completedCount: (json['completed_count'] as num?)?.toInt() ?? 0,
+        pendingCount: (json['pending_count'] as num?)?.toInt() ?? 0,
+      );
+}
+
+class CoverageFollowUpItem {
+  const CoverageFollowUpItem({
+    required this.assignmentId,
+    required this.childId,
+    required this.childName,
+    required this.activity,
+    required this.isPastDue,
+    required this.createdAt,
+    this.classId,
+    this.className,
+    this.dueDate,
+  });
+
+  final String assignmentId;
+  final String childId;
+  final String childName;
+  final String? classId;
+  final String? className;
+  final String activity;
+  final DateTime? dueDate;
+  final bool isPastDue;
+  final DateTime createdAt;
+
+  factory CoverageFollowUpItem.fromJson(Map<String, dynamic> json) =>
+      CoverageFollowUpItem(
+        assignmentId: json['assignment_id'] as String,
+        childId: json['child_id'] as String,
+        childName: json['child_name'] as String,
+        classId: json['class_id'] as String?,
+        className: json['class_name'] as String?,
+        activity: json['activity'] as String,
+        dueDate: DateTime.tryParse(json['due_date'] as String? ?? ''),
+        isPastDue: json['is_past_due'] == true,
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}
+
+class PracticeCoverageSummary {
+  const PracticeCoverageSummary({
+    required this.assignedTotal,
+    required this.completedTotal,
+    required this.pendingTotal,
+    required this.pastDueTotal,
+    required this.byGame,
+    required this.followUps,
+  });
+
+  final int assignedTotal;
+  final int completedTotal;
+  final int pendingTotal;
+  final int pastDueTotal;
+  final List<GameCoverageItem> byGame;
+  final List<CoverageFollowUpItem> followUps;
+
+  factory PracticeCoverageSummary.fromJson(Map<String, dynamic> json) =>
+      PracticeCoverageSummary(
+        assignedTotal: (json['assigned_total'] as num?)?.toInt() ?? 0,
+        completedTotal: (json['completed_total'] as num?)?.toInt() ?? 0,
+        pendingTotal: (json['pending_total'] as num?)?.toInt() ?? 0,
+        pastDueTotal: (json['past_due_total'] as num?)?.toInt() ?? 0,
+        byGame: [
+          for (final entry in (json['by_game'] as List? ?? const []))
+            GameCoverageItem.fromJson(entry as Map<String, dynamic>),
+        ],
+        followUps: [
+          for (final entry in (json['follow_ups'] as List? ?? const []))
+            CoverageFollowUpItem.fromJson(entry as Map<String, dynamic>),
+        ],
+      );
+}

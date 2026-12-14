@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../api/admin_models.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services.dart';
+import 'admin_extensions_tabs.dart';
+import 'admin_workspace.dart';
 import 'admin_staff_screens.dart';
 import 'admin_widgets.dart';
 import 'color_blocks_page.dart';
@@ -87,6 +89,28 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 label: l10n.adminReviews,
                 icon: Icons.fact_check_outlined,
                 onTap: () => _open(const _ReviewWorkspaceScreen()),
+              ),
+              _AdminLink(
+                key: const Key('admin-tab-audit'),
+                label: l10n.adminTabAudit,
+                icon: Icons.manage_search_outlined,
+                onTap: () => _open(
+                  AdminPage(
+                    title: l10n.adminTabAudit,
+                    body: const AdminAuditTab(),
+                  ),
+                ),
+              ),
+              _AdminLink(
+                key: const Key('admin-tab-content'),
+                label: l10n.adminTabContent,
+                icon: Icons.library_books_outlined,
+                onTap: () => _open(
+                  AdminPage(
+                    title: l10n.adminTabContent,
+                    body: const AdminContentReviewTab(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -226,29 +250,34 @@ class _ReviewWorkspaceScreenState extends State<_ReviewWorkspaceScreen> {
                 _workspace = ServicesScope.of(context).api
                     .adminReviewWorkspace();
               }),
-              content: (review) => SafarPanel(
-                child: Column(
-                  children: [
-                    const SafarMark(
-                      Icons.fact_check_outlined,
-                      SafarColors.mint,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      review.queues.isEmpty
-                          ? l10n.adminNoQueues
-                          : l10n.adminQueueUpdate,
-                      style: Theme.of(context).textTheme.titleLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                    if (review.queues.isEmpty)
-                      Text(
-                        l10n.adminReviewApproval,
-                        textAlign: TextAlign.center,
+              content: (review) =>
+                  review.queues.any(
+                    const {'safety_flags', 'support_signals'}.contains,
+                  )
+                  ? ApprovedReviews(queues: review.queues)
+                  : SafarPanel(
+                      child: Column(
+                        children: [
+                          const SafarMark(
+                            Icons.fact_check_outlined,
+                            SafarColors.mint,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            review.queues.isEmpty
+                                ? l10n.adminNoQueues
+                                : l10n.adminQueueUpdate,
+                            style: Theme.of(context).textTheme.titleLarge,
+                            textAlign: TextAlign.center,
+                          ),
+                          if (review.queues.isEmpty)
+                            Text(
+                              l10n.adminReviewApproval,
+                              textAlign: TextAlign.center,
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-              ),
+                    ),
             ),
     );
   }

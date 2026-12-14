@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api/admin_models.dart';
+import '../api/dashboard_models.dart' show StaffAuditEntry;
 import '../auth/phone.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services.dart';
@@ -530,6 +531,20 @@ class _StaffDetailsState extends State<_StaffDetails> {
                           ],
                         ),
                       ),
+                    OutlinedButton.icon(
+                      key: Key('staff-audit-${staff.id}'),
+                      icon: const Icon(Icons.history),
+                      label: Text(l10n.adminAuditButton),
+                      onPressed: () {
+                        final api = ServicesScope.of(context).api;
+                        showDialog<void>(
+                          context: context,
+                          builder: (_) => _StaffAuditDialog(
+                            load: () => api.staffUserAudit(staff.id),
+                          ),
+                        );
+                      },
+                    ),
                     if (staff.canDeactivate)
                       OutlinedButton(
                         key: const Key('details-deactivate'),
@@ -801,6 +816,103 @@ class _DeactivateStaffDialogState extends State<_DeactivateStaffDialog> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StaffAuditDialog extends StatefulWidget {
+  const _StaffAuditDialog({required this.load});
+
+  final Future<List<StaffAuditEntry>> Function() load;
+
+  @override
+  State<_StaffAuditDialog> createState() => _StaffAuditDialogState();
+}
+
+class _StaffAuditDialogState extends State<_StaffAuditDialog> {
+  late Future<List<StaffAuditEntry>> _future = widget.load();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final dates = MaterialLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.adminAuditTitle),
+      scrollable: true,
+      content: FutureBuilder<List<StaffAuditEntry>>(
+        future: _future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return Center(
+              child: CircularProgressIndicator(
+                semanticsLabel: l10n.loadingLabel,
+              ),
+            );
+          }
+          if (snapshot.hasError) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SafarNotice(
+                  apiErrorMessage(l10n, snapshot.error!),
+                  error: true,
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => setState(() => _future = widget.load()),
+                  child: Text(l10n.tryAgain),
+                ),
+              ],
+            );
+          }
+          final entries = snapshot.requireData;
+          if (entries.isEmpty) {
+            return Text(l10n.adminAuditEmpty);
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final entry in entries)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        entry.action == 'deactivated'
+                            ? l10n.adminAuditDeactivated
+                            : l10n.adminAuditCreated,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      Text(
+                        entry.action == 'deactivated'
+                            ? '${l10n.adminActive} → ${l10n.adminInactive}'
+                            : l10n.adminActive,
+                      ),
+                      if (entry.reason != null) Text(entry.reason!),
+                      if (entry.actorUserId != null)
+                        SelectableText(ltrIsolate(entry.actorUserId!)),
+                      Text(
+                        '${dates.formatMediumDate(entry.createdAt.toLocal())} · ${dates.formatTimeOfDay(TimeOfDay.fromDateTime(entry.createdAt.toLocal()))}'
+                        '${entry.actorName == null ? '' : ' · ${entry.actorName!}'}',
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: SafarColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+      actions: [
+        TextButton(
+          onPressed: Navigator.of(context).pop,
+          child: Text(l10n.dashboardCancel),
+        ),
+      ],
     );
   }
 }

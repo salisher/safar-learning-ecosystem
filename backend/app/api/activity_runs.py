@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.access import Access, Principal, authorize_child, lock_child, log_access
 from app.auth.deps import current_principal
-from app.catalog import current_content_version, get_manifest
+from app.catalog import current_content_version, get_manifest, is_known_content_version
 from app.db import get_db
 from app.models import ActivityRun, Child, ChildSession, PracticeAssignment, SignalEvent
 from app.practice_assignments import live_assignment
@@ -41,7 +41,17 @@ def create_activity_run(
         raise HTTPException(status_code=404, detail="Session not found")
     authorize_child(db, principal, session.child_id, Access.PLAY, request)
 
-    resolved_content = payload.content_version or current_content_version(payload.activity)
+    if payload.content_version is not None and not is_known_content_version(
+        payload.activity, payload.content_version, db=db
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"unknown content_version {payload.content_version!r} "
+                f"for activity {payload.activity!r}"
+            ),
+        )
+    resolved_content = payload.content_version or current_content_version(payload.activity, db=db)
     if payload.assignment_id is not None:
         assignment = _authorize_assignment(
             db, principal, request, session.child_id, payload.assignment_id
@@ -109,7 +119,7 @@ def assigned_response_ids(
 
 
 def _has_assignment_trials(db: Session, run: ActivityRun) -> bool:
-    manifest = get_manifest(run.activity, run.content_version)
+    manifest = get_manifest(run.activity, run.content_version, db=db)
     if manifest is None:
         return False
     count = manifest.timing.get("trial_count")

@@ -62,7 +62,12 @@ class FieldError {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.kind, {this.statusCode, this.fieldErrors = const []});
+  const ApiException(
+    this.kind, {
+    this.statusCode,
+    this.fieldErrors = const [],
+    this.detail,
+  });
 
   final ApiErrorKind kind;
   final int? statusCode;
@@ -70,6 +75,9 @@ class ApiException implements Exception {
   /// For a 422: the server's validation messages. Kept out of [toString], because
   /// a message can quote what was typed.
   final List<FieldError> fieldErrors;
+
+  /// Optional plain-text server reason (e.g. 403/409). Kept out of [toString].
+  final String? detail;
 
   /// Worth retrying later without any change to the request.
   bool get isTransient =>
@@ -465,6 +473,203 @@ class ApiClient {
     }, idempotencyKey: idempotencyKey),
   );
 
+  Future<List<StaffAuditEntry>> staffUserAudit(String userId) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get('/users/$userId/audit', options: o),
+    ))
+      StaffAuditEntry.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<List<SafetyFlagItem>> safetyFlags({String status = 'open'}) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/safety-flags',
+        queryParameters: {'status': status},
+        options: o,
+      ),
+    ))
+      SafetyFlagItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<SafetyFlagItem> reviewSafetyFlag(
+    String flagId, {
+    required String status,
+    String? note,
+  }) async => SafetyFlagItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/safety-flags/$flagId',
+        data: {'status': status, 'note': ?note},
+        options: o,
+      ),
+    ),
+  );
+
+  Future<List<SupportSignalItem>> supportSignals({
+    String status = 'pending_review',
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/support-signals',
+        queryParameters: {'status': status},
+        options: o,
+      ),
+    ))
+      SupportSignalItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<SupportSignalItem> reviewSupportSignal(
+    String signalId, {
+    required String status,
+  }) async => SupportSignalItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/support-signals/$signalId',
+        data: {'status': status},
+        options: o,
+      ),
+    ),
+  );
+
+  Future<AdminAuditPage> adminAuditEvents({
+    String? actionType,
+    String? staffUserId,
+    String? childId,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    int limit = 25,
+    int offset = 0,
+  }) async => AdminAuditPage.fromJson(
+    await _authed(
+      (o) => _dio.get(
+        '/admin/audit-events',
+        queryParameters: {
+          'action_type': ?actionType,
+          'staff_user_id': ?staffUserId,
+          'child_id': ?childId,
+          if (dateFrom != null)
+            'date_from': dateFrom.toIso8601String().split('T').first,
+          if (dateTo != null)
+            'date_to': dateTo.toIso8601String().split('T').first,
+          'limit': limit,
+          'offset': offset,
+        },
+        options: o,
+      ),
+    ),
+  );
+
+  Future<List<ContentVersionItem>> adminContentVersions({
+    String? activity,
+    String? status,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/admin/content-versions',
+        queryParameters: {'activity': ?activity, 'status': ?status},
+        options: o,
+      ),
+    ))
+      ContentVersionItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<ContentVersionItem> createContentDraft({
+    required String activity,
+    required String contentVersion,
+    List<String>? locales,
+  }) async => ContentVersionItem.fromJson(
+    await postJson('/admin/content-versions', {
+      'activity': activity,
+      'content_version': contentVersion,
+      'locales': ?locales,
+    }),
+  );
+
+  Future<ContentVersionItem> approveContentVersion(
+    String versionId, {
+    required String note,
+  }) async => ContentVersionItem.fromJson(
+    await postJson('/admin/content-versions/$versionId/approve', {
+      'note': note,
+    }),
+  );
+
+  Future<ContentVersionItem> publishContentVersion(String versionId) async =>
+      ContentVersionItem.fromJson(
+        await postJson('/admin/content-versions/$versionId/publish', const {}),
+      );
+
+  Future<List<TeacherAssignmentItem>> teacherAssignments({
+    String bucket = 'all',
+    String? classId,
+    String? activity,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/teacher/assignments',
+        queryParameters: {
+          'bucket': bucket,
+          'class_id': ?classId,
+          'activity': ?activity,
+          'date_from': ?dateFrom?.toIso8601String().split('T').first,
+          'date_to': ?dateTo?.toIso8601String().split('T').first,
+        },
+        options: o,
+      ),
+    ))
+      TeacherAssignmentItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<TeacherAssignmentItem> rescheduleTeacherAssignment(
+    String assignmentId, {
+    DateTime? dueDate,
+    String? reason,
+  }) async => TeacherAssignmentItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/teacher/assignments/$assignmentId',
+        data: {
+          'due_date': dueDate?.toIso8601String().split('T').first,
+          'reason': ?reason,
+        },
+        options: o,
+      ),
+    ),
+  );
+
+  Future<TeacherAssignmentItem> cancelTeacherAssignment(
+    String assignmentId, {
+    String? reason,
+  }) async => TeacherAssignmentItem.fromJson(
+    await postJson('/teacher/assignments/$assignmentId/cancel', {
+      'reason': ?reason,
+    }),
+  );
+
+  Future<PracticeCoverageSummary> teacherPracticeCoverage({
+    String? classId,
+    String? activity,
+    DateTime? dateFrom,
+    DateTime? dateTo,
+  }) async => PracticeCoverageSummary.fromJson(
+    await _authed(
+      (o) => _dio.get(
+        '/teacher/practice-coverage',
+        queryParameters: {
+          'class_id': ?classId,
+          'activity': ?activity,
+          if (dateFrom != null)
+            'date_from': dateFrom.toIso8601String().split('T').first,
+          if (dateTo != null)
+            'date_to': dateTo.toIso8601String().split('T').first,
+        },
+        options: o,
+      ),
+    ),
+  );
+
   Future<PracticeReview> practiceReview(String childId) async =>
       PracticeReview.fromJson(
         await _authed(
@@ -763,12 +968,20 @@ class ApiClient {
       >= 500 => ApiErrorKind.server,
       _ => ApiErrorKind.other,
     };
+    final body = e.response?.data;
+    final detail =
+        (status == 403 || status == 409) &&
+            body is Map &&
+            body['detail'] is String
+        ? (body['detail'] as String).trim()
+        : null;
     return ApiException(
       kind,
       statusCode: status,
       fieldErrors: kind == ApiErrorKind.validation
-          ? FieldError.parse(e.response?.data)
+          ? FieldError.parse(body)
           : const [],
+      detail: detail != null && detail.isNotEmpty ? detail : null,
     );
   }
 }

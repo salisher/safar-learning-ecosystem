@@ -22,7 +22,7 @@ flutter test integration_test/foundations_test.dart -d <emulator> --dart-define=
 
 ## Admin dashboard
 
-Sign in as a seeded development administrator to open Staff directory, Create staff account or Review workspace. The [Admin workflow guide](../docs/admin-workflow.md) covers local setup, role checks, deactivation and testing against an isolated API.
+Sign in as a seeded development administrator to open Staff directory, Create staff account, Review workspace, Access history or Content review. Teachers can open [Calendar and Practice coverage](../docs/teacher-workflow.md). The [Admin workflow guide](../docs/admin-workflow.md) covers local setup, role checks, deactivation and testing against an isolated API.
 
 ## Session and activity smoke checks
 

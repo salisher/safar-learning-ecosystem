@@ -22,6 +22,19 @@ class StaffOut(BaseModel):
 class StaffDetailOut(StaffOut):
     deactivated_by: UUID | None
     deactivation_reason: str | None
+    deactivated_by_name: str | None = None
+
+
+class UserDirectoryItem(StaffDetailOut):
+    deactivated_reason: str | None
+
+
+class UserDirectoryPage(BaseModel):
+    items: list[UserDirectoryItem]
+    total: int
+    offset: int
+    limit: int
+    has_more: bool
 
 
 class StaffPage(BaseModel):
