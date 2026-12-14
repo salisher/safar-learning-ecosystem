@@ -141,6 +141,38 @@ class _PhoneScreenState extends State<PhoneScreen> {
           busyLabel: l10n.loginSending,
           onPressed: _submit,
         ),
+        if (AppConfig.showDevCode) ...[
+          const SizedBox(height: 12),
+          ExpansionTile(
+            key: const Key('dev-accounts'),
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.devAccounts),
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final (role, label, phone) in [
+                    ('guardian', l10n.devAccountGuardian, '03000000010'),
+                    ('teacher', l10n.devAccountTeacher, '03000000003'),
+                    ('therapist', l10n.devAccountTherapist, '03000000002'),
+                    ('admin', l10n.devAccountAdmin, '03000000001'),
+                  ])
+                    ActionChip(
+                      key: Key('dev-account-$role'),
+                      label: Text(label),
+                      onPressed: _busy
+                          ? null
+                          : () {
+                              _controller.text = phone;
+                              setState(() => _error = null);
+                            },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

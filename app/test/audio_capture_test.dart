@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safar/audio/audio_capture_service.dart';
 import 'package:safar/audio/wav_encoder.dart';
@@ -203,6 +204,14 @@ void main() {
         await harness.settle(tester);
         final retryBtn = find.byKey(const Key('audio-retry-upload'));
         expect(retryBtn, findsOneWidget);
+        expect(
+          find.text(
+            lostAttachResponse
+                ? 'Couldn’t attach the recording. Please try again.'
+                : 'Couldn’t upload the recording. Please try again.',
+          ),
+          findsOneWidget,
+        );
         expect(capture.discardCount, 0);
 
         await tester.ensureVisible(retryBtn);
@@ -215,65 +224,103 @@ void main() {
         expect(uploadAttempts, lostAttachResponse ? 1 : 2);
         expect(attachAttempts, lostAttachResponse ? 2 : 1);
         expect(capture.discardCount, 1);
+
+        String? copied;
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(SystemChannels.platform, (
+          call,
+        ) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        });
+        addTearDown(
+          () =>
+              messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+        );
+        final copy = find.byKey(const Key('audio-copy-storage-key'));
+        await tester.ensureVisible(copy);
+        await tester.tap(copy);
+        await harness.settle(tester);
+        expect(copied, 'audio/media-1');
+        expect(find.text('Storage key copied.'), findsOneWidget);
       },
     );
   }
 
-  testWidgets(
-    'audio consent off shows calm neutral skip without requesting microphone',
-    (tester) async {
-      final harness = AppHarness(signedIn: true);
-      final capture = _FakeAudioCapture();
-      harness.audioCapture = capture;
+  for (final consentCheckOffline in [false, true]) {
+    testWidgets(
+      consentCheckOffline
+          ? 'an unavailable consent check offers retry before enabling recording'
+          : 'audio consent off shows calm neutral skip without requesting microphone',
+      (tester) async {
+        final harness = AppHarness(signedIn: true);
+        final capture = _FakeAudioCapture();
+        harness.audioCapture = capture;
 
-      const childId = 'child-audio-off';
-      harness.serverChildren.add(childJson(childId, 'Demo Zoya'));
-      harness.http.on(
-        'GET',
-        '/children/$childId/today',
-        (_) => const FakeResponse(200, {
-          'child_id': childId,
-          'phase': 'week1',
-          'day_index': 2,
-          'activities': ['stars_not_clouds'],
-          'reoffer': <String>[],
-          'finished_activities': <String>[],
-          'assignments': <Object>[],
-        }),
-      );
-      harness.http.on(
-        'GET',
-        '/children/$childId/audio-consent',
-        (_) => const FakeResponse(200, {
-          'child_id': childId,
-          'audio_consent_active': false,
-          'allowed_activities': ['speak_this_line'],
-          'default_content_type': 'audio/wav',
-          'max_bytes': 10485760,
-          'max_duration_ms': 120000,
-        }),
-      );
+        const childId = 'child-audio-off';
+        harness.serverChildren.add(childJson(childId, 'Demo Zoya'));
+        harness.http.on(
+          'GET',
+          '/children/$childId/today',
+          (_) => const FakeResponse(200, {
+            'child_id': childId,
+            'phase': 'week1',
+            'day_index': 2,
+            'activities': ['stars_not_clouds'],
+            'reoffer': <String>[],
+            'finished_activities': <String>[],
+            'assignments': <Object>[],
+          }),
+        );
+        var consentChecks = 0;
+        harness.http.on('GET', '/children/$childId/audio-consent', (_) {
+          consentChecks++;
+          if (consentCheckOffline && consentChecks == 1) {
+            return const FakeResponse.offline();
+          }
+          return const FakeResponse(200, {
+            'child_id': childId,
+            'audio_consent_active': false,
+            'allowed_activities': ['speak_this_line'],
+            'default_content_type': 'audio/wav',
+            'max_bytes': 10485760,
+            'max_duration_ms': 120000,
+          });
+        });
 
-      await harness.pump(tester);
-      await tester.tap(find.text('Demo Zoya'));
-      await harness.settle(tester);
-      final settingsBtn = find.byKey(const Key('home-settings'));
-      await tester.ensureVisible(settingsBtn);
-      await tester.tap(settingsBtn);
-      await harness.settle(tester);
+        await harness.pump(tester);
+        await tester.tap(find.text('Demo Zoya'));
+        await harness.settle(tester);
+        final settingsBtn = find.byKey(const Key('home-settings'));
+        await tester.ensureVisible(settingsBtn);
+        await tester.tap(settingsBtn);
+        await harness.settle(tester);
 
-      final voiceTile = find.byKey(const Key('settings-debug-voice-check'));
-      await tester.ensureVisible(voiceTile);
-      await tester.tap(voiceTile);
-      await harness.settle(tester);
+        final voiceTile = find.byKey(const Key('settings-debug-voice-check'));
+        await tester.ensureVisible(voiceTile);
+        await tester.tap(voiceTile);
+        await harness.settle(tester);
 
-      expect(find.byKey(const Key('audio-unavailable-notice')), findsOneWidget);
-      expect(capture.permissionRequests, 0);
-      await tester.tap(find.byKey(const Key('audio-skip')));
-      await harness.settle(tester);
-      expect(find.byKey(const Key('voice-check-skipped')), findsOneWidget);
-    },
-  );
+        if (consentCheckOffline) {
+          expect(find.byKey(const Key('audio-record')), findsNothing);
+          expect(capture.permissionRequests, 0);
+          await tester.tap(find.byKey(const Key('audio-retry-consent')));
+          await harness.settle(tester);
+          expect(consentChecks, 2);
+        }
+        expect(
+          find.byKey(const Key('audio-unavailable-notice')),
+          findsOneWidget,
+        );
+        expect(capture.permissionRequests, 0);
+        await tester.tap(find.byKey(const Key('audio-skip')));
+        await harness.settle(tester);
+        expect(find.byKey(const Key('voice-check-skipped')), findsOneWidget);
+      },
+    );
+  }
 
   testWidgets(
     'mid-upload 403 revocation discards local clip and switches to neutral skip',

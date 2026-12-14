@@ -1868,7 +1868,62 @@ class AppLocalizationsUr extends AppLocalizations {
   String get audioSaveUpload => 'ریکارڈنگ محفوظ کریں';
 
   @override
-  String get audioUploading => 'ریکارڈنگ محفوظ ہو رہی ہے...';
+  String get devAccounts => 'ڈیولپمنٹ اکاؤنٹس';
+
+  @override
+  String get devAccountGuardian => 'سرپرست';
+
+  @override
+  String get devAccountTeacher => 'استاد';
+
+  @override
+  String get devAccountTherapist => 'تھراپسٹ';
+
+  @override
+  String get devAccountAdmin => 'ایڈمن';
+
+  @override
+  String get audioConsentCheckFailed =>
+      'آڈیو کی اجازت چیک نہیں ہو سکی۔ دوبارہ کوشش کریں یا یہ مرحلہ چھوڑ دیں۔';
+
+  @override
+  String get audioRecordingFailed =>
+      'آواز ریکارڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get audioPlaybackFailed =>
+      'ریکارڈنگ چل نہیں سکی۔ آپ اسے محفوظ کر سکتے ہیں یا دوبارہ ریکارڈ کر سکتے ہیں۔';
+
+  @override
+  String get audioPreparingUpload => 'اپ لوڈ کی تیاری ہو رہی ہے…';
+
+  @override
+  String get audioUploading => 'ریکارڈنگ اپ لوڈ ہو رہی ہے…';
+
+  @override
+  String get audioAttaching => 'ریکارڈنگ منسلک ہو رہی ہے…';
+
+  @override
+  String get audioPrepareFailed =>
+      'اپ لوڈ کی تیاری نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get audioUploadFailed =>
+      'ریکارڈنگ اپ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get audioAttachFailed =>
+      'ریکارڈنگ منسلک نہیں ہو سکی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get audioCopyStorageKey => 'اسٹوریج کلید کاپی کریں';
+
+  @override
+  String get audioStorageKeyCopied => 'اسٹوریج کلید کاپی ہو گئی۔';
+
+  @override
+  String get audioStorageKeyCopyFailed =>
+      'اسٹوریج کلید کاپی نہیں ہو سکی۔ آپ اسے منتخب کر کے کاپی کر سکتے ہیں۔';
 
   @override
   String get audioUploadSaved => 'ریکارڈنگ بحفاظت محفوظ ہو گئی۔';
@@ -3784,7 +3839,62 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   String get audioSaveUpload => 'Recording mehfooz karein';
 
   @override
-  String get audioUploading => 'Recording mehfooz ho rahi hai...';
+  String get devAccounts => 'Development accounts';
+
+  @override
+  String get devAccountGuardian => 'Sarparast';
+
+  @override
+  String get devAccountTeacher => 'Ustaad';
+
+  @override
+  String get devAccountTherapist => 'Therapist';
+
+  @override
+  String get devAccountAdmin => 'Admin';
+
+  @override
+  String get audioConsentCheckFailed =>
+      'Audio ki ijazat check nahi ho saki. Dobara koshish karein ya yeh marhala chhor dein.';
+
+  @override
+  String get audioRecordingFailed =>
+      'Aawaz record nahi ho saki. Dobara koshish karein.';
+
+  @override
+  String get audioPlaybackFailed =>
+      'Recording chal nahi saki. Aap isay mehfooz kar saktay hain ya dobara record kar saktay hain.';
+
+  @override
+  String get audioPreparingUpload => 'Upload ki tayari ho rahi hai…';
+
+  @override
+  String get audioUploading => 'Recording upload ho rahi hai…';
+
+  @override
+  String get audioAttaching => 'Recording attach ho rahi hai…';
+
+  @override
+  String get audioPrepareFailed =>
+      'Upload ki tayari nahi ho saki. Dobara koshish karein.';
+
+  @override
+  String get audioUploadFailed =>
+      'Recording upload nahi ho saki. Dobara koshish karein.';
+
+  @override
+  String get audioAttachFailed =>
+      'Recording attach nahi ho saki. Dobara koshish karein.';
+
+  @override
+  String get audioCopyStorageKey => 'Storage key copy karein';
+
+  @override
+  String get audioStorageKeyCopied => 'Storage key copy ho gayi.';
+
+  @override
+  String get audioStorageKeyCopyFailed =>
+      'Storage key copy nahi ho saki. Aap isay select kar ke copy kar saktay hain.';
 
   @override
   String get audioUploadSaved => 'Recording bahifazat mehfooz ho gayi.';

@@ -52,6 +52,40 @@ void main() {
     expect(h.http.requests, isEmpty);
   });
 
+  testWidgets('the debug picker fills each seeded number and waits for Send', (
+    tester,
+  ) async {
+    final h = AppHarness();
+    await h.pump(tester);
+
+    final picker = find.byKey(const Key('dev-accounts'));
+    await tester.ensureVisible(picker);
+    await tester.tap(picker);
+    await tester.pumpAndSettle();
+    final field = find.byKey(const Key('phone-field'));
+    for (final (role, phone) in [
+      ('guardian', '03000000010'),
+      ('teacher', '03000000003'),
+      ('therapist', '03000000002'),
+      ('admin', '03000000001'),
+    ]) {
+      final account = find.byKey(Key('dev-account-$role'));
+      await tester.ensureVisible(account);
+      await tester.tap(account);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(field).controller!.text, phone);
+      expect(h.http.requests, isEmpty);
+    }
+
+    final send = find.byKey(const Key('send-code'));
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await tester.pumpAndSettle();
+    expect(h.http.requests.single.path, '/auth/otp/request');
+    expect((h.http.requests.single.data as Map)['phone'], '+923000000001');
+    expect(find.byKey(const Key('code-field')), findsOneWidget);
+  });
+
   testWidgets('a wrong code shows a gentle message and stays signed out', (
     tester,
   ) async {

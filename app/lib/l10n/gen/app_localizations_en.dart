@@ -1879,7 +1879,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get audioSaveUpload => 'Save recording';
 
   @override
-  String get audioUploading => 'Saving recording...';
+  String get devAccounts => 'Development accounts';
+
+  @override
+  String get devAccountGuardian => 'Guardian';
+
+  @override
+  String get devAccountTeacher => 'Teacher';
+
+  @override
+  String get devAccountTherapist => 'Therapist';
+
+  @override
+  String get devAccountAdmin => 'Admin';
+
+  @override
+  String get audioConsentCheckFailed =>
+      'Couldn’t check audio consent. Try again or skip this step.';
+
+  @override
+  String get audioRecordingFailed => 'Couldn’t record audio. Please try again.';
+
+  @override
+  String get audioPlaybackFailed =>
+      'Couldn’t play the recording. You can still save it or record again.';
+
+  @override
+  String get audioPreparingUpload => 'Preparing upload…';
+
+  @override
+  String get audioUploading => 'Uploading recording…';
+
+  @override
+  String get audioAttaching => 'Attaching recording…';
+
+  @override
+  String get audioPrepareFailed =>
+      'Couldn’t prepare the upload. Please try again.';
+
+  @override
+  String get audioUploadFailed =>
+      'Couldn’t upload the recording. Please try again.';
+
+  @override
+  String get audioAttachFailed =>
+      'Couldn’t attach the recording. Please try again.';
+
+  @override
+  String get audioCopyStorageKey => 'Copy storage key';
+
+  @override
+  String get audioStorageKeyCopied => 'Storage key copied.';
+
+  @override
+  String get audioStorageKeyCopyFailed =>
+      'Couldn’t copy the storage key. You can select and copy it manually.';
 
   @override
   String get audioUploadSaved => 'Recording saved safely.';
