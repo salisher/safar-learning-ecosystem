@@ -623,6 +623,114 @@ class ApiClient {
     ),
   );
 
+  Future<List<PracticeGoalItem>> practiceGoals(
+    String childId, {
+    String? status,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/children/$childId/practice-goals',
+        queryParameters: {'status': ?status},
+        options: o,
+      ),
+    ))
+      PracticeGoalItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<PracticeGoalItem> createPracticeGoal(
+    String childId, {
+    required String title,
+    String? suggestedActivity,
+    DateTime? followUpDate,
+    String? note,
+  }) async => PracticeGoalItem.fromJson(
+    await postJson('/children/$childId/practice-goals', {
+      'title': title,
+      'suggested_activity': ?suggestedActivity,
+      if (followUpDate != null)
+        'follow_up_date': followUpDate.toIso8601String().split('T').first,
+      'note': ?note,
+    }),
+  );
+
+  Future<PracticeGoalItem> updatePracticeGoal(
+    String childId,
+    String goalId, {
+    String? status,
+    String? note,
+  }) async => PracticeGoalItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/children/$childId/practice-goals/$goalId',
+        data: {'status': ?status, 'note': ?note},
+        options: o,
+      ),
+    ),
+  );
+
+  Future<List<PracticeNoteItem>> practiceNotes(
+    String childId, {
+    String? status,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/children/$childId/practice-notes',
+        queryParameters: {'status': ?status},
+        options: o,
+      ),
+    ))
+      PracticeNoteItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<PracticeNoteItem> createPracticeNote(
+    String childId, {
+    String? activity,
+    required String whatHelped,
+    required String tryNext,
+  }) async => PracticeNoteItem.fromJson(
+    await postJson('/children/$childId/practice-notes', {
+      'activity': ?activity,
+      'what_helped': whatHelped,
+      'try_next': tryNext,
+    }),
+  );
+
+  Future<PracticeNoteItem> updatePracticeNoteDraft(
+    String childId,
+    String noteId, {
+    String? activity,
+    required String whatHelped,
+    required String tryNext,
+  }) async => PracticeNoteItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/children/$childId/practice-notes/$noteId',
+        data: {
+          'activity': activity,
+          'what_helped': whatHelped,
+          'try_next': tryNext,
+        },
+        options: o,
+      ),
+    ),
+  );
+
+  Future<PracticeNoteItem> sharePracticeNote(
+    String childId,
+    String noteId,
+  ) async => PracticeNoteItem.fromJson(
+    await postJson('/children/$childId/practice-notes/$noteId/share', const {}),
+  );
+
+  Future<List<SharedPracticeNote>> sharedPracticeNotes(String childId) async =>
+      [
+        for (final row in await _authedList(
+          (o) =>
+              _dio.get('/children/$childId/shared-practice-notes', options: o),
+        ))
+          SharedPracticeNote.fromJson(row as Map<String, dynamic>),
+      ];
+
   Future<PracticeReview> practiceReview(String childId) async =>
       PracticeReview.fromJson(
         await _authed(

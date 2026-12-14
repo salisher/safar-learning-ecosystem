@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.therapist_extensions import shared_notes_for_child
 from app.auth.access import Access, Principal, authorize_child
 from app.auth.deps import current_principal
 from app.db import get_db
@@ -247,4 +248,5 @@ def get_learning_history(
         next_practice=_build_next_practice(db, child_id, pending_assignments),
         baseline_summary=_build_baseline_summary(db, child_id, rechecks),
         items=bounded_items,
+        shared_notes=shared_notes_for_child(db, child_id, cutoff=cutoff),
     )

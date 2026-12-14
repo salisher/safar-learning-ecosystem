@@ -2,7 +2,9 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from app.schemas.therapist_extensions import SharedPracticeNoteOut
 
 HistoryCategory = Literal["week1", "assigned_practice", "later_practice", "recheck"]
 HistoryStatus = Literal["completed", "skipped", "stopped", "assigned"]
@@ -44,3 +46,4 @@ class LearningHistoryOut(BaseModel):
     next_practice: NextPracticeOut
     baseline_summary: BaselineSummaryOut
     items: list[LearningHistoryItemOut]
+    shared_notes: list[SharedPracticeNoteOut] = Field(default_factory=list)

@@ -1195,6 +1195,71 @@
   "teacherCoverageFollowUps": "Needs follow-up",
   "teacherCoverageNoData": "No eligible assignments match these filters.",
   "teacherCoverageAllCaughtUp": "No pending follow-ups for these filters.",
+  "therapistTabReview": "Progress & plan",
+  "therapistTabGoals": "Goals & follow-ups",
+  "therapistTabNotes": "Practice notes",
+  "therapistAddGoal": "Add learning goal",
+  "therapistGoalTitleHint": "Learning goal (e.g., Practise calm listening twice a week)",
+  "therapistGoalTitleRequired": "Write a learning goal before saving.",
+  "therapistGoalSuggestedGame": "Suggested practice game (optional)",
+  "therapistGoalNoGame": "No specific game",
+  "therapistGoalFollowUpOptional": "Add follow-up date (optional)",
+  "therapistGoalNoteHint": "Optional note",
+  "therapistGoalFollowUpLabel": "Follow-up: {date}",
+  "@therapistGoalFollowUpLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "therapistGoalDue": "Follow-up due",
+  "therapistGoalUpdatedBy": "Updated by {name}",
+  "@therapistGoalUpdatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "therapistGoalMarkReviewed": "Mark reviewed",
+  "therapistGoalReopen": "Reopen goal",
+  "therapistGoalHistoryTitle": "Goal history",
+  "therapistGoalHistoryButton": "History",
+  "therapistGoalNoItems": "No practice goals in this view yet.",
+  "therapistGoalActionCreated": "Goal created",
+  "therapistGoalActionUpdated": "Goal updated",
+  "therapistGoalActionReviewed": "Marked reviewed",
+  "therapistGoalActionReopened": "Goal reopened",
+  "therapistNewNote": "New practice note",
+  "therapistEditDraft": "Edit draft",
+  "therapistNoteStatusDraft": "Draft (private)",
+  "therapistNoteStatusShared": "Shared with guardian",
+  "therapistNoteFilterDrafts": "Drafts",
+  "therapistNoteFilterShared": "Shared",
+  "therapistNoteActivityOptional": "Related activity (optional)",
+  "therapistNoteWhatHelpedLabel": "What helped",
+  "therapistNoteWhatHelpedHint": "Describe what helped the child during practice",
+  "therapistNoteTryNextLabel": "What to try next",
+  "therapistNoteTryNextHint": "Suggest a simple, encouraging next step at home",
+  "therapistNoteFieldsRequired": "Fill in both What helped and What to try next.",
+  "therapistNotePreviewShare": "Preview & share",
+  "therapistNotePreviewTitle": "Guardian preview",
+  "therapistNotePreviewIntro": "This is exactly how the child’s guardian will see this note in Learning history. Once shared, it cannot be edited.",
+  "therapistNoteConfirmShare": "Share with guardian",
+  "therapistNoteNoItems": "No practice notes in this view yet.",
+  "guardianSharedNotesHeading": "Notes from your care team",
+  "guardianSharedNoteBy": "Shared by {name} · {date}",
+  "@guardianSharedNoteBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "@dashboardPlanVersion": {
     "placeholders": {
       "version": {

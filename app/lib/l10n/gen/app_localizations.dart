@@ -3181,6 +3181,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No pending follow-ups for these filters.'**
   String get teacherCoverageAllCaughtUp;
+
+  /// No description provided for @therapistTabReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress & plan'**
+  String get therapistTabReview;
+
+  /// No description provided for @therapistTabGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals & follow-ups'**
+  String get therapistTabGoals;
+
+  /// No description provided for @therapistTabNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice notes'**
+  String get therapistTabNotes;
+
+  /// No description provided for @therapistAddGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add learning goal'**
+  String get therapistAddGoal;
+
+  /// No description provided for @therapistGoalTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning goal (e.g., Practise calm listening twice a week)'**
+  String get therapistGoalTitleHint;
+
+  /// No description provided for @therapistGoalTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a learning goal before saving.'**
+  String get therapistGoalTitleRequired;
+
+  /// No description provided for @therapistGoalSuggestedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested practice game (optional)'**
+  String get therapistGoalSuggestedGame;
+
+  /// No description provided for @therapistGoalNoGame.
+  ///
+  /// In en, this message translates to:
+  /// **'No specific game'**
+  String get therapistGoalNoGame;
+
+  /// No description provided for @therapistGoalFollowUpOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Add follow-up date (optional)'**
+  String get therapistGoalFollowUpOptional;
+
+  /// No description provided for @therapistGoalNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note'**
+  String get therapistGoalNoteHint;
+
+  /// No description provided for @therapistGoalFollowUpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up: {date}'**
+  String therapistGoalFollowUpLabel(String date);
+
+  /// No description provided for @therapistGoalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up due'**
+  String get therapistGoalDue;
+
+  /// No description provided for @therapistGoalUpdatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated by {name}'**
+  String therapistGoalUpdatedBy(String name);
+
+  /// No description provided for @therapistGoalMarkReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark reviewed'**
+  String get therapistGoalMarkReviewed;
+
+  /// No description provided for @therapistGoalReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen goal'**
+  String get therapistGoalReopen;
+
+  /// No description provided for @therapistGoalHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal history'**
+  String get therapistGoalHistoryTitle;
+
+  /// No description provided for @therapistGoalHistoryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get therapistGoalHistoryButton;
+
+  /// No description provided for @therapistGoalNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No practice goals in this view yet.'**
+  String get therapistGoalNoItems;
+
+  /// No description provided for @therapistGoalActionCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal created'**
+  String get therapistGoalActionCreated;
+
+  /// No description provided for @therapistGoalActionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal updated'**
+  String get therapistGoalActionUpdated;
+
+  /// No description provided for @therapistGoalActionReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked reviewed'**
+  String get therapistGoalActionReviewed;
+
+  /// No description provided for @therapistGoalActionReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reopened'**
+  String get therapistGoalActionReopened;
+
+  /// No description provided for @therapistNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New practice note'**
+  String get therapistNewNote;
+
+  /// No description provided for @therapistEditDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit draft'**
+  String get therapistEditDraft;
+
+  /// No description provided for @therapistNoteStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft (private)'**
+  String get therapistNoteStatusDraft;
+
+  /// No description provided for @therapistNoteStatusShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with guardian'**
+  String get therapistNoteStatusShared;
+
+  /// No description provided for @therapistNoteFilterDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get therapistNoteFilterDrafts;
+
+  /// No description provided for @therapistNoteFilterShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get therapistNoteFilterShared;
+
+  /// No description provided for @therapistNoteActivityOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Related activity (optional)'**
+  String get therapistNoteActivityOptional;
+
+  /// No description provided for @therapistNoteWhatHelpedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What helped'**
+  String get therapistNoteWhatHelpedLabel;
+
+  /// No description provided for @therapistNoteWhatHelpedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what helped the child during practice'**
+  String get therapistNoteWhatHelpedHint;
+
+  /// No description provided for @therapistNoteTryNextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What to try next'**
+  String get therapistNoteTryNextLabel;
+
+  /// No description provided for @therapistNoteTryNextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a simple, encouraging next step at home'**
+  String get therapistNoteTryNextHint;
+
+  /// No description provided for @therapistNoteFieldsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in both What helped and What to try next.'**
+  String get therapistNoteFieldsRequired;
+
+  /// No description provided for @therapistNotePreviewShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview & share'**
+  String get therapistNotePreviewShare;
+
+  /// No description provided for @therapistNotePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian preview'**
+  String get therapistNotePreviewTitle;
+
+  /// No description provided for @therapistNotePreviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is exactly how the child’s guardian will see this note in Learning history. Once shared, it cannot be edited.'**
+  String get therapistNotePreviewIntro;
+
+  /// No description provided for @therapistNoteConfirmShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with guardian'**
+  String get therapistNoteConfirmShare;
+
+  /// No description provided for @therapistNoteNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No practice notes in this view yet.'**
+  String get therapistNoteNoItems;
+
+  /// No description provided for @guardianSharedNotesHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes from your care team'**
+  String get guardianSharedNotesHeading;
+
+  /// No description provided for @guardianSharedNoteBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by {name} · {date}'**
+  String guardianSharedNoteBy(String name, String date);
 }
 
 class _AppLocalizationsDelegate

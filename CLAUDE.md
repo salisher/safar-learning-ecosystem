@@ -434,6 +434,20 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Notes/gotchas:
 ```
 
+### 2026-12-14 (TH01 + TH02: therapist practice goals/follow-ups and guardian practice notes)
+- Built:
+  - **TH01 (Practice goals & follow-up dates):**
+    - Added `PracticeGoal` (`practice_goals`) and append-only `PracticeGoalEvent` (`practice_goal_events`) in `backend/app/models/therapist_extensions.py` with Alembic migration `f2c8d9e15a44`, kept strictly separate from automated 6-week `rechecks` and `plans`.
+    - Added therapist-only (`Access.CLINICAL`) `GET/POST /children/{child_id}/practice-goals` and row-locked `PATCH /children/{child_id}/practice-goals/{goal_id}` (`backend/app/api/therapist_extensions.py`, `backend/app/schemas/therapist_extensions.py`, registered in `backend/app/main.py`) supporting open/reviewed/reopen workflows with full change history.
+    - Built `TherapistGoalsTab` (`app/lib/ui/therapist_extensions_tabs.dart`) wired alongside **Progress & plan** on the Therapist child view (`app/lib/ui/staff_dashboard.dart`).
+  - **TH02 (Guardian practice notes):**
+    - Added `PracticeNote` (`practice_notes`, with DB `CHECK` requiring `shared_at` when shared) and append-only `PracticeNoteEvent` (`practice_note_events`), strictly isolated from `safety_flags`, `support_signals`, and `tutor_turns`.
+    - Added therapist-only `GET/POST /children/{child_id}/practice-notes`, draft-only `PATCH`, and row-locked `POST /.../share`, plus guardian-only (`Access.MANAGE`) `GET /children/{child_id}/shared-practice-notes` and backwards-compatible `shared_notes` inside `GET /children/{child_id}/learning-history` (`backend/app/api/history.py`, `backend/app/schemas/history.py`).
+    - Built `TherapistNotesTab` with guardian-facing preview dialog before explicit share (`app/lib/ui/therapist_extensions_tabs.dart`) and surfaced shared notes in `GuardianHistoryScreen` (`app/lib/ui/guardian_history_screen.dart`).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) translations, backend integration tests (`backend/tests/test_therapist_extensions_api.py`), Flutter widget tests (`app/test/therapist_extensions_test.dart`, including 2× scale RTL/LTR), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/{therapist_extensions,__init__}.py`, `backend/alembic/versions/f2c8d9e15a44_therapist_goals_and_practice_notes.py`, `backend/app/schemas/{therapist_extensions,history}.py`, `backend/app/api/{therapist_extensions,history}.py`, `backend/app/main.py`, `backend/tests/test_therapist_extensions_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{therapist_extensions_tabs,staff_dashboard,guardian_history_screen}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/therapist_extensions_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: `B05/F05` (consent-checked audio capture and upload) once the team's voice pipeline specification is finalized.
+
 ### 2026-12-11 (TE01 + TE02: teacher assignment calendar/follow-ups and class practice coverage)
 - Built:
   - **TE01 (Assignment calendar & follow-ups):**

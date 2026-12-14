@@ -236,6 +236,10 @@ class _GuardianHistoryScreenState extends State<GuardianHistoryScreen> {
           ] else if (_history != null) ...[
             _summaryPanel(context, l10n, _history!),
             const SizedBox(height: 16),
+            if (_history!.sharedNotes.isNotEmpty) ...[
+              _sharedNotesSection(context, l10n, _history!.sharedNotes),
+              const SizedBox(height: 16),
+            ],
             if (_history!.items.isEmpty)
               SafarNotice(
                 _selectedDays == null
@@ -249,6 +253,65 @@ class _GuardianHistoryScreenState extends State<GuardianHistoryScreen> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _sharedNotesSection(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<SharedPracticeNote> notes,
+  ) {
+    final dates = MaterialLocalizations.of(context);
+    return Column(
+      key: const Key('guardian-shared-notes-section'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.guardianSharedNotesHeading,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        for (final note in notes)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: SafarPanel(
+              key: ValueKey('guardian-shared-note-${note.id}'),
+              color: SafarColors.lavender,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (note.activity != null) ...[
+                    Text(
+                      activityLabel(l10n, note.activity!),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  Text(
+                    l10n.therapistNoteWhatHelpedLabel,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  Text(note.whatHelped),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.therapistNoteTryNextLabel,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  Text(note.tryNext),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.guardianSharedNoteBy(
+                      note.authorName ?? l10n.dashboardTherapist,
+                      dates.formatMediumDate(note.sharedAt.toLocal()),
+                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: SafarColors.muted),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 

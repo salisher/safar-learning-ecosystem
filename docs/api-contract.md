@@ -194,4 +194,19 @@ All `/teacher/*` endpoints strictly require `role == "teacher"` (`403` for guard
   - `GET /teacher/practice-coverage`: summarizes non-cancelled assignments across currently authorized learners with optional `class_id`, `activity`, and `date_from` / `date_to` (`422` if inverted) filters.
   - Returns task-completion counts only (`assigned_total`, `completed_total`, `pending_total`, `past_due_total`, `by_game`, and `follow_ups`), deduplicating completed runs per assignment so replayed syncs never double-count. Never exposes child skill scores or learner rankings.
 
+## Therapist Extensions: Practice Goals (TH01) & Guardian Practice Notes (TH02)
+
+All therapist endpoints enforce per-child `Access.CLINICAL` with `roles=("therapist",)` (recorded in `access_log`; ungranted or revoked therapists, guardians, teachers, and admins receive `403`, unauthenticated `401`). All guardian shared-note endpoints enforce `Access.MANAGE` with `roles=("guardian",)`.
+
+- **Practice Goals & Follow-up Dates (TH01):**
+  - `GET /children/{child_id}/practice-goals`: optional `status` filter (`open | reviewed`). Returns goals with author/last-updated-by names, follow-up due state, and newest-first change `history` (`created`, `updated`, `reviewed`, `reopened`).
+  - `POST /children/{child_id}/practice-goals`: creates an open learning goal (`title` 1–200 chars, optional validated published `suggested_activity`, optional `follow_up_date`, optional `note`). Completely separate from automated 6-week `rechecks` and saved `plans`.
+  - `PATCH /children/{child_id}/practice-goals/{goal_id}`: row-locked (`FOR UPDATE`), edits fields or transitions `open` ↔ `reviewed` while preserving full append-only history (`practice_goal_events`).
+- **Guardian Practice Notes (TH02):**
+  - `GET/POST /children/{child_id}/practice-notes`: therapist-only list and draft creation (`what_helped` 1–1000 chars, `try_next` 1–1000 chars, optional published `activity`). New notes always start as private `draft` and remain invisible to guardians. Strictly isolated from `safety_flags`, `support_signals`, and `tutor_turns`.
+  - `PATCH /children/{child_id}/practice-notes/{note_id}`: draft-only update (`409` once shared).
+  - `POST /children/{child_id}/practice-notes/{note_id}/share`: explicit row-locked share action (`draft` → `shared`, stamps `shared_by` and `shared_at`, appends `shared` event; `409` if already shared).
+  - `GET /children/{child_id}/shared-practice-notes` (guardian-only) and `shared_notes` on `GET /children/{child_id}/learning-history`: returns **only** `status == "shared"` notes for that child (`author_name`, `activity`, `what_helped`, `try_next`, `shared_at`), never drafts or internal history.
+
+
 

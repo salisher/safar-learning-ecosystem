@@ -12,6 +12,7 @@ import 'dashboard_widgets.dart';
 import 'safar_theme.dart';
 import 'teacher_classes_screen.dart';
 import 'teacher_extensions_screens.dart';
+import 'therapist_extensions_tabs.dart';
 
 class UnconfirmedRoleScreen extends StatefulWidget {
   const UnconfirmedRoleScreen({super.key});
@@ -234,6 +235,7 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
   >?
   _teaching;
   Future<PracticeReview>? _review;
+  int _therapistTab = 0;
 
   bool get _isTeacher => widget.role == 'teacher';
 
@@ -361,10 +363,50 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
                 ],
               ),
             )
-          : DashboardLoad(
-              future: _review,
-              onRetry: _refresh,
-              content: _reviewBody,
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  widget.child.name,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ChoiceChip(
+                      key: const Key('therapist-tab-review'),
+                      label: Text(l10n.therapistTabReview),
+                      selected: _therapistTab == 0,
+                      onSelected: (_) => setState(() => _therapistTab = 0),
+                    ),
+                    ChoiceChip(
+                      key: const Key('therapist-tab-goals'),
+                      label: Text(l10n.therapistTabGoals),
+                      selected: _therapistTab == 1,
+                      onSelected: (_) => setState(() => _therapistTab = 1),
+                    ),
+                    ChoiceChip(
+                      key: const Key('therapist-tab-notes'),
+                      label: Text(l10n.therapistTabNotes),
+                      selected: _therapistTab == 2,
+                      onSelected: (_) => setState(() => _therapistTab = 2),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                if (_therapistTab == 0)
+                  DashboardLoad(
+                    future: _review,
+                    onRetry: _refresh,
+                    content: _reviewBody,
+                  )
+                else if (_therapistTab == 1)
+                  TherapistGoalsTab(childId: widget.child.id)
+                else
+                  TherapistNotesTab(childId: widget.child.id),
+              ],
             ),
     );
   }
@@ -376,8 +418,6 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.child.name, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
         _scores(
           l10n.dashboardBaseline,
           review.baseline,
