@@ -2,8 +2,10 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
+from botocore.exceptions import EndpointConnectionError
 from fastapi.testclient import TestClient
 
+from app.api import media as media_api
 from app.api.media import cleanup_unlinked_media
 from app.db import SessionLocal
 from app.main import app
@@ -409,9 +411,72 @@ def test_b05_audio_upload_attach_retry_idempotency_and_cleanup() -> None:
             stale_db.refresh(stale_row)
             assert stale_row.status == "abandoned"
         assert head_object_size(stale_key) is None
+        assert head_object_size(storage_key) == len(wav)
     finally:
         for key in storage_keys:
             delete_object_quietly(key)
+        _cleanup(child_id)
+
+
+def test_audio_upload_recovers_after_object_storage_is_unreachable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with SessionLocal() as db:
+        child = _make_child(db)
+        run = _make_activity_run(db, child.id)
+        _make_consent(db, child, audio=True, video=False)
+        child_id, run_id = child.id, run.id
+        db.commit()
+
+    ticket_body = {
+        "child_id": str(child_id),
+        "activity_run_id": str(run_id),
+        "kind": "audio",
+        "clip_key": "storage-retry",
+    }
+    storage_key = None
+    try:
+        ticket = client.post("/media/upload-url", json=ticket_body)
+        assert ticket.status_code == 201
+        media_id = uuid.UUID(ticket.json()["media_object_id"])
+        storage_key = ticket.json()["storage_key"]
+        content_url = f"/media/{media_id}/content"
+        attach_url = f"/media/{media_id}/attach"
+        wav = _minimal_wav_bytes()
+        headers = {"Content-Type": "audio/wav"}
+
+        def storage_unavailable(*_args: object) -> None:
+            raise EndpointConnectionError(endpoint_url="http://unavailable.test")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(media_api, "put_object_bytes", storage_unavailable)
+            with TestClient(app, raise_server_exceptions=False) as resilient_client:
+                failed = resilient_client.put(content_url, content=wav, headers=headers)
+            assert failed.status_code == 500
+
+        assert head_object_size(storage_key) is None
+        with SessionLocal() as db:
+            media = db.get(MediaObject, media_id)
+            assert media is not None
+            assert media.status == "pending"
+            assert media.byte_size is None
+
+        retry = client.post("/media/upload-url", json=ticket_body)
+        assert retry.status_code == 201
+        assert retry.json()["media_object_id"] == str(media_id)
+        assert retry.json()["storage_key"] == storage_key
+        assert client.put(content_url, content=wav, headers=headers).status_code == 200
+
+        attached = client.post(attach_url, json={"duration_ms": 100})
+        assert attached.status_code == 200
+        assert attached.json()["status"] == "attached"
+        replay = client.post(attach_url, json={"duration_ms": 200})
+        assert replay.status_code == 200
+        assert replay.json() == attached.json()
+        assert head_object_size(storage_key) == len(wav)
+    finally:
+        if storage_key is not None:
+            delete_object_quietly(storage_key)
         _cleanup(child_id)
 
 

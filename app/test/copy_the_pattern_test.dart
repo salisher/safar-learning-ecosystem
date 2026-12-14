@@ -137,17 +137,27 @@ void main() {
         await tester.tap(find.byKey(Key('pattern-block-$block')));
         await tester.pump();
       }
-      for (var i = 0; i < 20 && queue.pendingCount < 1; i++) {
+      // The next round starts after the real SQLite write and the timed demo.
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(CopyThePatternScreen)),
+      );
+      final roundTwo = find.text(l10n.copyPatternRound(2, trials.length));
+      final tapPrompt = find.text(l10n.copyPatternTap);
+      for (
+        var i = 0;
+        i < 100 &&
+            (roundTwo.evaluate().isEmpty || tapPrompt.evaluate().isEmpty);
+        i++
+      ) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
         );
         await tester.pump(const Duration(milliseconds: 20));
       }
+      expect(roundTwo, findsOneWidget);
+      expect(tapPrompt, findsOneWidget);
 
-      // Wait for trial 1 demo, then tap in reversed order -> correct_order: false (no fail state).
-      for (var s = 0; s < 6; s++) {
-        await tester.pump(const Duration(milliseconds: 60));
-      }
+      // Tap trial 1 in reversed order -> correct_order: false.
       for (final block in trials[1].sequence.reversed) {
         await tester.tap(find.byKey(Key('pattern-block-$block')));
         await tester.pump();
