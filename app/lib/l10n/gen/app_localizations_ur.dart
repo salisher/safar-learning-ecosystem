@@ -1863,6 +1863,205 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get teacherCoverageAllCaughtUp =>
       'ان فلٹرز کے لیے کوئی باقی فالو اپ نہیں۔';
+
+  @override
+  String get therapistTabReview => 'پیش رفت اور پلان';
+
+  @override
+  String get therapistTabGoals => 'اہداف اور فالو اپ';
+
+  @override
+  String get therapistTabNotes => 'مشق کے نوٹس';
+
+  @override
+  String get therapistAddGoal => 'سیکھنے کا ہدف شامل کریں';
+
+  @override
+  String get therapistGoalTitleHint => 'سیکھنے کا ہدف لکھیں';
+
+  @override
+  String get therapistGoalTitleRequired =>
+      'محفوظ کرنے سے پہلے سیکھنے کا ہدف لکھیں۔';
+
+  @override
+  String get therapistGoalSuggestedGame => 'تجویز کردہ کھیل (اختیاری)';
+
+  @override
+  String get therapistGoalNoGame => 'کوئی خاص کھیل نہیں';
+
+  @override
+  String get therapistGoalFollowUpOptional => 'فالو اپ کی تاریخ (اختیاری)';
+
+  @override
+  String get therapistGoalNoteHint => 'اختیاری نوٹ';
+
+  @override
+  String therapistGoalFollowUpLabel(String date) {
+    return 'فالو اپ: $date';
+  }
+
+  @override
+  String get therapistGoalDue => 'فالو اپ کا وقت آ گیا';
+
+  @override
+  String therapistGoalUpdatedBy(String name) {
+    return 'آخری تبدیلی: $name';
+  }
+
+  @override
+  String get therapistGoalMarkReviewed => 'جائزہ مکمل کریں';
+
+  @override
+  String get therapistGoalReopen => 'دوبارہ کھولیں';
+
+  @override
+  String get therapistGoalHistoryTitle => 'ہدف کی تاریخ';
+
+  @override
+  String get therapistGoalHistoryButton => 'تاریخ';
+
+  @override
+  String get therapistGoalNoItems => 'اس فہرست میں ابھی کوئی ہدف موجود نہیں۔';
+
+  @override
+  String get therapistGoalActionCreated => 'ہدف بنایا گیا';
+
+  @override
+  String get therapistGoalActionUpdated => 'ہدف اپ ڈیٹ ہوا';
+
+  @override
+  String get therapistGoalActionReviewed => 'جائزہ مکمل ہوا';
+
+  @override
+  String get therapistGoalActionReopened => 'ہدف دوبارہ کھولا گیا';
+
+  @override
+  String get therapistNewNote => 'نیا مشقی نوٹ';
+
+  @override
+  String get therapistEditDraft => 'مسودہ تبدیل کریں';
+
+  @override
+  String get therapistNoteStatusDraft => 'مسودہ (نجی)';
+
+  @override
+  String get therapistNoteStatusShared => 'سرپرست کے ساتھ شیئر شدہ';
+
+  @override
+  String get therapistNoteFilterDrafts => 'مسودے';
+
+  @override
+  String get therapistNoteFilterShared => 'شیئر شدہ';
+
+  @override
+  String get therapistNoteActivityOptional => 'متعلقہ سرگرمی (اختیاری)';
+
+  @override
+  String get therapistNoteWhatHelpedLabel => 'کس چیز سے مدد ملی';
+
+  @override
+  String get therapistNoteWhatHelpedHint =>
+      'لکھیں کہ مشق کے دوران بچے کو کس بات سے مدد ملی';
+
+  @override
+  String get therapistNoteTryNextLabel => 'اگلی بار کیا آزمائیں';
+
+  @override
+  String get therapistNoteTryNextHint =>
+      'گھر پر آزمانے کے لیے آسان اگلا قدم لکھیں';
+
+  @override
+  String get therapistNoteFieldsRequired => 'دونوں خانے پُر کریں۔';
+
+  @override
+  String get therapistNotePreviewShare => 'پیش نظارہ اور شیئر';
+
+  @override
+  String get therapistNotePreviewTitle => 'سرپرست کے لیے پیش نظارہ';
+
+  @override
+  String get therapistNotePreviewIntro =>
+      'بچے کے سرپرست کو یہ نوٹ سیکھنے کی تاریخ میں بالکل اسی طرح نظر آئے گا۔ شیئر ہونے کے بعد اس میں تبدیلی نہیں ہو سکے گی۔';
+
+  @override
+  String get therapistNoteConfirmShare => 'سرپرست کے ساتھ شیئر کریں';
+
+  @override
+  String get therapistNoteNoItems => 'اس فہرست میں ابھی کوئی نوٹ موجود نہیں۔';
+
+  @override
+  String get guardianSharedNotesHeading => 'معاون ٹیم کی جانب سے نوٹس';
+
+  @override
+  String guardianSharedNoteBy(String name, String date) {
+    return '$name کی جانب سے شیئر کیا گیا · $date';
+  }
+
+  @override
+  String get audioConsentOffNotice =>
+      'اس بچے کے لیے آواز کی ریکارڈنگ بند ہے۔ آپ یہ مرحلہ چھوڑ کر باقی تمام کھیل کھیل سکتے ہیں۔';
+
+  @override
+  String get audioMicDeniedNotice =>
+      'اس وقت مائیکروفون کی اجازت بند ہے۔ آپ کسی بھی وقت یہ مرحلہ چھوڑ سکتے ہیں۔';
+
+  @override
+  String get audioMicUnavailableNotice =>
+      'اس ڈیوائس پر مائیکروفون دستیاب نہیں۔ آپ یہ مرحلہ چھوڑ سکتے ہیں۔';
+
+  @override
+  String get audioRecordStart => 'ریکارڈنگ شروع کریں';
+
+  @override
+  String get audioRecordStop => 'ریکارڈنگ بند کریں';
+
+  @override
+  String get audioRecordingInProgress =>
+      'سن رہے ہیں... مکمل ہونے پر بند کریں دبائیں۔';
+
+  @override
+  String get audioPlayBack => 'دوبارہ سنیں';
+
+  @override
+  String get audioStopPlayback => 'آواز بند کریں';
+
+  @override
+  String get audioRecordAgain => 'دوبارہ ریکارڈ کریں';
+
+  @override
+  String get audioSaveUpload => 'ریکارڈنگ محفوظ کریں';
+
+  @override
+  String get audioUploading => 'ریکارڈنگ محفوظ ہو رہی ہے...';
+
+  @override
+  String get audioUploadSaved => 'ریکارڈنگ بحفاظت محفوظ ہو گئی۔';
+
+  @override
+  String get audioUploadRetry => 'دوبارہ اپ لوڈ کریں';
+
+  @override
+  String get audioSkipNeutral => 'یہ مرحلہ چھوڑیں';
+
+  @override
+  String audioClipReady(String seconds) {
+    return 'کلپ تیار ہے ($seconds سیکنڈ · 16 kHz WAV)';
+  }
+
+  @override
+  String get debugVoiceCheckTitle => 'آواز کی جانچ (ڈیولپمنٹ ٹیسٹ)';
+
+  @override
+  String get debugVoiceCheckSubtitle =>
+      'ہفتہ 1 کو بدلے بغیر اجازت پر مبنی 16 kHz WAV ریکارڈنگ اور اپ لوڈ آزمائیں۔';
+
+  @override
+  String get debugVoiceCheckPrompt =>
+      'کوئی مختصر جملہ بولیں، دوبارہ سنیں، اور اپ لوڈ کی جانچ کے لیے محفوظ کریں۔';
+
+  @override
+  String get debugVoiceCheckSkipped =>
+      'مرحلہ آرام سے چھوڑ دیا گیا — کوئی ریکارڈنگ اپ لوڈ نہیں ہوئی۔';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -3745,4 +3944,206 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get teacherCoverageAllCaughtUp =>
       'In filters ke liye koi baqi follow-up nahi.';
+
+  @override
+  String get therapistTabReview => 'Pesh raft aur plan';
+
+  @override
+  String get therapistTabGoals => 'Ahdaf aur follow-ups';
+
+  @override
+  String get therapistTabNotes => 'Mashq ke notes';
+
+  @override
+  String get therapistAddGoal => 'Seekhnay ka hadaf shamil karein';
+
+  @override
+  String get therapistGoalTitleHint => 'Seekhnay ka hadaf likhein';
+
+  @override
+  String get therapistGoalTitleRequired =>
+      'Mehfooz karnay se pehlay seekhnay ka hadaf likhein.';
+
+  @override
+  String get therapistGoalSuggestedGame => 'Tajweez karda khel (ikhtiyari)';
+
+  @override
+  String get therapistGoalNoGame => 'Koi khaas khel nahi';
+
+  @override
+  String get therapistGoalFollowUpOptional =>
+      'Follow-up ki tareekh (ikhtiyari)';
+
+  @override
+  String get therapistGoalNoteHint => 'Ikhtiyari note';
+
+  @override
+  String therapistGoalFollowUpLabel(String date) {
+    return 'Follow-up: $date';
+  }
+
+  @override
+  String get therapistGoalDue => 'Follow-up ka waqt aa gaya';
+
+  @override
+  String therapistGoalUpdatedBy(String name) {
+    return 'Aakhri tabdeeli: $name';
+  }
+
+  @override
+  String get therapistGoalMarkReviewed => 'Jaiza mukammal karein';
+
+  @override
+  String get therapistGoalReopen => 'Dobara kholein';
+
+  @override
+  String get therapistGoalHistoryTitle => 'Hadaf ki tareekh';
+
+  @override
+  String get therapistGoalHistoryButton => 'Tareekh';
+
+  @override
+  String get therapistGoalNoItems =>
+      'Is fehrist mein abhi koi hadaf mojood nahi.';
+
+  @override
+  String get therapistGoalActionCreated => 'Hadaf banaya gaya';
+
+  @override
+  String get therapistGoalActionUpdated => 'Hadaf update hua';
+
+  @override
+  String get therapistGoalActionReviewed => 'Jaiza mukammal hua';
+
+  @override
+  String get therapistGoalActionReopened => 'Hadaf dobara khola gaya';
+
+  @override
+  String get therapistNewNote => 'Naya mashqi note';
+
+  @override
+  String get therapistEditDraft => 'Draft tabdeel karein';
+
+  @override
+  String get therapistNoteStatusDraft => 'Draft (niji)';
+
+  @override
+  String get therapistNoteStatusShared => 'Sarparast ke sath share shuda';
+
+  @override
+  String get therapistNoteFilterDrafts => 'Drafts';
+
+  @override
+  String get therapistNoteFilterShared => 'Share shuda';
+
+  @override
+  String get therapistNoteActivityOptional => 'Mutalliqa sargarmi (ikhtiyari)';
+
+  @override
+  String get therapistNoteWhatHelpedLabel => 'Kis cheez se madad mili';
+
+  @override
+  String get therapistNoteWhatHelpedHint =>
+      'Likhein ke mashq ke dauran bachay ko kis baat se madad mili';
+
+  @override
+  String get therapistNoteTryNextLabel => 'Agli baar kya aazmayein';
+
+  @override
+  String get therapistNoteTryNextHint =>
+      'Ghar par aazmanay ke liye aasan agla qadam likhein';
+
+  @override
+  String get therapistNoteFieldsRequired => 'Dono khanay pur karein.';
+
+  @override
+  String get therapistNotePreviewShare => 'Preview aur share';
+
+  @override
+  String get therapistNotePreviewTitle => 'Sarparast ke liye preview';
+
+  @override
+  String get therapistNotePreviewIntro =>
+      'Bachay ke sarparast ko yeh note Learning history mein bilkul isi tarah nazar aayega. Share honay ke baad is mein tabdeeli nahi ho sakay gi.';
+
+  @override
+  String get therapistNoteConfirmShare => 'Sarparast ke sath share karein';
+
+  @override
+  String get therapistNoteNoItems =>
+      'Is fehrist mein abhi koi note mojood nahi.';
+
+  @override
+  String get guardianSharedNotesHeading => 'Care team ki janib se notes';
+
+  @override
+  String guardianSharedNoteBy(String name, String date) {
+    return '$name ki janib se share kiya gaya · $date';
+  }
+
+  @override
+  String get audioConsentOffNotice =>
+      'Is bachay ke liye aawaz ki recording band hai. Aap yeh marhala chhor kar baqi tamam khel khel saktay hain.';
+
+  @override
+  String get audioMicDeniedNotice =>
+      'Is waqt microphone ki ijazat band hai. Aap kisi bhi waqt yeh marhala chhor saktay hain.';
+
+  @override
+  String get audioMicUnavailableNotice =>
+      'Is device par microphone dastiyab nahi. Aap yeh marhala chhor saktay hain.';
+
+  @override
+  String get audioRecordStart => 'Recording shuru karein';
+
+  @override
+  String get audioRecordStop => 'Recording band karein';
+
+  @override
+  String get audioRecordingInProgress =>
+      'Sun rahay hain... mukammal honay par band karein dabayein.';
+
+  @override
+  String get audioPlayBack => 'Dobara sunein';
+
+  @override
+  String get audioStopPlayback => 'Playback band karein';
+
+  @override
+  String get audioRecordAgain => 'Dobara record karein';
+
+  @override
+  String get audioSaveUpload => 'Recording mehfooz karein';
+
+  @override
+  String get audioUploading => 'Recording mehfooz ho rahi hai...';
+
+  @override
+  String get audioUploadSaved => 'Recording bahifazat mehfooz ho gayi.';
+
+  @override
+  String get audioUploadRetry => 'Dobara upload karein';
+
+  @override
+  String get audioSkipNeutral => 'Yeh marhala chhorein';
+
+  @override
+  String audioClipReady(String seconds) {
+    return 'Clip tayyar hai ($seconds s · 16 kHz WAV)';
+  }
+
+  @override
+  String get debugVoiceCheckTitle => 'Voice check (dev test clip)';
+
+  @override
+  String get debugVoiceCheckSubtitle =>
+      'Hafta 1 ko badlay baghair ijazat par mabni 16 kHz WAV recording aur upload aazmayein.';
+
+  @override
+  String get debugVoiceCheckPrompt =>
+      'Koi mukhtasar jumla bolein, dobara sunein, aur upload check karnay ke liye mehfooz karein.';
+
+  @override
+  String get debugVoiceCheckSkipped =>
+      'Marhala aaram se chhor diya gaya — koi recording upload nahi hui.';
 }

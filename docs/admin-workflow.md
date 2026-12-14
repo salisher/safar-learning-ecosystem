@@ -72,7 +72,7 @@ $env:DATABASE_URL = & .\.venv\Scripts\python.exe -c "from app.config import sett
 Remove-Item Env:DATABASE_URL
 ```
 
-The current merge head is `a14c87bb8250`. Revision `b04a71c2e9d6` adds the administrative action ledger and a staff role/status index. Downgrading to the common ancestor removes both branches’ added tables and indexes. Any audit records produced after the upgrade exist only in that ledger. Use a disposable database for downgrades and apply only the verified forward migration to the local development database.
+The current merge head is `b6e4c0fa2d19`. Revision `b04a71c2e9d6` adds the administrative action ledger and a staff role/status index. Downgrading to the common ancestor removes the later tables and indexes, including both staff ledgers. Use a disposable database for downgrades and apply the verified forward migration to the local development database.
 
 For a live test, create a separate database the same way with a new name, set `DATABASE_URL` to it in the API terminal, migrate to head and run `.\.venv\Scripts\python.exe -m app.dev_seed`. Start that API on port `8804`. Use the corresponding `API_BASE_URL` for browser testing and the following commands from `app` for Flutter verification:
 

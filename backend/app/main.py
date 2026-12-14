@@ -30,6 +30,7 @@ from app.api import (
     sessions,
     support_signals,
     teacher_extensions,
+    therapist_extensions,
     today,
     tutor,
 )
@@ -90,3 +91,4 @@ app.include_router(reviews.router)
 app.include_router(admin_audit.router)
 app.include_router(content_review.router)
 app.include_router(teacher_extensions.router)
+app.include_router(therapist_extensions.router)

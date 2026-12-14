@@ -340,6 +340,7 @@ class LearningHistory {
     required this.nextPractice,
     required this.baselineSummary,
     required this.items,
+    this.sharedNotes = const [],
     this.appliedDays,
   });
 
@@ -351,6 +352,7 @@ class LearningHistory {
   final NextPracticeSummary nextPractice;
   final BaselineSummary baselineSummary;
   final List<LearningHistoryItem> items;
+  final List<SharedPracticeNote> sharedNotes;
 
   factory LearningHistory.fromJson(Map<String, dynamic> json) =>
       LearningHistory(
@@ -371,6 +373,10 @@ class LearningHistory {
         items: [
           for (final entry in (json['items'] as List? ?? const []))
             LearningHistoryItem.fromJson(entry as Map<String, dynamic>),
+        ],
+        sharedNotes: [
+          for (final entry in (json['shared_notes'] as List? ?? const []))
+            SharedPracticeNote.fromJson(entry as Map<String, dynamic>),
         ],
       );
 }
@@ -837,5 +843,296 @@ class PracticeCoverageSummary {
           for (final entry in (json['follow_ups'] as List? ?? const []))
             CoverageFollowUpItem.fromJson(entry as Map<String, dynamic>),
         ],
+      );
+}
+
+class PracticeGoalEventItem {
+  const PracticeGoalEventItem({
+    required this.id,
+    required this.action,
+    required this.createdAt,
+    this.actorName,
+    this.note,
+    this.followUpDate,
+    this.suggestedActivity,
+  });
+
+  final String id;
+  final String action;
+  final String? actorName;
+  final String? note;
+  final DateTime? followUpDate;
+  final String? suggestedActivity;
+  final DateTime createdAt;
+
+  factory PracticeGoalEventItem.fromJson(Map<String, dynamic> json) =>
+      PracticeGoalEventItem(
+        id: json['id'] as String,
+        action: json['action'] as String,
+        actorName: json['actor_name'] as String?,
+        note: json['note'] as String?,
+        followUpDate: DateTime.tryParse(
+          json['follow_up_date'] as String? ?? '',
+        ),
+        suggestedActivity: json['suggested_activity'] as String?,
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}
+
+class PracticeGoalItem {
+  const PracticeGoalItem({
+    required this.id,
+    required this.childId,
+    required this.title,
+    required this.status,
+    required this.isFollowUpDue,
+    required this.createdAt,
+    required this.updatedAt,
+    this.suggestedActivity,
+    this.followUpDate,
+    this.createdByName,
+    this.updatedByName,
+    this.reviewedAt,
+    this.history = const [],
+  });
+
+  final String id;
+  final String childId;
+  final String title;
+  final String? suggestedActivity;
+  final DateTime? followUpDate;
+  final String status;
+  final bool isFollowUpDue;
+  final String? createdByName;
+  final String? updatedByName;
+  final DateTime? reviewedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final List<PracticeGoalEventItem> history;
+
+  factory PracticeGoalItem.fromJson(Map<String, dynamic> json) =>
+      PracticeGoalItem(
+        id: json['id'] as String,
+        childId: json['child_id'] as String,
+        title: json['title'] as String,
+        suggestedActivity: json['suggested_activity'] as String?,
+        followUpDate: DateTime.tryParse(
+          json['follow_up_date'] as String? ?? '',
+        ),
+        status: json['status'] as String,
+        isFollowUpDue: json['is_follow_up_due'] == true,
+        createdByName: json['created_by_name'] as String?,
+        updatedByName: json['updated_by_name'] as String?,
+        reviewedAt: DateTime.tryParse(json['reviewed_at'] as String? ?? ''),
+        createdAt: DateTime.parse(json['created_at'] as String),
+        updatedAt: DateTime.parse(json['updated_at'] as String),
+        history: [
+          for (final entry in (json['history'] as List? ?? const []))
+            PracticeGoalEventItem.fromJson(entry as Map<String, dynamic>),
+        ],
+      );
+}
+
+class PracticeNoteEventItem {
+  const PracticeNoteEventItem({
+    required this.id,
+    required this.action,
+    required this.createdAt,
+    this.actorName,
+  });
+
+  final String id;
+  final String action;
+  final String? actorName;
+  final DateTime createdAt;
+
+  factory PracticeNoteEventItem.fromJson(Map<String, dynamic> json) =>
+      PracticeNoteEventItem(
+        id: json['id'] as String,
+        action: json['action'] as String,
+        actorName: json['actor_name'] as String?,
+        createdAt: DateTime.parse(json['created_at'] as String),
+      );
+}
+
+class PracticeNoteItem {
+  const PracticeNoteItem({
+    required this.id,
+    required this.childId,
+    required this.whatHelped,
+    required this.tryNext,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+    this.activity,
+    this.authorName,
+    this.sharedByName,
+    this.sharedAt,
+    this.history = const [],
+  });
+
+  final String id;
+  final String childId;
+  final String? activity;
+  final String whatHelped;
+  final String tryNext;
+  final String status;
+  final String? authorName;
+  final String? sharedByName;
+  final DateTime? sharedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final List<PracticeNoteEventItem> history;
+
+  factory PracticeNoteItem.fromJson(Map<String, dynamic> json) =>
+      PracticeNoteItem(
+        id: json['id'] as String,
+        childId: json['child_id'] as String,
+        activity: json['activity'] as String?,
+        whatHelped: json['what_helped'] as String,
+        tryNext: json['try_next'] as String,
+        status: json['status'] as String,
+        authorName: json['author_name'] as String?,
+        sharedByName: json['shared_by_name'] as String?,
+        sharedAt: DateTime.tryParse(json['shared_at'] as String? ?? ''),
+        createdAt: DateTime.parse(json['created_at'] as String),
+        updatedAt: DateTime.parse(json['updated_at'] as String),
+        history: [
+          for (final entry in (json['history'] as List? ?? const []))
+            PracticeNoteEventItem.fromJson(entry as Map<String, dynamic>),
+        ],
+      );
+}
+
+class SharedPracticeNote {
+  const SharedPracticeNote({
+    required this.id,
+    required this.childId,
+    required this.whatHelped,
+    required this.tryNext,
+    required this.sharedAt,
+    this.activity,
+    this.authorName,
+  });
+
+  final String id;
+  final String childId;
+  final String? activity;
+  final String whatHelped;
+  final String tryNext;
+  final String? authorName;
+  final DateTime sharedAt;
+
+  factory SharedPracticeNote.fromJson(Map<String, dynamic> json) =>
+      SharedPracticeNote(
+        id: json['id'] as String,
+        childId: json['child_id'] as String,
+        activity: json['activity'] as String?,
+        whatHelped: json['what_helped'] as String,
+        tryNext: json['try_next'] as String,
+        authorName: json['author_name'] as String?,
+        sharedAt: DateTime.parse(json['shared_at'] as String),
+      );
+}
+
+class AudioConsentStatus {
+  const AudioConsentStatus({
+    required this.childId,
+    required this.audioConsentActive,
+    required this.allowedActivities,
+    required this.defaultContentType,
+    required this.maxBytes,
+    required this.maxDurationMs,
+  });
+
+  final String childId;
+  final bool audioConsentActive;
+  final List<String> allowedActivities;
+  final String defaultContentType;
+  final int maxBytes;
+  final int maxDurationMs;
+
+  factory AudioConsentStatus.fromJson(Map<String, dynamic> json) =>
+      AudioConsentStatus(
+        childId: json['child_id'] as String,
+        audioConsentActive: json['audio_consent_active'] == true,
+        allowedActivities: List<String>.from(
+          (json['allowed_activities'] as List?) ?? const [],
+        ),
+        defaultContentType:
+            (json['default_content_type'] as String?) ?? 'audio/wav',
+        maxBytes: (json['max_bytes'] as num?)?.toInt() ?? 10 * 1024 * 1024,
+        maxDurationMs: (json['max_duration_ms'] as num?)?.toInt() ?? 120000,
+      );
+}
+
+class MediaUploadTicket {
+  const MediaUploadTicket({
+    required this.mediaObjectId,
+    required this.uploadUrl,
+    required this.storageKey,
+    required this.status,
+    required this.alreadyAttached,
+    this.contentType,
+  });
+
+  final String mediaObjectId;
+  final String uploadUrl;
+  final String storageKey;
+  final String status;
+  final bool alreadyAttached;
+  final String? contentType;
+
+  factory MediaUploadTicket.fromJson(Map<String, dynamic> json) =>
+      MediaUploadTicket(
+        mediaObjectId: json['media_object_id'] as String,
+        uploadUrl: json['upload_url'] as String,
+        storageKey: json['storage_key'] as String,
+        status: (json['status'] as String?) ?? 'pending',
+        alreadyAttached: json['already_attached'] == true,
+        contentType: json['content_type'] as String?,
+      );
+}
+
+class MediaAttachment {
+  const MediaAttachment({
+    required this.mediaObjectId,
+    required this.childId,
+    required this.activityRunId,
+    required this.kind,
+    required this.storageKey,
+    required this.status,
+    this.clipKey,
+    this.contentType,
+    this.byteSize,
+    this.durationMs,
+    this.attachedAt,
+  });
+
+  final String mediaObjectId;
+  final String childId;
+  final String activityRunId;
+  final String kind;
+  final String storageKey;
+  final String? clipKey;
+  final String status;
+  final String? contentType;
+  final int? byteSize;
+  final int? durationMs;
+  final DateTime? attachedAt;
+
+  factory MediaAttachment.fromJson(Map<String, dynamic> json) =>
+      MediaAttachment(
+        mediaObjectId: json['media_object_id'] as String,
+        childId: json['child_id'] as String,
+        activityRunId: json['activity_run_id'] as String,
+        kind: (json['kind'] as String?) ?? 'audio',
+        storageKey: json['storage_key'] as String,
+        clipKey: json['clip_key'] as String?,
+        status: (json['status'] as String?) ?? 'attached',
+        contentType: json['content_type'] as String?,
+        byteSize: (json['byte_size'] as num?)?.toInt(),
+        durationMs: (json['duration_ms'] as num?)?.toInt(),
+        attachedAt: DateTime.tryParse(json['attached_at'] as String? ?? ''),
       );
 }

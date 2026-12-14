@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'api/api_client.dart';
+import 'audio/audio_capture_service.dart';
 import 'auth/auth_controller.dart';
 import 'children_controller.dart';
 import 'comfort_controller.dart';
@@ -19,7 +20,9 @@ class Services {
     required this.children,
     required this.onboardingStore,
     ComfortController? comfort,
-  }) : comfort = comfort ?? ComfortController(store: MemoryComfortStore());
+    AudioCaptureService? audioCapture,
+  }) : comfort = comfort ?? ComfortController(store: MemoryComfortStore()),
+       audioCapture = audioCapture ?? createPlatformAudioCapture();
 
   final ApiClient api;
   final AuthController auth;
@@ -30,6 +33,7 @@ class Services {
   final ChildrenController children;
   final OnboardingStore onboardingStore;
   final ComfortController comfort;
+  final AudioCaptureService audioCapture;
 }
 
 class ServicesScope extends InheritedWidget {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
@@ -7,6 +8,7 @@ import '../events/event_queue.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../locale_controller.dart';
 import '../services.dart';
+import 'audio_capture_panel.dart';
 import 'color_blocks_page.dart';
 import 'safar_theme.dart';
 
@@ -121,6 +123,24 @@ class SettingsScreen extends StatelessWidget {
           if (services.queue case final queue?) ...[
             const SizedBox(height: 16),
             SyncStatusPanel(queue: queue, showWhenClear: true),
+          ],
+          if (kDebugMode && services.children.playing != null) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                key: const Key('settings-debug-voice-check'),
+                leading: const Icon(Icons.mic_none_rounded),
+                title: Text(l10n.debugVoiceCheckTitle),
+                subtitle: Text(l10n.debugVoiceCheckSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        VoiceCheckScreen(child: services.children.playing!),
+                  ),
+                ),
+              ),
+            ),
           ],
           const SizedBox(height: 16),
           OutlinedButton.icon(

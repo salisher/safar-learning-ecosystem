@@ -23,6 +23,12 @@ from app.models.safety import SafetyFlag
 from app.models.scoring import Plan, PlanModule, SkillScore
 from app.models.sessions import ActivityRun, ChildSession, Week1Progress
 from app.models.support import SupportSignal
+from app.models.therapist_extensions import (
+    PracticeGoal,
+    PracticeGoalEvent,
+    PracticeNote,
+    PracticeNoteEvent,
+)
 from app.models.tutor import TutorTurn
 
 __all__ = [
@@ -43,6 +49,10 @@ __all__ = [
     "PlanModule",
     "PracticeAssignment",
     "PracticeAssignmentEvent",
+    "PracticeGoal",
+    "PracticeGoalEvent",
+    "PracticeNote",
+    "PracticeNoteEvent",
     "Recheck",
     "RefreshToken",
     "SafetyFlag",

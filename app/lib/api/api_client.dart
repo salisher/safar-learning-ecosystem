@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -668,6 +669,160 @@ class ApiClient {
         options: o,
       ),
     ),
+  );
+
+  Future<List<PracticeGoalItem>> practiceGoals(
+    String childId, {
+    String? status,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/children/$childId/practice-goals',
+        queryParameters: {'status': ?status},
+        options: o,
+      ),
+    ))
+      PracticeGoalItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<PracticeGoalItem> createPracticeGoal(
+    String childId, {
+    required String title,
+    String? suggestedActivity,
+    DateTime? followUpDate,
+    String? note,
+  }) async => PracticeGoalItem.fromJson(
+    await postJson('/children/$childId/practice-goals', {
+      'title': title,
+      'suggested_activity': ?suggestedActivity,
+      if (followUpDate != null)
+        'follow_up_date': followUpDate.toIso8601String().split('T').first,
+      'note': ?note,
+    }),
+  );
+
+  Future<PracticeGoalItem> updatePracticeGoal(
+    String childId,
+    String goalId, {
+    String? status,
+    String? note,
+  }) async => PracticeGoalItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/children/$childId/practice-goals/$goalId',
+        data: {'status': ?status, 'note': ?note},
+        options: o,
+      ),
+    ),
+  );
+
+  Future<List<PracticeNoteItem>> practiceNotes(
+    String childId, {
+    String? status,
+  }) async => [
+    for (final row in await _authedList(
+      (o) => _dio.get(
+        '/children/$childId/practice-notes',
+        queryParameters: {'status': ?status},
+        options: o,
+      ),
+    ))
+      PracticeNoteItem.fromJson(row as Map<String, dynamic>),
+  ];
+
+  Future<PracticeNoteItem> createPracticeNote(
+    String childId, {
+    String? activity,
+    required String whatHelped,
+    required String tryNext,
+  }) async => PracticeNoteItem.fromJson(
+    await postJson('/children/$childId/practice-notes', {
+      'activity': ?activity,
+      'what_helped': whatHelped,
+      'try_next': tryNext,
+    }),
+  );
+
+  Future<PracticeNoteItem> updatePracticeNoteDraft(
+    String childId,
+    String noteId, {
+    String? activity,
+    required String whatHelped,
+    required String tryNext,
+  }) async => PracticeNoteItem.fromJson(
+    await _authed(
+      (o) => _dio.patch(
+        '/children/$childId/practice-notes/$noteId',
+        data: {
+          'activity': activity,
+          'what_helped': whatHelped,
+          'try_next': tryNext,
+        },
+        options: o,
+      ),
+    ),
+  );
+
+  Future<PracticeNoteItem> sharePracticeNote(
+    String childId,
+    String noteId,
+  ) async => PracticeNoteItem.fromJson(
+    await postJson('/children/$childId/practice-notes/$noteId/share', const {}),
+  );
+
+  Future<List<SharedPracticeNote>> sharedPracticeNotes(String childId) async =>
+      [
+        for (final row in await _authedList(
+          (o) =>
+              _dio.get('/children/$childId/shared-practice-notes', options: o),
+        ))
+          SharedPracticeNote.fromJson(row as Map<String, dynamic>),
+      ];
+
+  Future<AudioConsentStatus> audioConsentStatus(String childId) async =>
+      AudioConsentStatus.fromJson(
+        await _authed(
+          (o) => _dio.get('/children/$childId/audio-consent', options: o),
+        ),
+      );
+
+  Future<MediaUploadTicket> requestMediaUploadUrl({
+    required String childId,
+    required String activityRunId,
+    required String clipKey,
+    String kind = 'audio',
+    String contentType = 'audio/wav',
+  }) async => MediaUploadTicket.fromJson(
+    await postJson('/media/upload-url', {
+      'child_id': childId,
+      'activity_run_id': activityRunId,
+      'kind': kind,
+      'clip_key': clipKey,
+      'content_type': contentType,
+    }),
+  );
+
+  Future<void> uploadMediaContent(
+    String mediaObjectId, {
+    required Uint8List bytes,
+    String contentType = 'audio/wav',
+  }) async {
+    await _authed(
+      (o) => _dio.put(
+        '/media/$mediaObjectId/content',
+        data: bytes,
+        options: o.copyWith(contentType: contentType),
+      ),
+    );
+  }
+
+  Future<MediaAttachment> attachMediaObject(
+    String mediaObjectId, {
+    int? durationMs,
+  }) async => MediaAttachment.fromJson(
+    await postJson('/media/$mediaObjectId/attach', {
+      'duration_ms': ?durationMs,
+    }),
   );
 
   Future<PracticeReview> practiceReview(String childId) async =>

@@ -360,6 +360,7 @@ Record every decision here with its date and reason.
 | 2026-11-30 | **Frontend stack is the interns' choice.** For the child app and the dashboards, the interns may keep the existing Flutter app (`app/`), build on it, or replace it with any stack they prefer; they record the choice and its reason here. Fixed whatever the stack: the backend API (`/openapi.json`) and `docs/activity-signal-map.md` as the contract; Android tablet first (D3) and offline-first (events saved on the device with a client-made `event_id`, batched, retried, refused ones parked); English, Urdu script (RTL) and Roman Urdu; phone OTP with rotating refresh tokens in secure storage; no personal data in logs or third-party analytics; rules #1-#10. Supersedes the "Flutter" part of D5 and the Flutter row in §4 | Owner's call at the intern handover: the people building the frontend should use the tools they are productive in, and the backend contract keeps the system consistent whatever they choose. The current Flutter app stays as a working reference until a replacement matches it |
 
 | 2026-12-14 | Keep both staff audit ledgers readable, write new lifecycle actions to `admin_actions`, and serve both staff API route families from the same implementation | Preserve both branches’ event history and client compatibility with one write per operation |
+| 2026-12-14 | Join `a14c87bb8250` and `a3d7e9c21b55` in a new Alembic merge revision | Upgrade existing local and teammate databases through the same graph and preserve both migration histories |
 
 ## 12. Tutor-agent delivery model (per module)
 
@@ -442,6 +443,8 @@ Cost/latency per tutor turn also isn't estimated yet — flagged, not blocking t
 11. [x] Flutter onboarding (`app/`): the 2-3 minute flow, child picker and add-a-child, with drafts, 422 placement and en/ur/ur_Latn first-draft strings. Runs on the Pixel_Tablet emulator against the local backend (see the 2026-11-05 slice 2 build log)
 12. [x] Integrated the admin staff lifecycle, Access history and content publishing with the teacher assignment calendar and practice coverage. The development database is at `a14c87bb8250`.
 13. [ ] Obtain product-owner approval for the review workspace’s safety and support queues, visible fields and permitted actions.
+14. [x] Integrate therapist goals, shared practice notes and consent-checked audio capture from the completed Dashboard Milestone.
+15. [ ] Register additional games and finalize the voice-processing specification. Production setup, Android tablet QA and the gated tutor trial are separate work.
 
 ## 14. Build log
 
@@ -454,6 +457,39 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Next:
 - Notes/gotchas:
 ```
+
+### 2026-12-14 (completed Dashboard Milestone integrated locally)
+
+- Merged the therapist and audio changes through teammate commit `fa1c0e7` into the local dashboard branch. Preserved the staff review approval gate and both audit histories.
+- Alembic head `b6e4c0fa2d19` joins the existing local head with the therapist and audio migrations. See [migration procedure](docs/database-integration.md).
+- Start the web app in debug mode to access Voice check. The next cycle covers new game integration, speech processing, Android and production verification, and the gated tutor trial.
+
+### 2026-12-14 (B05 + F05: consent-checked 16 kHz WAV audio capture, upload, and debug Voice check)
+- Built:
+  - **B05 (Consent and media attachment):**
+    - Extended `MediaObject` (`backend/app/models/media.py`) with `clip_key` (partial unique index `UNIQUE(activity_run_id, clip_key)`), `status` (`pending | attached | abandoned`), `content_type`, `byte_size`, `duration_ms`, `attached_at`, and `expires_at`, with Alembic migration `a3d7e9c21b55`.
+    - Extended `backend/app/storage.py` (`put_object_bytes`, `head_object_size`, `delete_object_quietly`) and `backend/app/api/media.py` / `backend/app/schemas/media.py` with `GET /children/{child_id}/audio-consent`, idempotent allowed-activity `POST /media/upload-url` (defaulting to Whisper-compatible `audio/wav`), consent-checked `PUT /media/{id}/content`, double-consent `POST /media/{id}/attach` (purging MinIO/S3 blobs if consent is revoked mid-upload), and admin `POST /admin/media/cleanup-unlinked`.
+    - Expanded `backend/tests/test_media_api.py` covering non-audio activity & MIME rejection, idempotent upload/attach retries, mid-upload revocation purge, expired unlinked cleanup, and role/auth isolation.
+  - **F05 (Shared recording & upload flow):**
+    - Added pure-Dart Whisper 16 kHz mono WAV encoder (`app/lib/audio/wav_encoder.dart`), `AudioCaptureService` abstraction (`app/lib/audio/audio_capture_service.dart`), Web `dart:js_interop` microphone recorder/player (`app/lib/audio/audio_capture_web.dart`), and Android `AudioRecord` / `MediaPlayer` `MethodChannel('safar/audio_capture')` + `RECORD_AUDIO` permission (`app/lib/audio/audio_capture_native.dart`, `MainActivity.kt`, `AndroidManifest.xml`), wired into `Services`.
+    - Built reusable `AudioCapturePanel` (live consent check, mic permission prompt, Record/Stop/Playback/Re-record, recoverable upload retry with stable `clipKey`, immediate temp-file cleanup, and calm neutral skip path when consent or mic is unavailable) and debug-only `VoiceCheckScreen` inside `SettingsScreen` (`app/lib/ui/audio_capture_panel.dart`, `app/lib/ui/settings_screen.dart`).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) translations, unit & widget tests (`app/test/audio_capture_test.dart`, including 2× scale RTL/LTR), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/media.py`, `backend/alembic/versions/a3d7e9c21b55_media_attachment_lifecycle.py`, `backend/app/{storage,schemas/media,api/media}.py`, `backend/tests/test_media_api.py`, `app/android/app/src/main/{AndroidManifest.xml,kotlin/org/mediatiz/safar/safar/MainActivity.kt}`, `app/lib/audio/*`, `app/lib/{services,api/dashboard_models,api/api_client}.dart`, `app/lib/ui/{audio_capture_panel,settings_screen}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/{support/app_harness,audio_capture_test}.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: All 8 Dashboard Milestone pairs & extensions (B01–B05/F01–F05, AD01–AD02, TE01–TE02, TH01–TH02) are complete; ready to plug in future speaking games once content & voice pipeline specs are finalized.
+
+### 2026-12-14 (TH01 + TH02: therapist practice goals/follow-ups and guardian practice notes)
+- Built:
+  - **TH01 (Practice goals & follow-up dates):**
+    - Added `PracticeGoal` (`practice_goals`) and append-only `PracticeGoalEvent` (`practice_goal_events`) in `backend/app/models/therapist_extensions.py` with Alembic migration `f2c8d9e15a44`, kept strictly separate from automated 6-week `rechecks` and `plans`.
+    - Added therapist-only (`Access.CLINICAL`) `GET/POST /children/{child_id}/practice-goals` and row-locked `PATCH /children/{child_id}/practice-goals/{goal_id}` (`backend/app/api/therapist_extensions.py`, `backend/app/schemas/therapist_extensions.py`, registered in `backend/app/main.py`) supporting open/reviewed/reopen workflows with full change history.
+    - Built `TherapistGoalsTab` (`app/lib/ui/therapist_extensions_tabs.dart`) wired alongside **Progress & plan** on the Therapist child view (`app/lib/ui/staff_dashboard.dart`).
+  - **TH02 (Guardian practice notes):**
+    - Added `PracticeNote` (`practice_notes`, with DB `CHECK` requiring `shared_at` when shared) and append-only `PracticeNoteEvent` (`practice_note_events`), strictly isolated from `safety_flags`, `support_signals`, and `tutor_turns`.
+    - Added therapist-only `GET/POST /children/{child_id}/practice-notes`, draft-only `PATCH`, and row-locked `POST /.../share`, plus guardian-only (`Access.MANAGE`) `GET /children/{child_id}/shared-practice-notes` and backwards-compatible `shared_notes` inside `GET /children/{child_id}/learning-history` (`backend/app/api/history.py`, `backend/app/schemas/history.py`).
+    - Built `TherapistNotesTab` with guardian-facing preview dialog before explicit share (`app/lib/ui/therapist_extensions_tabs.dart`) and surfaced shared notes in `GuardianHistoryScreen` (`app/lib/ui/guardian_history_screen.dart`).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) translations, backend integration tests (`backend/tests/test_therapist_extensions_api.py`), Flutter widget tests (`app/test/therapist_extensions_test.dart`, including 2× scale RTL/LTR), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/{therapist_extensions,__init__}.py`, `backend/alembic/versions/f2c8d9e15a44_therapist_goals_and_practice_notes.py`, `backend/app/schemas/{therapist_extensions,history}.py`, `backend/app/api/{therapist_extensions,history}.py`, `backend/app/main.py`, `backend/tests/test_therapist_extensions_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{therapist_extensions_tabs,staff_dashboard,guardian_history_screen}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/therapist_extensions_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: `B05/F05` (consent-checked audio capture and upload) once the team's voice pipeline specification is finalized.
 
 ### 2026-12-14 (integrated staff, audit, publishing and teacher workflows)
 
