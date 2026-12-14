@@ -1101,3 +1101,105 @@ class SharedPracticeNote {
         sharedAt: DateTime.parse(json['shared_at'] as String),
       );
 }
+
+class AudioConsentStatus {
+  const AudioConsentStatus({
+    required this.childId,
+    required this.audioConsentActive,
+    required this.allowedActivities,
+    required this.defaultContentType,
+    required this.maxBytes,
+    required this.maxDurationMs,
+  });
+
+  final String childId;
+  final bool audioConsentActive;
+  final List<String> allowedActivities;
+  final String defaultContentType;
+  final int maxBytes;
+  final int maxDurationMs;
+
+  factory AudioConsentStatus.fromJson(Map<String, dynamic> json) =>
+      AudioConsentStatus(
+        childId: json['child_id'] as String,
+        audioConsentActive: json['audio_consent_active'] == true,
+        allowedActivities: List<String>.from(
+          (json['allowed_activities'] as List?) ?? const [],
+        ),
+        defaultContentType:
+            (json['default_content_type'] as String?) ?? 'audio/wav',
+        maxBytes: (json['max_bytes'] as num?)?.toInt() ?? 10 * 1024 * 1024,
+        maxDurationMs: (json['max_duration_ms'] as num?)?.toInt() ?? 120000,
+      );
+}
+
+class MediaUploadTicket {
+  const MediaUploadTicket({
+    required this.mediaObjectId,
+    required this.uploadUrl,
+    required this.storageKey,
+    required this.status,
+    required this.alreadyAttached,
+    this.contentType,
+  });
+
+  final String mediaObjectId;
+  final String uploadUrl;
+  final String storageKey;
+  final String status;
+  final bool alreadyAttached;
+  final String? contentType;
+
+  factory MediaUploadTicket.fromJson(Map<String, dynamic> json) =>
+      MediaUploadTicket(
+        mediaObjectId: json['media_object_id'] as String,
+        uploadUrl: json['upload_url'] as String,
+        storageKey: json['storage_key'] as String,
+        status: (json['status'] as String?) ?? 'pending',
+        alreadyAttached: json['already_attached'] == true,
+        contentType: json['content_type'] as String?,
+      );
+}
+
+class MediaAttachment {
+  const MediaAttachment({
+    required this.mediaObjectId,
+    required this.childId,
+    required this.activityRunId,
+    required this.kind,
+    required this.storageKey,
+    required this.status,
+    this.clipKey,
+    this.contentType,
+    this.byteSize,
+    this.durationMs,
+    this.attachedAt,
+  });
+
+  final String mediaObjectId;
+  final String childId;
+  final String activityRunId;
+  final String kind;
+  final String storageKey;
+  final String? clipKey;
+  final String status;
+  final String? contentType;
+  final int? byteSize;
+  final int? durationMs;
+  final DateTime? attachedAt;
+
+  factory MediaAttachment.fromJson(Map<String, dynamic> json) =>
+      MediaAttachment(
+        mediaObjectId: json['media_object_id'] as String,
+        childId: json['child_id'] as String,
+        activityRunId: json['activity_run_id'] as String,
+        kind: (json['kind'] as String?) ?? 'audio',
+        storageKey: json['storage_key'] as String,
+        clipKey: json['clip_key'] as String?,
+        status: (json['status'] as String?) ?? 'attached',
+        contentType: json['content_type'] as String?,
+        byteSize: (json['byte_size'] as num?)?.toInt(),
+        durationMs: (json['duration_ms'] as num?)?.toInt(),
+        attachedAt: DateTime.tryParse(json['attached_at'] as String? ?? ''),
+      );
+}

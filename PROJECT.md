@@ -434,6 +434,19 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Notes/gotchas:
 ```
 
+### 2026-12-14 (B05 + F05: consent-checked 16 kHz WAV audio capture, upload, and debug Voice check)
+- Built:
+  - **B05 (Consent and media attachment):**
+    - Extended `MediaObject` (`backend/app/models/media.py`) with `clip_key` (partial unique index `UNIQUE(activity_run_id, clip_key)`), `status` (`pending | attached | abandoned`), `content_type`, `byte_size`, `duration_ms`, `attached_at`, and `expires_at`, with Alembic migration `a3d7e9c21b55`.
+    - Extended `backend/app/storage.py` (`put_object_bytes`, `head_object_size`, `delete_object_quietly`) and `backend/app/api/media.py` / `backend/app/schemas/media.py` with `GET /children/{child_id}/audio-consent`, idempotent allowed-activity `POST /media/upload-url` (defaulting to Whisper-compatible `audio/wav`), consent-checked `PUT /media/{id}/content`, double-consent `POST /media/{id}/attach` (purging MinIO/S3 blobs if consent is revoked mid-upload), and admin `POST /admin/media/cleanup-unlinked`.
+    - Expanded `backend/tests/test_media_api.py` covering non-audio activity & MIME rejection, idempotent upload/attach retries, mid-upload revocation purge, expired unlinked cleanup, and role/auth isolation.
+  - **F05 (Shared recording & upload flow):**
+    - Added pure-Dart Whisper 16 kHz mono WAV encoder (`app/lib/audio/wav_encoder.dart`), `AudioCaptureService` abstraction (`app/lib/audio/audio_capture_service.dart`), Web `dart:js_interop` microphone recorder/player (`app/lib/audio/audio_capture_web.dart`), and Android `AudioRecord` / `MediaPlayer` `MethodChannel('safar/audio_capture')` + `RECORD_AUDIO` permission (`app/lib/audio/audio_capture_native.dart`, `MainActivity.kt`, `AndroidManifest.xml`), wired into `Services`.
+    - Built reusable `AudioCapturePanel` (live consent check, mic permission prompt, Record/Stop/Playback/Re-record, recoverable upload retry with stable `clipKey`, immediate temp-file cleanup, and calm neutral skip path when consent or mic is unavailable) and debug-only `VoiceCheckScreen` inside `SettingsScreen` (`app/lib/ui/audio_capture_panel.dart`, `app/lib/ui/settings_screen.dart`).
+    - Added English, Urdu (RTL), and Roman Urdu (LTR) translations, unit & widget tests (`app/test/audio_capture_test.dart`, including 2× scale RTL/LTR), and updated `docs/api-contract.md`.
+- Files: `backend/app/models/media.py`, `backend/alembic/versions/a3d7e9c21b55_media_attachment_lifecycle.py`, `backend/app/{storage,schemas/media,api/media}.py`, `backend/tests/test_media_api.py`, `app/android/app/src/main/{AndroidManifest.xml,kotlin/org/mediatiz/safar/safar/MainActivity.kt}`, `app/lib/audio/*`, `app/lib/{services,api/dashboard_models,api/api_client}.dart`, `app/lib/ui/{audio_capture_panel,settings_screen}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/{support/app_harness,audio_capture_test}.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
+- Next: All 8 Dashboard Milestone pairs & extensions (B01–B05/F01–F05, AD01–AD02, TE01–TE02, TH01–TH02) are complete; ready to plug in future speaking games once content & voice pipeline specs are finalized.
+
 ### 2026-12-14 (TH01 + TH02: therapist practice goals/follow-ups and guardian practice notes)
 - Built:
   - **TH01 (Practice goals & follow-up dates):**

@@ -208,5 +208,16 @@ All therapist endpoints enforce per-child `Access.CLINICAL` with `roles=("therap
   - `POST /children/{child_id}/practice-notes/{note_id}/share`: explicit row-locked share action (`draft` → `shared`, stamps `shared_by` and `shared_at`, appends `shared` event; `409` if already shared).
   - `GET /children/{child_id}/shared-practice-notes` (guardian-only) and `shared_notes` on `GET /children/{child_id}/learning-history`: returns **only** `status == "shared"` notes for that child (`author_name`, `activity`, `what_helped`, `try_next`, `shared_at`), never drafts or internal history.
 
+## Consent-Checked Audio Capture & Upload (B05)
+
+Raw audio bytes live exclusively in MinIO/S3 object storage (never in PostgreSQL profile tables; Rule #6). Default recording format is Whisper-compatible **16 kHz mono 16-bit PCM WAV (`audio/wav`)** (allowlist: `audio/wav`, `audio/x-wav`, `audio/wave`, `audio/mp4`, `audio/m4a`, `audio/webm`, `audio/ogg`; max 10 MB, max 120 s). No public audio playback/download route is exposed.
+
+- `GET /children/{child_id}/audio-consent` (`Access.PLAY`): returns live `{audio_consent_active, allowed_activities, default_content_type, max_bytes, max_duration_ms}` so clients can offer a calm neutral skip path before requesting microphone permission.
+- `POST /media/upload-url` (`Access.PLAY`, `201`): validates child, run ownership, audio-enabled activity (`speak_this_line`, `name_the_picture`, `retell_the_story` → `422` otherwise), allowlisted audio MIME type (`422`), and live `consent.audio == true` (`403`). Accepts optional `clip_key` (`1..128` chars) backed by `UNIQUE (activity_run_id, clip_key)`: retrying with the same `clip_key` reuses the original `media_object_id` and `storage_key` without creating a second attachment (`already_attached: true` once linked).
+- `PUT /media/{media_object_id}/content` (`Access.PLAY`, `200`): consent-checked direct proxy upload to MinIO/S3 (works cleanly from Chrome and Android USB without MinIO CORS/port forwarding), enforcing live consent, MIME allowlist, and the 10 MB cap (`413`).
+- `POST /media/{media_object_id}/attach` (`Access.PLAY`, `200`): row-locked (`FOR UPDATE`), re-checks live `consent.audio == true` a second time (if revoked mid-upload, purges the MinIO/S3 blob, marks the row `abandoned`, and returns `403`), verifies the object exists in MinIO/S3 (`409` if missing), and links it (`status = "attached"`). Retrying `/attach` is idempotent.
+- `POST /admin/media/cleanup-unlinked` (admin-only): abandons expired `pending` uploads (`expires_at < now`) and deletes their unattached blobs from object storage.
+
+
 
 

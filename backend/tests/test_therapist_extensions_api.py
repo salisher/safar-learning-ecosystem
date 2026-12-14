@@ -1,5 +1,6 @@
 """TH01 & TH02 tests: therapist practice goals/follow-ups and guardian practice notes."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -9,7 +10,7 @@ from sqlalchemy import select
 from app.db import SessionLocal
 from app.main import app
 from app.models import Recheck
-from tests.fixtures.auth import World, world
+from tests.fixtures.auth import World, unique_phone, world
 
 pytestmark = pytest.mark.auth
 client = TestClient(app)
@@ -50,13 +51,15 @@ def test_th01_practice_goals_reopen_recheck_unchanged_and_grant_isolation() -> N
             recheck_id = recheck.id
 
         # Create a second therapist without a grant on child_a.
-        other_phone = "+923009991122"
+        other_phone = unique_phone()
         created_other = client.post(
             "/users",
             headers=w.h("admin"),
             json={"name": "Ungranted Therapist", "phone": other_phone, "role": "therapist"},
         )
         assert created_other.status_code == 201
+        w.users["other_therapist"] = uuid.UUID(created_other.json()["id"])
+        w.phones["other_therapist"] = other_phone
         code = client.post("/auth/otp/request", json={"phone": other_phone}).json()["dev_code"]
         other_token = client.post(
             "/auth/otp/verify", json={"phone": other_phone, "code": code}

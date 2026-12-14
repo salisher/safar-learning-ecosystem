@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safar/api/api_client.dart';
 import 'package:safar/app.dart';
+import 'package:safar/audio/audio_capture_service.dart';
 import 'package:safar/auth/auth_controller.dart';
 import 'package:safar/auth/token_store.dart';
 import 'package:safar/children_controller.dart';
@@ -183,6 +184,7 @@ class AppHarness {
   final serverChildren = <Map<String, dynamic>>[];
   Map<String, dynamic>? serverGuardian;
   EventQueue? queue;
+  AudioCaptureService? audioCapture;
 
   /// Every `POST /onboarding` body.
   final onboardingBodies = <Map<String, dynamic>>[];
@@ -198,6 +200,7 @@ class AppHarness {
     children: children,
     onboardingStore: onboardingStore,
     comfort: comfort,
+    audioCapture: audioCapture,
   );
 
   Future<void> pump(WidgetTester tester) async {

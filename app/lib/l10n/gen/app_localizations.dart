@@ -3427,6 +3427,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shared by {name} · {date}'**
   String guardianSharedNoteBy(String name, String date);
+
+  /// No description provided for @audioConsentOffNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recordings are turned off for this child. You can skip this step and keep playing everything else.'**
+  String get audioConsentOffNotice;
+
+  /// No description provided for @audioMicDeniedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is turned off right now. You can skip this step anytime.'**
+  String get audioMicDeniedNotice;
+
+  /// No description provided for @audioMicUnavailableNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'A microphone is not available on this device. You can skip this step anytime.'**
+  String get audioMicUnavailableNotice;
+
+  /// No description provided for @audioRecordStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get audioRecordStart;
+
+  /// No description provided for @audioRecordStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get audioRecordStop;
+
+  /// No description provided for @audioRecordingInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening... tap Stop when done.'**
+  String get audioRecordingInProgress;
+
+  /// No description provided for @audioPlayBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen back'**
+  String get audioPlayBack;
+
+  /// No description provided for @audioStopPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop playback'**
+  String get audioStopPlayback;
+
+  /// No description provided for @audioRecordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get audioRecordAgain;
+
+  /// No description provided for @audioSaveUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Save recording'**
+  String get audioSaveUpload;
+
+  /// No description provided for @audioUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving recording...'**
+  String get audioUploading;
+
+  /// No description provided for @audioUploadSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording saved safely.'**
+  String get audioUploadSaved;
+
+  /// No description provided for @audioUploadRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try upload again'**
+  String get audioUploadRetry;
+
+  /// No description provided for @audioSkipNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this step'**
+  String get audioSkipNeutral;
+
+  /// No description provided for @audioClipReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip ready ({seconds} s · 16 kHz WAV)'**
+  String audioClipReady(String seconds);
+
+  /// No description provided for @debugVoiceCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice check (dev test clip)'**
+  String get debugVoiceCheckTitle;
+
+  /// No description provided for @debugVoiceCheckSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test consent-checked 16 kHz WAV recording, playback, and upload without changing Week 1.'**
+  String get debugVoiceCheckSubtitle;
+
+  /// No description provided for @debugVoiceCheckPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Say a short test phrase aloud (for example: \"The sun is bright today\"), play it back, and save to verify upload.'**
+  String get debugVoiceCheckPrompt;
+
+  /// No description provided for @debugVoiceCheckSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Step skipped cleanly — no recording was uploaded.'**
+  String get debugVoiceCheckSkipped;
 }
 
 class _AppLocalizationsDelegate

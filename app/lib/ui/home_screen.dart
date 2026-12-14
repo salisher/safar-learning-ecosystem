@@ -800,6 +800,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Text(l10n.debugOpenQueue),
                     ),
                   TextButton(
+                    key: const Key('home-settings'),
                     onPressed: _busy ? null : () => openSettings(context),
                     child: Text(l10n.settingsTitle),
                   ),

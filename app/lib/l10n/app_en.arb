@@ -1260,6 +1260,32 @@
       }
     }
   },
+  "audioConsentOffNotice": "Voice recordings are turned off for this child. You can skip this step and keep playing everything else.",
+  "audioMicDeniedNotice": "Microphone access is turned off right now. You can skip this step anytime.",
+  "audioMicUnavailableNotice": "A microphone is not available on this device. You can skip this step anytime.",
+  "audioRecordStart": "Start recording",
+  "audioRecordStop": "Stop recording",
+  "audioRecordingInProgress": "Listening... tap Stop when done.",
+  "audioPlayBack": "Listen back",
+  "audioStopPlayback": "Stop playback",
+  "audioRecordAgain": "Record again",
+  "audioSaveUpload": "Save recording",
+  "audioUploading": "Saving recording...",
+  "audioUploadSaved": "Recording saved safely.",
+  "audioUploadRetry": "Try upload again",
+  "audioSkipNeutral": "Skip this step",
+  "audioClipReady": "Clip ready ({seconds} s · 16 kHz WAV)",
+  "@audioClipReady": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "debugVoiceCheckTitle": "Voice check (dev test clip)",
+  "debugVoiceCheckSubtitle": "Test consent-checked 16 kHz WAV recording, playback, and upload without changing Week 1.",
+  "debugVoiceCheckPrompt": "Say a short test phrase aloud (for example: \"The sun is bright today\"), play it back, and save to verify upload.",
+  "debugVoiceCheckSkipped": "Step skipped cleanly — no recording was uploaded.",
   "@dashboardPlanVersion": {
     "placeholders": {
       "version": {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -730,6 +731,52 @@ class ApiClient {
         ))
           SharedPracticeNote.fromJson(row as Map<String, dynamic>),
       ];
+
+  Future<AudioConsentStatus> audioConsentStatus(String childId) async =>
+      AudioConsentStatus.fromJson(
+        await _authed(
+          (o) => _dio.get('/children/$childId/audio-consent', options: o),
+        ),
+      );
+
+  Future<MediaUploadTicket> requestMediaUploadUrl({
+    required String childId,
+    required String activityRunId,
+    required String clipKey,
+    String kind = 'audio',
+    String contentType = 'audio/wav',
+  }) async => MediaUploadTicket.fromJson(
+    await postJson('/media/upload-url', {
+      'child_id': childId,
+      'activity_run_id': activityRunId,
+      'kind': kind,
+      'clip_key': clipKey,
+      'content_type': contentType,
+    }),
+  );
+
+  Future<void> uploadMediaContent(
+    String mediaObjectId, {
+    required Uint8List bytes,
+    String contentType = 'audio/wav',
+  }) async {
+    await _authed(
+      (o) => _dio.put(
+        '/media/$mediaObjectId/content',
+        data: bytes,
+        options: o.copyWith(contentType: contentType),
+      ),
+    );
+  }
+
+  Future<MediaAttachment> attachMediaObject(
+    String mediaObjectId, {
+    int? durationMs,
+  }) async => MediaAttachment.fromJson(
+    await postJson('/media/$mediaObjectId/attach', {
+      'duration_ms': ?durationMs,
+    }),
+  );
 
   Future<PracticeReview> practiceReview(String childId) async =>
       PracticeReview.fromJson(

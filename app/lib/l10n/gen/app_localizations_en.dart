@@ -1844,4 +1844,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String guardianSharedNoteBy(String name, String date) {
     return 'Shared by $name · $date';
   }
+
+  @override
+  String get audioConsentOffNotice =>
+      'Voice recordings are turned off for this child. You can skip this step and keep playing everything else.';
+
+  @override
+  String get audioMicDeniedNotice =>
+      'Microphone access is turned off right now. You can skip this step anytime.';
+
+  @override
+  String get audioMicUnavailableNotice =>
+      'A microphone is not available on this device. You can skip this step anytime.';
+
+  @override
+  String get audioRecordStart => 'Start recording';
+
+  @override
+  String get audioRecordStop => 'Stop recording';
+
+  @override
+  String get audioRecordingInProgress => 'Listening... tap Stop when done.';
+
+  @override
+  String get audioPlayBack => 'Listen back';
+
+  @override
+  String get audioStopPlayback => 'Stop playback';
+
+  @override
+  String get audioRecordAgain => 'Record again';
+
+  @override
+  String get audioSaveUpload => 'Save recording';
+
+  @override
+  String get audioUploading => 'Saving recording...';
+
+  @override
+  String get audioUploadSaved => 'Recording saved safely.';
+
+  @override
+  String get audioUploadRetry => 'Try upload again';
+
+  @override
+  String get audioSkipNeutral => 'Skip this step';
+
+  @override
+  String audioClipReady(String seconds) {
+    return 'Clip ready ($seconds s · 16 kHz WAV)';
+  }
+
+  @override
+  String get debugVoiceCheckTitle => 'Voice check (dev test clip)';
+
+  @override
+  String get debugVoiceCheckSubtitle =>
+      'Test consent-checked 16 kHz WAV recording, playback, and upload without changing Week 1.';
+
+  @override
+  String get debugVoiceCheckPrompt =>
+      'Say a short test phrase aloud (for example: \"The sun is bright today\"), play it back, and save to verify upload.';
+
+  @override
+  String get debugVoiceCheckSkipped =>
+      'Step skipped cleanly — no recording was uploaded.';
 }
