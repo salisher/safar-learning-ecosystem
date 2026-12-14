@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'auth/auth_controller.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'services.dart';
+import 'ui/admin_dashboard.dart';
 import 'ui/children_gate.dart';
 import 'ui/login_screens.dart';
 import 'ui/safar_theme.dart';
@@ -85,7 +86,8 @@ class _SafarAppState extends State<SafarApp> {
               AuthStatus.signedOut => const LoginFlow(),
               AuthStatus.signedIn => switch (user?.role) {
                 'guardian' => ChildrenGate(key: ValueKey(user!.id)),
-                'teacher' || 'therapist' || 'admin' => StaffDashboard(
+                'admin' => AdminDashboard(key: ValueKey(user!.id)),
+                'teacher' || 'therapist' => StaffDashboard(
                   key: ValueKey((user!.id, user.role)),
                   role: user.role,
                 ),

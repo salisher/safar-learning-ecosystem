@@ -1,11 +1,12 @@
 # Safar app (Flutter)
 
-One codebase: the child app (Android tablet, D3) and, later, the dashboards (Flutter web, D5). Contract: the backend's `/openapi.json` and `docs/activity-signal-map.md`.
+One codebase serves the Android tablet app and Flutter web dashboards. Contract: the backend's `/openapi.json` and `docs/activity-signal-map.md`.
 
 ## Run
 
 ```bash
 flutter pub get
+flutter gen-l10n
 flutter run -d <device> --dart-define=API_DEV_PORT=8000      # debug: http://10.0.2.2:<port> on the emulator, localhost on web
 flutter run -d <device> --dart-define=API_BASE_URL=https://...  # any other backend
 ```
@@ -18,6 +19,10 @@ flutter test                                                   # unit + widget t
 flutter test test_e2e --dart-define=E2E_API_BASE_URL=http://127.0.0.1:8000   # host, real backend
 flutter test integration_test/foundations_test.dart -d <emulator> --dart-define=API_DEV_PORT=8000
 ```
+
+## Admin dashboard
+
+Sign in as a seeded development administrator to open Staff directory, Create staff account or Review workspace. The [Admin workflow guide](../docs/admin-workflow.md) covers local setup, role checks, deactivation and testing against an isolated API.
 
 ## Session and activity smoke checks
 

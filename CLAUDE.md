@@ -183,6 +183,7 @@ What onboarding drives: `age_band` (from DOB) → content + starting difficulty;
 | `support_signals` | id, child_id, kind (speech_concern/sensory_need), origin (guardian/teacher/therapist/app_pattern), status (pending_review/confirmed/dismissed), submitted_by?, note?, evidence jsonb, reviewer_id?, reviewed_at?, created_at, updated_at |
 | `users` | id, role (guardian/teacher/therapist/admin), phone (unique, login), name?, guardian_id? (guardians only), is_active, created_at |
 | `otp_codes` | id, phone, code_hash (HMAC), attempts, expires_at, used_at?, created_at |
+| `admin_actions` | id, admin_id (users FK), target_id, action, previous_status?, new_status, reason?, at (UTC) |
 | `refresh_tokens` | id, user_id, token_hash (HMAC), expires_at (90 days), revoked_at?, created_at — one per device sign-in, rotated on every use |
 | `care_team_grants` | id, child_id, user_id, role (teacher/therapist), granted_by, granted_at, revoked_at? |
 | `access_log` | id, user_id?, role, child_id, access (view/play/manage/clinical), method, path, granted, at — every human access to a child's data, refusals included (D6) |
@@ -221,7 +222,11 @@ Sessions and activity runs optionally store a caller-scoped start-key hash and a
 | POST | `/auth/logout` | revoke this device's refresh token |
 | GET | `/auth/me` | the signed-in user |
 | GET | `/me/children` | the children the caller can see (guardian: own; teacher/therapist: granted), for the app's child picker; each one is access-checked and logged |
-| POST | `/users` | admin creates teacher/therapist/admin accounts |
+| POST | `/users` | admin creates a teacher, therapist, or admin and records an audit action |
+| GET | `/admin/staff`, `/admin/staff/summary` | paginated staff directory and live staff totals |
+| GET | `/admin/staff/{staff_id}` | staff account and deactivation history |
+| POST | `/admin/staff/{staff_id}/deactivate` | deactivate a staff account with a reason and revoke its refresh tokens |
+| GET | `/admin/reviews/queues` | admin workspace queue availability |
 | POST/GET/DELETE | `/children/{id}/care-team[/{grant_id}]` | guardian gives/lists/revokes teacher or therapist access |
 | GET | `/children/{id}/access-log` | guardian reads who accessed their child's data |
 | GET | `/sessions/{id}/struggle` | tier-1 struggle: activities to ease off this session |
@@ -434,6 +439,14 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Notes/gotchas:
 ```
 
+### 2026-12-13 (B04 + F04: Admin staff lifecycle and review workspace)
+
+- Admins use the Safar dashboard to view staff totals, search and filter the directory, create staff accounts, and review account details and deactivation history. The screens support English, Urdu and Roman Urdu.
+- Deactivation requires a reason and protects the acting administrator and the last active administrator. PostgreSQL locks coordinate concurrent changes and session issuance. Protected routes check the live user record, and deactivation revokes the account’s outstanding refresh tokens in the same transaction.
+- Revision `b04a71c2e9d6` adds the `admin_actions` table for lifecycle changes and administrative actions on the existing safety and support review routes. The F04 workspace displays an empty state until the owner approves available queues, fields and actions.
+- The Flutter client coalesces refreshes, ends refused sessions, and keeps sign-out available during account confirmation. Temporary connection failures preserve the session for retry and locally queued learning events stay on the device.
+- See [API contract](docs/api-contract.md#admin-staff-lifecycle-and-review-workspace-b04) and [Admin workflow and verification](docs/admin-workflow.md).
+
 ### 2026-12-10 (B03 + F03: guardian learning history timeline & filters)
 - Built:
   - **B03 (Progress and activity timeline):**
@@ -445,7 +458,7 @@ Add a newest-first entry after each work session: what was built, files touched,
     - Built `GuardianHistoryScreen` (`app/lib/ui/guardian_history_screen.dart`) with All/7d/30d `ChoiceChip` filters, exact Week 1 completed-days & plain-language "What to practise next" summary, plain-language activity descriptions, clear Completed/Skipped/Stopped/Assigned and category tags, loading/empty/retry states, and request-versioned child-switch isolation; linked from `Week1ProgressScreen` (`app/lib/ui/week1_progress_screen.dart`).
     - Added English, Urdu (RTL), and Roman Urdu (LTR) translations and widget tests (`app/test/guardian_history_test.dart`) verifying date ordering, filters, offline retry, sibling switching isolation, and 2× text scale in Urdu RTL and Roman Urdu LTR.
 - Files: `backend/app/schemas/history.py`, `backend/app/api/history.py`, `backend/app/main.py`, `backend/tests/test_learning_history_api.py`, `app/lib/api/{dashboard_models,api_client}.dart`, `app/lib/ui/{guardian_history_screen,week1_progress_screen}.dart`, `app/lib/l10n/{app_en,app_ur,app_ur_Latn}.arb`, `app/lib/l10n/gen/*`, `app/test/guardian_history_test.dart`, `docs/api-contract.md`, `PROJECT.md`, `CLAUDE.md`.
-- Next: B04/F04 (Admin staff access and review) per the Dashboard milestone backlog.
+
 
 ### 2026-12-10 (B02 + F02: teacher classes, rosters, and idempotent group assignments)
 - Built:

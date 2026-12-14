@@ -10,6 +10,162 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String adminWelcome(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get adminDirectory => 'Staff directory';
+
+  @override
+  String get adminCreate => 'Create staff account';
+
+  @override
+  String get adminReviews => 'Review workspace';
+
+  @override
+  String get adminOverview => 'Staff overview';
+
+  @override
+  String get adminTotal => 'Total staff';
+
+  @override
+  String get adminActiveStaff => 'Active staff';
+
+  @override
+  String get adminTeachers => 'Teachers';
+
+  @override
+  String get adminTherapists => 'Therapists';
+
+  @override
+  String get adminInactiveStaff => 'Deactivated staff';
+
+  @override
+  String get adminSearch => 'Search by name or phone';
+
+  @override
+  String get adminRole => 'Role';
+
+  @override
+  String get adminStatus => 'Account status';
+
+  @override
+  String get adminAllRoles => 'All roles';
+
+  @override
+  String get adminAllStatuses => 'All statuses';
+
+  @override
+  String get adminActive => 'Active';
+
+  @override
+  String get adminInactive => 'Deactivated';
+
+  @override
+  String get adminNoStaff => 'No staff match your search or filters.';
+
+  @override
+  String get adminDirectoryEmpty => 'No staff accounts to display.';
+
+  @override
+  String get adminClearFilters => 'Clear filters';
+
+  @override
+  String adminPageRange(int first, int last, int total) {
+    return '$first–$last of $total';
+  }
+
+  @override
+  String get adminPrevious => 'Previous page';
+
+  @override
+  String get adminNext => 'Next page';
+
+  @override
+  String get adminStaffMember => 'Staff member';
+
+  @override
+  String get adminActions => 'Actions';
+
+  @override
+  String get adminDetails => 'Account details';
+
+  @override
+  String get adminDeactivate => 'Deactivate';
+
+  @override
+  String get adminName => 'Full name';
+
+  @override
+  String get adminNameRequired => 'Enter the staff member’s full name.';
+
+  @override
+  String get adminRoleRequired => 'Choose a staff role.';
+
+  @override
+  String get adminSelectRole => 'Choose a role';
+
+  @override
+  String get adminCreated => 'Staff account created.';
+
+  @override
+  String get adminDuplicate => 'An account already uses this mobile number.';
+
+  @override
+  String get adminInvalid => 'Check the details and try again.';
+
+  @override
+  String get adminRestricted =>
+      'You need an active admin account to open this page.';
+
+  @override
+  String get adminMissing => 'This staff account could not be found.';
+
+  @override
+  String get adminCannotDeactivate =>
+      'This account cannot be deactivated. Your own account and the last active admin are protected.';
+
+  @override
+  String get adminCreatedAt => 'Created on';
+
+  @override
+  String get adminDeactivatedAt => 'Deactivated on';
+
+  @override
+  String get adminDeactivatedBy => 'Deactivated by (admin ID)';
+
+  @override
+  String get adminDeactivateReason => 'Reason for deactivation';
+
+  @override
+  String get adminDeactivateTitle => 'Deactivate account?';
+
+  @override
+  String get adminSessionWarning =>
+      'All active sessions for this person will end immediately. They will no longer be able to sign in.';
+
+  @override
+  String get adminReasonRequired =>
+      'Write a reason to deactivate this account.';
+
+  @override
+  String get adminConfirmDeactivate => 'Confirm deactivation';
+
+  @override
+  String get adminDeactivated => 'Staff account deactivated.';
+
+  @override
+  String get adminNoQueues => 'No review queues available';
+
+  @override
+  String get adminReviewApproval => 'Approved queues will appear here.';
+
+  @override
+  String get adminQueueUpdate =>
+      'Update Safar to open the available review queues.';
+
+  @override
   String get loginPhoneLabel => 'Mobile number';
 
   @override

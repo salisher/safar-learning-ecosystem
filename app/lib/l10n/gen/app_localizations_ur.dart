@@ -10,6 +10,162 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String adminWelcome(String name) {
+    return 'خوش آمدید، $name';
+  }
+
+  @override
+  String get adminDirectory => 'عملے کی فہرست';
+
+  @override
+  String get adminCreate => 'عملے کا اکاؤنٹ بنائیں';
+
+  @override
+  String get adminReviews => 'جائزوں کا صفحہ';
+
+  @override
+  String get adminOverview => 'عملے کا خلاصہ';
+
+  @override
+  String get adminTotal => 'کل عملہ';
+
+  @override
+  String get adminActiveStaff => 'فعال عملہ';
+
+  @override
+  String get adminTeachers => 'اساتذہ';
+
+  @override
+  String get adminTherapists => 'تھراپسٹ';
+
+  @override
+  String get adminInactiveStaff => 'غیر فعال عملہ';
+
+  @override
+  String get adminSearch => 'نام یا موبائل نمبر سے تلاش کریں';
+
+  @override
+  String get adminRole => 'کردار';
+
+  @override
+  String get adminStatus => 'اکاؤنٹ کی حالت';
+
+  @override
+  String get adminAllRoles => 'تمام کردار';
+
+  @override
+  String get adminAllStatuses => 'تمام حالتیں';
+
+  @override
+  String get adminActive => 'فعال';
+
+  @override
+  String get adminInactive => 'غیر فعال';
+
+  @override
+  String get adminNoStaff => 'آپ کی تلاش یا فلٹر کے مطابق کوئی رکن نہیں ملا۔';
+
+  @override
+  String get adminDirectoryEmpty =>
+      'دکھانے کے لیے عملے کا کوئی اکاؤنٹ نہیں ہے۔';
+
+  @override
+  String get adminClearFilters => 'فلٹر ہٹائیں';
+
+  @override
+  String adminPageRange(int first, int last, int total) {
+    return '$total میں سے $first تا $last';
+  }
+
+  @override
+  String get adminPrevious => 'پچھلا صفحہ';
+
+  @override
+  String get adminNext => 'اگلا صفحہ';
+
+  @override
+  String get adminStaffMember => 'عملے کا رکن';
+
+  @override
+  String get adminActions => 'اقدامات';
+
+  @override
+  String get adminDetails => 'اکاؤنٹ کی تفصیل';
+
+  @override
+  String get adminDeactivate => 'غیر فعال کریں';
+
+  @override
+  String get adminName => 'پورا نام';
+
+  @override
+  String get adminNameRequired => 'عملے کے رکن کا پورا نام لکھیں۔';
+
+  @override
+  String get adminRoleRequired => 'عملے کا کردار منتخب کریں۔';
+
+  @override
+  String get adminSelectRole => 'کردار منتخب کریں';
+
+  @override
+  String get adminCreated => 'عملے کا اکاؤنٹ بن گیا ہے۔';
+
+  @override
+  String get adminDuplicate => 'اس موبائل نمبر پر پہلے ہی ایک اکاؤنٹ موجود ہے۔';
+
+  @override
+  String get adminInvalid => 'تفصیل چیک کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get adminRestricted =>
+      'یہ صفحہ کھولنے کے لیے فعال ایڈمن اکاؤنٹ درکار ہے۔';
+
+  @override
+  String get adminMissing => 'عملے کا یہ اکاؤنٹ نہیں ملا۔';
+
+  @override
+  String get adminCannotDeactivate =>
+      'یہ اکاؤنٹ غیر فعال نہیں کیا جا سکتا۔ آپ کا اپنا اکاؤنٹ اور آخری فعال ایڈمن کا اکاؤنٹ محفوظ ہیں۔';
+
+  @override
+  String get adminCreatedAt => 'بنانے کی تاریخ';
+
+  @override
+  String get adminDeactivatedAt => 'غیر فعال کرنے کی تاریخ';
+
+  @override
+  String get adminDeactivatedBy => 'غیر فعال کرنے والے ایڈمن کی آئی ڈی';
+
+  @override
+  String get adminDeactivateReason => 'غیر فعال کرنے کی وجہ';
+
+  @override
+  String get adminDeactivateTitle => 'اکاؤنٹ غیر فعال کریں؟';
+
+  @override
+  String get adminSessionWarning =>
+      'اس رکن کے تمام جاری سیشن فوراً ختم ہو جائیں گے اور وہ دوبارہ سائن اِن نہیں کر سکیں گے۔';
+
+  @override
+  String get adminReasonRequired => 'یہ اکاؤنٹ غیر فعال کرنے کی وجہ لکھیں۔';
+
+  @override
+  String get adminConfirmDeactivate => 'غیر فعال کرنے کی تصدیق کریں';
+
+  @override
+  String get adminDeactivated => 'عملے کا اکاؤنٹ غیر فعال ہو گیا ہے۔';
+
+  @override
+  String get adminNoQueues => 'جائزے کے لیے کوئی فہرست دستیاب نہیں';
+
+  @override
+  String get adminReviewApproval => 'منظور شدہ فہرستیں یہاں نظر آئیں گی۔';
+
+  @override
+  String get adminQueueUpdate =>
+      'دستیاب جائزوں کی فہرستیں کھولنے کے لیے سفر اپ ڈیٹ کریں۔';
+
+  @override
   String get loginPhoneLabel => 'موبائل نمبر';
 
   @override
@@ -1371,6 +1527,166 @@ class AppLocalizationsUr extends AppLocalizations {
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
 class AppLocalizationsUrLatn extends AppLocalizationsUr {
   AppLocalizationsUrLatn() : super('ur_Latn');
+
+  @override
+  String adminWelcome(String name) {
+    return 'Khush aamdeed, $name';
+  }
+
+  @override
+  String get adminDirectory => 'Amlay ki fehrist';
+
+  @override
+  String get adminCreate => 'Amlay ka account banayen';
+
+  @override
+  String get adminReviews => 'Jaizon ka safha';
+
+  @override
+  String get adminOverview => 'Amlay ka khulasa';
+
+  @override
+  String get adminTotal => 'Kul amla';
+
+  @override
+  String get adminActiveStaff => 'Faal amla';
+
+  @override
+  String get adminTeachers => 'Asatiza';
+
+  @override
+  String get adminTherapists => 'Therapists';
+
+  @override
+  String get adminInactiveStaff => 'Ghair faal amla';
+
+  @override
+  String get adminSearch => 'Naam ya mobile number se talash karen';
+
+  @override
+  String get adminRole => 'Kirdar';
+
+  @override
+  String get adminStatus => 'Account ki halat';
+
+  @override
+  String get adminAllRoles => 'Tamam kirdar';
+
+  @override
+  String get adminAllStatuses => 'Tamam halaten';
+
+  @override
+  String get adminActive => 'Faal';
+
+  @override
+  String get adminInactive => 'Ghair faal';
+
+  @override
+  String get adminNoStaff =>
+      'Aap ki talash ya filter ke mutabiq koi rukan nahin mila.';
+
+  @override
+  String get adminDirectoryEmpty =>
+      'Dikhanay ke liye amlay ka koi account nahin hai.';
+
+  @override
+  String get adminClearFilters => 'Filter hatayen';
+
+  @override
+  String adminPageRange(int first, int last, int total) {
+    return '$total mein se $first se $last';
+  }
+
+  @override
+  String get adminPrevious => 'Pichla safha';
+
+  @override
+  String get adminNext => 'Agla safha';
+
+  @override
+  String get adminStaffMember => 'Amlay ka rukan';
+
+  @override
+  String get adminActions => 'Iqdamaat';
+
+  @override
+  String get adminDetails => 'Account ki tafseel';
+
+  @override
+  String get adminDeactivate => 'Ghair faal karen';
+
+  @override
+  String get adminName => 'Poora naam';
+
+  @override
+  String get adminNameRequired => 'Amlay ke rukan ka poora naam likhen.';
+
+  @override
+  String get adminRoleRequired => 'Amlay ka kirdar muntakhib karen.';
+
+  @override
+  String get adminSelectRole => 'Kirdar muntakhib karen';
+
+  @override
+  String get adminCreated => 'Amlay ka account ban gaya hai.';
+
+  @override
+  String get adminDuplicate =>
+      'Is mobile number par pehlay hi aik account maujood hai.';
+
+  @override
+  String get adminInvalid => 'Tafseel check kar ke dobara koshish karen.';
+
+  @override
+  String get adminRestricted =>
+      'Yeh safha kholnay ke liye faal admin account darkar hai.';
+
+  @override
+  String get adminMissing => 'Amlay ka yeh account nahin mila.';
+
+  @override
+  String get adminCannotDeactivate =>
+      'Yeh account ghair faal nahin kiya ja sakta. Aap ka apna account aur aakhri faal admin ka account mehfooz hain.';
+
+  @override
+  String get adminCreatedAt => 'Bananay ki tareekh';
+
+  @override
+  String get adminDeactivatedAt => 'Ghair faal karnay ki tareekh';
+
+  @override
+  String get adminDeactivatedBy => 'Ghair faal karnay walay admin ki ID';
+
+  @override
+  String get adminDeactivateReason => 'Ghair faal karnay ki wajah';
+
+  @override
+  String get adminDeactivateTitle => 'Account ghair faal karen?';
+
+  @override
+  String get adminSessionWarning =>
+      'Is rukan ke tamam jari session foran khatam ho jayen ge aur woh dobara sign in nahin kar saken ge.';
+
+  @override
+  String get adminReasonRequired =>
+      'Yeh account ghair faal karnay ki wajah likhen.';
+
+  @override
+  String get adminConfirmDeactivate => 'Ghair faal karnay ki tasdeeq karen';
+
+  @override
+  String get adminDeactivated => 'Amlay ka account ghair faal ho gaya hai.';
+
+  @override
+  String get adminNoQueues => 'Jaizay ke liye koi fehrist dastiyab nahin';
+
+  @override
+  String get adminReviewApproval =>
+      'Manzoor shuda fehristen yahan nazar aayen gi.';
+
+  @override
+  String get adminQueueUpdate =>
+      'Dastiyab jaizon ki fehristen kholnay ke liye Safar update karen.';
 
   @override
   String get loginPhoneLabel => 'Mobile number';

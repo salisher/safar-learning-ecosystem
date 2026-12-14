@@ -1,4 +1,73 @@
 {
+  "adminWelcome": "Welcome, {name}",
+  "@adminWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDirectory": "Staff directory",
+  "adminCreate": "Create staff account",
+  "adminReviews": "Review workspace",
+  "adminOverview": "Staff overview",
+  "adminTotal": "Total staff",
+  "adminActiveStaff": "Active staff",
+  "adminTeachers": "Teachers",
+  "adminTherapists": "Therapists",
+  "adminInactiveStaff": "Deactivated staff",
+  "adminSearch": "Search by name or phone",
+  "adminRole": "Role",
+  "adminStatus": "Account status",
+  "adminAllRoles": "All roles",
+  "adminAllStatuses": "All statuses",
+  "adminActive": "Active",
+  "adminInactive": "Deactivated",
+  "adminNoStaff": "No staff match your search or filters.",
+  "adminDirectoryEmpty": "No staff accounts to display.",
+  "adminClearFilters": "Clear filters",
+  "adminPageRange": "{first}–{last} of {total}",
+  "@adminPageRange": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPrevious": "Previous page",
+  "adminNext": "Next page",
+  "adminStaffMember": "Staff member",
+  "adminActions": "Actions",
+  "adminDetails": "Account details",
+  "adminDeactivate": "Deactivate",
+  "adminName": "Full name",
+  "adminNameRequired": "Enter the staff member’s full name.",
+  "adminRoleRequired": "Choose a staff role.",
+  "adminSelectRole": "Choose a role",
+  "adminCreated": "Staff account created.",
+  "adminDuplicate": "An account already uses this mobile number.",
+  "adminInvalid": "Check the details and try again.",
+  "adminRestricted": "You need an active admin account to open this page.",
+  "adminMissing": "This staff account could not be found.",
+  "adminCannotDeactivate": "This account cannot be deactivated. Your own account and the last active admin are protected.",
+  "adminCreatedAt": "Created on",
+  "adminDeactivatedAt": "Deactivated on",
+  "adminDeactivatedBy": "Deactivated by (admin ID)",
+  "adminDeactivateReason": "Reason for deactivation",
+  "adminDeactivateTitle": "Deactivate account?",
+  "adminSessionWarning": "All active sessions for this person will end immediately. They will no longer be able to sign in.",
+  "adminReasonRequired": "Write a reason to deactivate this account.",
+  "adminConfirmDeactivate": "Confirm deactivation",
+  "adminDeactivated": "Staff account deactivated.",
+  "adminNoQueues": "No review queues available",
+  "adminReviewApproval": "Approved queues will appear here.",
+  "adminQueueUpdate": "Update Safar to open the available review queues.",
   "loginPhoneLabel": "Mobile number",
   "loginCodeLabel": "Check your messages",
   "loginCodeField": "6-digit code",

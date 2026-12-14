@@ -80,29 +80,20 @@ The seeder is **idempotent** and refuses to run unless `ENV=development`. In dev
 
 | Role | Fictional Phone | What it provides |
 |---|---|---|
-| Admin | `+923000000001` | Review queues, user creation |
+| Admin | `+923000000001` | Staff directory, staff creation, and review workspace |
 | Therapist | `+923000000002` | Granted care-team access to `Demo Bilal` |
 | Teacher | `+923000000003` | Teacher role account |
 | Guardian | `+923000000010` | Three fictional children: `Demo Ayaan` (Week 1 Day 1), `Demo Zoya` (Day 2 with `which_word` re-offer), `Demo Bilal` (Week 1 complete with baseline scores and active practice plan) |
 
-To reset and re-verify migrations on a completely clean database:
-
-```bash
-docker compose down -v
-docker compose up -d
-cd backend
-alembic heads                  # must show exactly 1 head
-alembic upgrade head
-alembic check                  # must report no schema drift
-alembic downgrade -1 && alembic upgrade head
-python -m app.dev_seed
-```
+Use a separate database for migration cycles and tests. The [Admin workflow guide](docs/admin-workflow.md#isolated-tests-and-migration-cycle) lists PowerShell commands for the B04 revision and disposable PostgreSQL databases.
 
 ## 3. Automated checks & tests
 
 CI (`.github/workflows/ci.yml`) runs three jobs on every push to `main` and every pull request: **backend**, **flutter**, and **contract-smoke**.
 
 ### Backend checks (from `backend/` with `.venv` active)
+
+Set `DATABASE_URL` to a migrated disposable database before running pytest.
 
 ```bash
 ruff check .

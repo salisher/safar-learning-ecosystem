@@ -156,3 +156,22 @@ Teachers own private classes (`teacher_classes`) and rosters (`teacher_class_mem
   - Optional query params: `days` (`1..365`, e.g. `7` or `30`) to filter timeline entries by recency, and `limit` (`1..100`, default `50`) to bound results (`has_more: bool`).
   - Returns exact `week1_completed_days` and `week1_total_days`, a guardian-safe `next_practice` summary (`phase`, `day_index`, `recheck_sequence`, `suggested_activities`, `pending_assignments`, `plan_modules`), a `baseline_summary` anchored strictly to the child's own baseline (never peer norms or therapist-only clinical notes), and newest-first `items`.
   - Each timeline item distinguishes `category` (`week1`, `assigned_practice`, `later_practice`, `recheck`) and `status` (`completed`, `skipped`, `stopped`, `assigned`), keeping existing `/recent-activities`, `/week1-progress`, and `/assignments` endpoints unchanged.
+
+## Admin Staff Lifecycle and Review Workspace (B04)
+
+All routes below require a current administrator account. An absent, expired or disabled session receives `401`. Authenticated guardians, teachers and therapists receive `403`.
+
+| Method and path | Contract |
+|---|---|
+| `GET /admin/staff` | Accepts `search` (up to 200 characters), `role=teacher\|therapist\|admin`, `status=active\|deactivated`, `offset` (default 0) and `limit` (1–100, default 25). Returns `{items, total, offset, limit}` ordered by newest creation time, then ID. Names are searched case-insensitively. Phone lookup supports digits, formatted mobile numbers and the Pakistani local prefix. |
+| `GET /admin/staff/summary` | Returns `{total, active, teachers, therapists, deactivated}`. Role counts include both statuses. |
+| `POST /users` | Accepts `{name, phone, role}` and returns the existing `UserOut` with HTTP 201. Names are trimmed (1–200 characters), and Pakistani mobile numbers are normalized server-side. A duplicate phone receives `409` and invalid input receives `422`. The account signs in with the existing phone OTP flow. |
+| `GET /admin/staff/{staff_id}` | Returns a staff account with `deactivated_by` and `deactivation_reason` when recorded. Non-staff and unknown IDs receive `404`. |
+| `POST /admin/staff/{staff_id}/deactivate` | Accepts `{reason}` (1–1000 characters after trimming). Returns updated staff details. Repeating a completed deactivation returns its original details. Self-deactivation and last-admin deactivation receive `409`. |
+| `GET /admin/reviews/queues` | Returns `{queues: []}` pending field and workflow approval. This response contains no child data. |
+
+Directory items contain `id`, `name`, `phone`, `role`, `is_active`, `created_at`, `deactivated_at` and `can_deactivate`. Deactivation timestamps and history are nullable for accounts without a recorded deactivation. `can_deactivate` aids presentation. The server rechecks the acting administrator, staff eligibility and last-admin rule in the transaction.
+
+Deactivation flips `users.is_active`, revokes the target’s refresh tokens, and records the lifecycle action in one transaction. Access tokens depend on the live account check on every protected request. OTP verification and refresh issuance take the same user-row lock as deactivation. Disabled accounts cannot sign in via OTP. OTP request preserves the generic acknowledgement and skips delivery for a disabled account. Flutter retries a protected request at most once after token rotation. An unavailable refresh service preserves the local session for retry. A refused refresh or a second 401 clears credentials and returns to sign-in. Queued learning events stay on the device.
+
+The `admin_actions` ledger stores actor and target IDs, the action, previous and new status, a timestamp, and a reason for deactivation. The existing permitted administrative review actions on `PATCH /safety-flags/{id}` and `PATCH /support-signals/{id}` append status history in the same transaction as the review. Their existing authorization and data contracts continue to apply. The new workspace omits legacy review payloads until the product owner approves specific queues, fields, actions and history. Audit records have no standalone public API.

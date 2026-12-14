@@ -43,10 +43,7 @@ class _UnconfirmedRoleScreenState extends State<UnconfirmedRoleScreen> {
           SafarNotice(l10n.dashboardRoleUnavailable),
           const SizedBox(height: 12),
           BigButton(label: l10n.tryAgain, onPressed: _checking ? null : _check),
-          TextButton(
-            onPressed: _checking ? null : auth.signOut,
-            child: Text(l10n.signOut),
-          ),
+          TextButton(onPressed: auth.signOut, child: Text(l10n.signOut)),
         ],
       ),
     );
@@ -77,13 +74,12 @@ class _StaffDashboardState extends State<StaffDashboard>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (widget.role != 'admin') _roster ??= _fetch();
+    _roster ??= _fetch();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && widget.role != 'admin' && mounted)
-      _refresh();
+    if (state == AppLifecycleState.resumed && mounted) _refresh();
   }
 
   @override
@@ -138,50 +134,45 @@ class _StaffDashboardState extends State<StaffDashboard>
           label: Text(l10n.signOut),
         ),
       ),
-      body: widget.role == 'admin'
-          ? SafarPanel(
-              color: SafarColors.lavender,
-              child: Text(l10n.dashboardAdminLanding),
-            )
-          : DashboardLoad(
-              future: _roster,
-              onRetry: _refresh,
-              content: (children) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.role == 'teacher') ...[
-                    BigButton(
-                      key: const Key('teacher-open-classes'),
-                      label: l10n.teacherClassesTitle,
-                      onPressed: _openClasses,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      l10n.teacherSharedLearnersTitle,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  if (_accessChanged) SafarNotice(l10n.dashboardAccessChanged),
-                  if (children.isEmpty) SafarNotice(l10n.dashboardNoChildren),
-                  for (final child in children)
-                    Card(
-                      child: ListTile(
-                        key: ValueKey('staff-child-${child.id}'),
-                        title: Text(child.name),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _open(child),
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: _refresh,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.dashboardRefresh),
-                  ),
-                ],
+      body: DashboardLoad(
+        future: _roster,
+        onRetry: _refresh,
+        content: (children) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.role == 'teacher') ...[
+              BigButton(
+                key: const Key('teacher-open-classes'),
+                label: l10n.teacherClassesTitle,
+                onPressed: _openClasses,
               ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.teacherSharedLearnersTitle,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+            ],
+            if (_accessChanged) SafarNotice(l10n.dashboardAccessChanged),
+            if (children.isEmpty) SafarNotice(l10n.dashboardNoChildren),
+            for (final child in children)
+              Card(
+                child: ListTile(
+                  key: ValueKey('staff-child-${child.id}'),
+                  title: Text(child.name),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _open(child),
+                ),
+              ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: _refresh,
+              icon: const Icon(Icons.refresh),
+              label: Text(l10n.dashboardRefresh),
             ),
+          ],
+        ),
+      ),
     );
   }
 }

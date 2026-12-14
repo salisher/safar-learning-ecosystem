@@ -56,11 +56,21 @@ class AuthController extends ChangeNotifier {
   Future<OtpRequestResult> requestCode(String phone) => api.requestOtp(phone);
 
   Future<void> verifyCode(String phone, String code) async {
+    final attempt = ++_restoreAttempt;
     await api.verifyOtp(phone, code); // saves the tokens
+    if (attempt != _restoreAttempt) return;
     try {
-      _user = await api.me();
+      final user = await api.me();
+      if (attempt != _restoreAttempt) return;
+      _user = user;
     } on ApiException {
+      final tokens = await tokenStore.read();
+      if (attempt != _restoreAttempt) return;
       _user = null;
+      if (tokens == null) {
+        _set(AuthStatus.signedOut);
+        return;
+      }
     }
     _set(AuthStatus.signedIn);
   }
@@ -69,9 +79,10 @@ class AuthController extends ChangeNotifier {
   /// the tokens. Queued events stay queued and send after the next sign-in.
   Future<void> signOut() async {
     _restoreAttempt++;
-    await api.logout();
+    final logout = api.logout();
     _user = null;
     _set(AuthStatus.signedOut);
+    await logout;
   }
 
   /// The server refused the refresh token, so the session is over; [ApiClient] has

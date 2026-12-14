@@ -5,9 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.access import Access, Principal, authorize_child
+from app.auth.admin import lock_admin_accounts
 from app.auth.deps import child_access, current_principal
 from app.db import get_db
-from app.models import Child, SupportSignal
+from app.models import AdminAction, Child, SupportSignal
 from app.schemas.support import SupportSignalIn, SupportSignalOut, SupportSignalReviewIn
 from app.support.service import InvalidTransition, create_signal, review_signal
 
@@ -72,6 +73,12 @@ def review_support_signal(
     if signal is None:
         raise HTTPException(status_code=404, detail="support signal not found")
     authorize_child(db, principal, signal.child_id, Access.CLINICAL, request)
+    if principal.role == "admin":
+        lock_admin_accounts(db, principal)
+    signal = db.get(SupportSignal, signal_id, with_for_update=True, populate_existing=True)
+    if signal is None:
+        raise HTTPException(status_code=404, detail="support signal not found")
+    previous_status = signal.status
     reviewer_id = principal.user_id if not principal.is_system else body.reviewer_id
     if reviewer_id is None:
         raise HTTPException(status_code=422, detail="a review must name its reviewer")
@@ -79,6 +86,16 @@ def review_support_signal(
         review_signal(db, signal, status=body.status, reviewer_id=reviewer_id)
     except InvalidTransition as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if principal.role == "admin":
+        db.add(
+            AdminAction(
+                admin_id=reviewer_id,
+                target_id=signal.id,
+                action="support_signal_reviewed",
+                previous_status=previous_status,
+                new_status=signal.status,
+            )
+        )
     db.commit()
     db.refresh(signal)
     return SupportSignalOut.model_validate(signal)

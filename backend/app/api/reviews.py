@@ -11,9 +11,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth.access import Access, Principal, authorize_child
+from app.auth.admin import lock_admin_accounts
 from app.auth.deps import require_roles
 from app.db import get_db
-from app.models import SafetyFlag, SupportSignal
+from app.models import AdminAction, SafetyFlag, SupportSignal
 from app.schemas.reviews import SafetyFlagOut, SafetyFlagReviewIn
 from app.schemas.support import SupportSignalOut
 
@@ -50,9 +51,24 @@ def review_safety_flag(
     if flag is None:
         raise HTTPException(status_code=404, detail="flag not found")
     authorize_child(db, principal, flag.child_id, Access.CLINICAL, request)
+    if not principal.is_system:
+        lock_admin_accounts(db, principal)
+    flag = db.get(SafetyFlag, flag_id, with_for_update=True, populate_existing=True)
+    if flag is None:
+        raise HTTPException(status_code=404, detail="flag not found")
     if body.status not in ALLOWED.get(flag.status, set()):
         raise HTTPException(
             status_code=409, detail=f"cannot move a {flag.status} flag to {body.status}"
+        )
+    if principal.user_id is not None:
+        db.add(
+            AdminAction(
+                admin_id=principal.user_id,
+                target_id=flag.id,
+                action="safety_flag_reviewed",
+                previous_status=flag.status,
+                new_status=body.status,
+            )
         )
     flag.status = body.status
     flag.reviewer_id = principal.user_id

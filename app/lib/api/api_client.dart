@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 import '../auth/token_store.dart';
+import 'admin_models.dart';
 import 'dashboard_models.dart';
 import 'models.dart';
 
@@ -92,6 +93,9 @@ enum RefreshResult {
 
   /// No answer (offline, 5xx): try again later, keep the session.
   unavailable,
+
+  /// A session change overtook the request and the replacement was revoked.
+  discarded,
 }
 
 /// Thin typed wrapper over the backend, and the only owner of the session tokens.
@@ -138,6 +142,21 @@ class ApiClient {
   final DateTime Function() _now;
 
   Future<RefreshResult>? _refreshing;
+  Future<void>? _storageChanges;
+  int _sessionEpoch = 0;
+
+  Future<T> _changeStorage<T>(Future<T> Function() change) {
+    final previous = _storageChanges;
+    final task = previous == null ? change() : previous.then((_) => change());
+    late final Future<void> settled;
+    settled = task
+        .then<void>((_) {}, onError: (Object _, StackTrace _) {})
+        .whenComplete(() {
+          if (identical(_storageChanges, settled)) _storageChanges = null;
+        });
+    _storageChanges = settled;
+    return task;
+  }
 
   Dio get dio => _dio;
 
@@ -148,22 +167,43 @@ class ApiClient {
 
   /// Checks the code and saves the new session's tokens.
   Future<TokenResult> verifyOtp(String phone, String code) async {
+    final epoch = _sessionEpoch;
     final data = await _public('/auth/otp/verify', {
       'phone': phone,
       'code': code,
     });
     final tokens = TokenResult.fromJson(data);
-    await _save(tokens);
+    final saved = await _changeStorage(() async {
+      if (epoch != _sessionEpoch) return false;
+      _sessionEpoch++;
+      _refreshing = null;
+      await _save(tokens);
+      return true;
+    });
+    if (!saved) {
+      unawaited(_revoke(tokens.refreshToken));
+      throw const ApiException(ApiErrorKind.unauthorized);
+    }
     return tokens;
   }
 
   /// Ends the session: clears the tokens and revokes the refresh token on the server
   /// (best effort; an offline sign-out still signs out on the device).
   Future<void> logout() async {
-    // A refresh in flight would replace the token about to be revoked.
-    await _refreshing;
-    final refreshToken = (await tokenStore.read())?.refreshToken;
-    await tokenStore.clear();
+    final refreshing = _refreshing;
+    _refreshing = null;
+    _sessionEpoch++;
+    final refreshToken = await _changeStorage(() async {
+      final token = (await tokenStore.read())?.refreshToken;
+      await tokenStore.clear();
+      return token;
+    });
+    // A rotation finishing after sign-out revokes its replacement itself.
+    if (await refreshing != RefreshResult.discarded)
+      await _revoke(refreshToken);
+  }
+
+  Future<void> _revoke(String? refreshToken) async {
     if (refreshToken == null) return;
     try {
       await _public('/auth/logout', {'refresh_token': refreshToken});
@@ -176,6 +216,44 @@ class ApiClient {
     final data = await _authed((o) => _dio.get('/auth/me', options: o));
     return CurrentUser.fromJson(data);
   }
+
+  Future<StaffDirectoryPage> staffDirectory(StaffDirectoryQuery query) async =>
+      StaffDirectoryPage.fromJson(
+        await _authed(
+          (options) => _dio.get(
+            '/admin/staff',
+            queryParameters: query.toJson(),
+            options: options,
+          ),
+        ),
+      );
+
+  Future<StaffSummary> staffSummary() async => StaffSummary.fromJson(
+    await _authed(
+      (options) => _dio.get('/admin/staff/summary', options: options),
+    ),
+  );
+
+  Future<StaffAccount> staffDetails(String id) async => StaffAccount.fromJson(
+    await _authed((options) => _dio.get('/admin/staff/$id', options: options)),
+  );
+
+  Future<CurrentUser> createStaff(CreateStaffRequest request) async =>
+      CurrentUser.fromJson(await postJson('/users', request.toJson()));
+
+  Future<StaffAccount> deactivateStaff(
+    String id,
+    DeactivateStaffRequest request,
+  ) async => StaffAccount.fromJson(
+    await postJson('/admin/staff/$id/deactivate', request.toJson()),
+  );
+
+  Future<ReviewWorkspace> adminReviewWorkspace() async =>
+      ReviewWorkspace.fromJson(
+        await _authed(
+          (options) => _dio.get('/admin/reviews/queues', options: options),
+        ),
+      );
 
   /// `POST /events/batch`. [events] are already in the wire shape (see
   /// `QueuedEvent.toJson`); the client never sends `source`.
@@ -505,13 +583,19 @@ class ApiClient {
   /// the stored one is already different, someone else refreshed and no request is
   /// made.
   Future<RefreshResult> refresh({String? staleAccessToken}) {
-    return _refreshing ??= _doRefresh(staleAccessToken)
-        .whenComplete(() => _refreshing = null);
+    if (_refreshing case final pending?) return pending;
+    final epoch = _sessionEpoch;
+    final pending = _doRefresh(staleAccessToken, epoch);
+    _refreshing = pending.whenComplete(() {
+      if (epoch == _sessionEpoch) _refreshing = null;
+    });
+    return _refreshing!;
   }
 
-  Future<RefreshResult> _doRefresh(String? staleAccessToken) async {
+  Future<RefreshResult> _doRefresh(String? staleAccessToken, int epoch) async {
     final current = await tokenStore.read();
-    if (current == null) return RefreshResult.rejected;
+    if (current == null || epoch != _sessionEpoch)
+      return RefreshResult.rejected;
     if (staleAccessToken != null && current.accessToken != staleAccessToken) {
       return RefreshResult.refreshed;
     }
@@ -521,7 +605,16 @@ class ApiClient {
       final data = await _public('/auth/refresh', {
         'refresh_token': refreshToken,
       });
-      await _save(TokenResult.fromJson(data));
+      final tokens = TokenResult.fromJson(data);
+      final saved = await _changeStorage(() async {
+        if (epoch != _sessionEpoch) return false;
+        await _save(tokens);
+        return true;
+      });
+      if (!saved) {
+        await _revoke(tokens.refreshToken);
+        return RefreshResult.discarded;
+      }
       return RefreshResult.refreshed;
     } on ApiException catch (e) {
       return switch (e.kind) {
@@ -540,10 +633,15 @@ class ApiClient {
     ),
   );
 
-  Future<void> _endSession() async {
+  Future<void> _endSession(int epoch) => _changeStorage(() async {
+    if (epoch != _sessionEpoch) return;
+    final refreshToken = (await tokenStore.read())?.refreshToken;
+    _sessionEpoch++;
+    _refreshing = null;
     await tokenStore.clear();
     onSessionEnded?.call();
-  }
+    unawaited(_revoke(refreshToken));
+  });
 
   Future<Map<String, dynamic>> _public(
     String path,
@@ -577,39 +675,58 @@ class ApiClient {
   Future<Object?> _authedAny(
     Future<Response<dynamic>> Function(Options options) call,
   ) async {
+    final epoch = _sessionEpoch;
+    const ended = ApiException(ApiErrorKind.unauthorized, statusCode: 401);
+    if (_storageChanges case final pending?) await pending;
     var tokens = await tokenStore.read();
-    if (tokens == null) {
-      throw const ApiException(ApiErrorKind.unauthorized);
-    }
+    if (tokens == null || epoch != _sessionEpoch) throw ended;
     final expires = tokens.accessExpiresAt;
+    RefreshResult? proactive;
     if (expires != null &&
         !_now().toUtc().isBefore(expires.subtract(refreshMargin))) {
-      final result = await refresh(staleAccessToken: tokens.accessToken);
-      if (result == RefreshResult.rejected) {
-        await _endSession();
-        throw const ApiException(ApiErrorKind.unauthorized, statusCode: 401);
+      proactive = await refresh(staleAccessToken: tokens.accessToken);
+      if (epoch != _sessionEpoch) throw ended;
+      if (proactive == RefreshResult.rejected) {
+        await _endSession(epoch);
+        throw ended;
       }
       // Unavailable: carry on, the current access token may still be good.
       tokens = await tokenStore.read() ?? tokens;
     }
 
+    if (epoch != _sessionEpoch) throw ended;
     try {
       return await _call(call, tokens.accessToken);
     } on ApiException catch (e) {
       if (e.kind != ApiErrorKind.unauthorized) rethrow;
+      if (epoch != _sessionEpoch || proactive == RefreshResult.unavailable)
+        rethrow;
+      if (proactive == RefreshResult.refreshed) {
+        await _endSession(epoch);
+        rethrow;
+      }
       final result = await refresh(staleAccessToken: tokens.accessToken);
+      if (epoch != _sessionEpoch) throw ended;
       switch (result) {
+        case RefreshResult.discarded:
+          throw ended;
         case RefreshResult.rejected:
-          await _endSession();
+          await _endSession(epoch);
           rethrow;
         case RefreshResult.unavailable:
           rethrow; // keep the session; the caller retries later
         case RefreshResult.refreshed:
           final fresh = await tokenStore.read();
+          if (epoch != _sessionEpoch) throw ended;
           if (fresh == null) rethrow;
-          // One retry. A 401 even with a brand-new access token means the account
-          // itself is refused; the refresh token stays for a later try.
-          return _call(call, fresh.accessToken);
+          try {
+            return await _call(call, fresh.accessToken);
+          } on ApiException catch (retryError) {
+            if (retryError.kind == ApiErrorKind.unauthorized) {
+              await _endSession(epoch);
+            }
+            rethrow;
+          }
       }
     }
   }
@@ -619,9 +736,14 @@ class ApiClient {
     String accessToken,
   ) async {
     try {
-      final response = await call(
-        Options(headers: {'Authorization': 'Bearer $accessToken'}),
-      );
+      final response =
+          await call(Options(headers: {'Authorization': 'Bearer $accessToken'}))
+              .timeout(
+                publicRequestTimeout,
+                onTimeout: () {
+                  throw const ApiException(ApiErrorKind.network);
+                },
+              );
       return response.data;
     } on DioException catch (e) {
       throw _toApiException(e);

@@ -1,10 +1,11 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.onboarding.validation import normalize_phone
+from app.schemas.admin import StaffRole
 
 
 class PhoneIn(BaseModel):
@@ -62,8 +63,8 @@ class GuardianProfileOut(BaseModel):
 class StaffUserIn(PhoneIn):
     """POST /users (admin only): teacher, therapist and admin accounts."""
 
-    name: str = Field(min_length=1, max_length=200)
-    role: Literal["teacher", "therapist", "admin"]
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+    role: StaffRole
 
 
 class CareTeamGrantIn(PhoneIn):

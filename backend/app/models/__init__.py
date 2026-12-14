@@ -1,5 +1,5 @@
 from app.models.assignments import PracticeAssignment, TeacherClass, TeacherClassMember
-from app.models.auth import AccessLog, CareTeamGrant, OtpCode, RefreshToken, User
+from app.models.auth import AccessLog, AdminAction, CareTeamGrant, OtpCode, RefreshToken, User
 from app.models.base import Base
 from app.models.events import SignalEvent
 from app.models.identity import Child, Consent, Guardian, School
@@ -14,6 +14,7 @@ from app.models.tutor import TutorTurn
 __all__ = [
     "AccessLog",
     "ActivityRun",
+    "AdminAction",
     "Base",
     "CareTeamGrant",
     "Child",

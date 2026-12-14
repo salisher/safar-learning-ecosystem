@@ -99,6 +99,300 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'ur', scriptCode: 'Latn'),
   ];
 
+  /// No description provided for @adminWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String adminWelcome(String name);
+
+  /// No description provided for @adminDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff directory'**
+  String get adminDirectory;
+
+  /// No description provided for @adminCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create staff account'**
+  String get adminCreate;
+
+  /// No description provided for @adminReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Review workspace'**
+  String get adminReviews;
+
+  /// No description provided for @adminOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff overview'**
+  String get adminOverview;
+
+  /// No description provided for @adminTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total staff'**
+  String get adminTotal;
+
+  /// No description provided for @adminActiveStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Active staff'**
+  String get adminActiveStaff;
+
+  /// No description provided for @adminTeachers.
+  ///
+  /// In en, this message translates to:
+  /// **'Teachers'**
+  String get adminTeachers;
+
+  /// No description provided for @adminTherapists.
+  ///
+  /// In en, this message translates to:
+  /// **'Therapists'**
+  String get adminTherapists;
+
+  /// No description provided for @adminInactiveStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated staff'**
+  String get adminInactiveStaff;
+
+  /// No description provided for @adminSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or phone'**
+  String get adminSearch;
+
+  /// No description provided for @adminRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get adminRole;
+
+  /// No description provided for @adminStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Account status'**
+  String get adminStatus;
+
+  /// No description provided for @adminAllRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'All roles'**
+  String get adminAllRoles;
+
+  /// No description provided for @adminAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get adminAllStatuses;
+
+  /// No description provided for @adminActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get adminActive;
+
+  /// No description provided for @adminInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get adminInactive;
+
+  /// No description provided for @adminNoStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff match your search or filters.'**
+  String get adminNoStaff;
+
+  /// No description provided for @adminDirectoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff accounts to display.'**
+  String get adminDirectoryEmpty;
+
+  /// No description provided for @adminClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get adminClearFilters;
+
+  /// No description provided for @adminPageRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}–{last} of {total}'**
+  String adminPageRange(int first, int last, int total);
+
+  /// No description provided for @adminPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get adminPrevious;
+
+  /// No description provided for @adminNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get adminNext;
+
+  /// No description provided for @adminStaffMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member'**
+  String get adminStaffMember;
+
+  /// No description provided for @adminActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get adminActions;
+
+  /// No description provided for @adminDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Account details'**
+  String get adminDetails;
+
+  /// No description provided for @adminDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get adminDeactivate;
+
+  /// No description provided for @adminName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get adminName;
+
+  /// No description provided for @adminNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the staff member’s full name.'**
+  String get adminNameRequired;
+
+  /// No description provided for @adminRoleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a staff role.'**
+  String get adminRoleRequired;
+
+  /// No description provided for @adminSelectRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a role'**
+  String get adminSelectRole;
+
+  /// No description provided for @adminCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff account created.'**
+  String get adminCreated;
+
+  /// No description provided for @adminDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already uses this mobile number.'**
+  String get adminDuplicate;
+
+  /// No description provided for @adminInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the details and try again.'**
+  String get adminInvalid;
+
+  /// No description provided for @adminRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an active admin account to open this page.'**
+  String get adminRestricted;
+
+  /// No description provided for @adminMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This staff account could not be found.'**
+  String get adminMissing;
+
+  /// No description provided for @adminCannotDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'This account cannot be deactivated. Your own account and the last active admin are protected.'**
+  String get adminCannotDeactivate;
+
+  /// No description provided for @adminCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Created on'**
+  String get adminCreatedAt;
+
+  /// No description provided for @adminDeactivatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated on'**
+  String get adminDeactivatedAt;
+
+  /// No description provided for @adminDeactivatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated by (admin ID)'**
+  String get adminDeactivatedBy;
+
+  /// No description provided for @adminDeactivateReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for deactivation'**
+  String get adminDeactivateReason;
+
+  /// No description provided for @adminDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate account?'**
+  String get adminDeactivateTitle;
+
+  /// No description provided for @adminSessionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'All active sessions for this person will end immediately. They will no longer be able to sign in.'**
+  String get adminSessionWarning;
+
+  /// No description provided for @adminReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reason to deactivate this account.'**
+  String get adminReasonRequired;
+
+  /// No description provided for @adminConfirmDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deactivation'**
+  String get adminConfirmDeactivate;
+
+  /// No description provided for @adminDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff account deactivated.'**
+  String get adminDeactivated;
+
+  /// No description provided for @adminNoQueues.
+  ///
+  /// In en, this message translates to:
+  /// **'No review queues available'**
+  String get adminNoQueues;
+
+  /// No description provided for @adminReviewApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved queues will appear here.'**
+  String get adminReviewApproval;
+
+  /// No description provided for @adminQueueUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Safar to open the available review queues.'**
+  String get adminQueueUpdate;
+
   /// No description provided for @loginPhoneLabel.
   ///
   /// In en, this message translates to:
