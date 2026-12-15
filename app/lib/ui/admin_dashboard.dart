@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/admin_models.dart';
@@ -19,7 +21,11 @@ class AdminDashboard extends StatefulWidget {
 }
 
 class _AdminDashboardState extends State<AdminDashboard> {
+  static const _sectionPreference = 'admin-section';
+  static const _sections = {'staff', 'reviews', 'audit', 'content'};
   Future<StaffSummary>? _summary;
+  bool _restoreStarted = false;
+  bool _opened = false;
 
   @override
   void didChangeDependencies() {
@@ -27,7 +33,47 @@ class _AdminDashboardState extends State<AdminDashboard> {
     final services = ServicesScope.of(context);
     if (services.auth.user?.role == 'admin') {
       _summary ??= services.api.staffSummary();
+      if (!_restoreStarted) {
+        _restoreStarted = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_restore());
+        });
+      }
     }
+  }
+
+  Future<void> _restore() async {
+    final section = await ServicesScope.of(context).dashboardPreferences
+        .readChoice(_sectionPreference, _sections);
+    if (mounted && !_opened && section != null) {
+      await _openSection(section);
+    }
+  }
+
+  Future<void> _openSection(String section) {
+    final l10n = AppLocalizations.of(context);
+    final page = switch (section) {
+      'staff' => StaffDirectory(
+        onChanged: () {
+          if (mounted) _reload();
+        },
+      ),
+      'reviews' => const _ReviewWorkspaceScreen(),
+      'audit' => AdminPage(
+        title: l10n.adminTabAudit,
+        body: const AdminAuditTab(),
+      ),
+      'content' => AdminPage(
+        title: l10n.adminTabContent,
+        body: const AdminContentReviewTab(),
+      ),
+      _ => throw ArgumentError.value(section),
+    };
+    unawaited(
+      ServicesScope.of(context).dashboardPreferences
+          .write(_sectionPreference, section),
+    );
+    return _open(page);
   }
 
   void _reload() {
@@ -37,6 +83,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
   Future<void> _open(Widget page) async {
+    _opened = true;
     final changed = await Navigator.of(context)
         .push<bool>(MaterialPageRoute(builder: (_) => page));
     if (mounted && changed == true) _reload();
@@ -70,13 +117,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 key: const Key('admin-directory'),
                 label: l10n.adminDirectory,
                 icon: Icons.groups_outlined,
-                onTap: () => _open(
-                  StaffDirectory(
-                    onChanged: () {
-                      if (mounted) _reload();
-                    },
-                  ),
-                ),
+                onTap: () => _openSection('staff'),
               ),
               _AdminLink(
                 key: const Key('admin-create'),
@@ -88,29 +129,19 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 key: const Key('admin-reviews'),
                 label: l10n.adminReviews,
                 icon: Icons.fact_check_outlined,
-                onTap: () => _open(const _ReviewWorkspaceScreen()),
+                onTap: () => _openSection('reviews'),
               ),
               _AdminLink(
                 key: const Key('admin-tab-audit'),
                 label: l10n.adminTabAudit,
                 icon: Icons.manage_search_outlined,
-                onTap: () => _open(
-                  AdminPage(
-                    title: l10n.adminTabAudit,
-                    body: const AdminAuditTab(),
-                  ),
-                ),
+                onTap: () => _openSection('audit'),
               ),
               _AdminLink(
                 key: const Key('admin-tab-content'),
                 label: l10n.adminTabContent,
                 icon: Icons.library_books_outlined,
-                onTap: () => _open(
-                  AdminPage(
-                    title: l10n.adminTabContent,
-                    body: const AdminContentReviewTab(),
-                  ),
-                ),
+                onTap: () => _openSection('content'),
               ),
             ],
           ),

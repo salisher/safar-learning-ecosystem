@@ -5,6 +5,7 @@ import 'audio/audio_capture_service.dart';
 import 'auth/auth_controller.dart';
 import 'children_controller.dart';
 import 'comfort_controller.dart';
+import 'dashboard_preferences.dart';
 import 'events/event_queue.dart';
 import 'locale_controller.dart';
 import 'onboarding/onboarding_store.dart';
@@ -34,6 +35,7 @@ class Services {
   final OnboardingStore onboardingStore;
   final ComfortController comfort;
   final AudioCaptureService audioCapture;
+  late final dashboardPreferences = DashboardPreferences(auth, onboardingStore);
 }
 
 class ServicesScope extends InheritedWidget {

@@ -362,6 +362,7 @@ Record every decision here with its date and reason.
 | 2026-12-14 | Keep both staff audit ledgers readable, write new lifecycle actions to `admin_actions`, and serve both staff API route families from the same implementation | Preserve both branches’ event history and client compatibility with one write per operation |
 | 2026-12-14 | Join `a14c87bb8250` and `a3d7e9c21b55` in a new Alembic merge revision | Upgrade existing local and teammate databases through the same graph and preserve both migration histories |
 | 2026-12-15 | Make Speak This Line recordings available for manual therapist review independently of optional local Whisper transcription | Reviewers can rate the source recording immediately. The transcript can be tested without introducing automatic speech scores |
+| 2026-12-15 | Restore staff dashboard preferences in the integrated screens and keep storage-key copying in the developer speech preview | Keep the staff directory, review permissions, and scheduled speaking activity consistent across the combined branch |
 
 ## 12. Tutor-agent delivery model (per module)
 
@@ -459,6 +460,11 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Next:
 - Notes/gotchas:
 ```
+
+### 2026-12-15 (checkpoint updates integrated)
+
+- Integrated teammate updates through `de59f00`, including activity and upload recovery, dashboard preferences, startup tooling and regression tests.
+- Preserved the existing admin staff directory and review permission gate, the therapist Speech review tab, and the Speak This Line transcript preview. The debug preview can copy the storage key for a local storage check.
 
 ### 2026-12-15 (Speak This Line voice pipeline)
 

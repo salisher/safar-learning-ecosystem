@@ -17,6 +17,16 @@ Working on this with teammates in parallel? Read [`CONTRIBUTING.md`](CONTRIBUTIN
 
 ## 1. Environment & Docker services
 
+On Windows, start Docker Desktop and run this from the repository root:
+
+```powershell
+.\scripts\dev.ps1
+```
+
+The launcher uses the local Compose services, prepares the backend environment, applies migrations, loads the fictional accounts, and opens Flutter in Chrome. The debug login page lists the seeded roles under **Development accounts**. Choose a role to fill in its phone number, then send the OTP as usual.
+
+Use `-BackendOnly` to run only the API, `-SkipSeed` to skip loading accounts, or `-ApiPort` and `-WebPort` to work around occupied ports. The launcher uses the local Compose endpoints for its own processes and keeps your `.env` files intact.
+
 Copy the example env file at the repository root (the backend automatically loads repo-root `.env` and `backend/.env`; shell environment variables override both):
 
 ```powershell

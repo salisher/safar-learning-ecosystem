@@ -6,6 +6,39 @@ import 'support/app_harness.dart';
 import 'support/fake_http.dart';
 
 void main() {
+  testWidgets('teacher calendar restores the last filter on reentry', (
+    tester,
+  ) async {
+    final harness = AppHarness(signedIn: true);
+    harness.http
+      ..on(
+        'GET',
+        '/auth/me',
+        (_) => FakeResponse(200, {...meJson, 'role': 'teacher'}),
+      )
+      ..on('GET', '/classes', (_) => const FakeResponse(200, []))
+      ..on('GET', '/teacher/assignments', (_) => const FakeResponse(200, []));
+    await harness.pump(tester);
+
+    final calendar = find.byKey(const Key('teacher-open-calendar'));
+    await tester.tap(calendar);
+    await harness.settle(tester);
+    final pastDue = find.byKey(const Key('calendar-bucket-past_due'));
+    await tester.tap(pastDue);
+    await harness.settle(tester);
+    await tester.tap(find.byType(BackButton));
+    await harness.settle(tester);
+
+    harness.http.requests.clear();
+    await tester.tap(calendar);
+    await harness.settle(tester);
+    expect(tester.widget<ChoiceChip>(pastDue).selected, isTrue);
+    final request = harness.http.requests.singleWhere(
+      (item) => item.path == '/teacher/assignments',
+    );
+    expect(request.query['bucket'], 'past_due');
+  });
+
   testWidgets(
     'teacher filters calendar, reschedules and cancels assignments, and sees API revocation reason',
     (tester) async {

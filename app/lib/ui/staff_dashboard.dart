@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
@@ -65,6 +67,8 @@ class StaffDashboard extends StatefulWidget {
 class _StaffDashboardState extends State<StaffDashboard>
     with WidgetsBindingObserver {
   Future<List<ChildSummary>>? _roster;
+  static const _lastChildPreference = 'last-child';
+  String? _lastChildId;
   Set<String>? _previousChildren;
   bool _accessChanged = false;
 
@@ -92,12 +96,21 @@ class _StaffDashboardState extends State<StaffDashboard>
   }
 
   Future<List<ChildSummary>> _fetch() async {
-    final result = await ServicesScope.of(context).api.myChildren();
+    final services = ServicesScope.of(context);
+    final remembered = services.dashboardPreferences.read(_lastChildPreference);
+    final result = await services.api.myChildren();
+    final lastOpened = await remembered;
+    _lastChildId ??= lastOpened;
     final ids = result.map((child) => child.id).toSet();
     if (_previousChildren?.difference(ids).isNotEmpty ?? false)
       _accessChanged = true;
     _previousChildren = ids;
-    return result;
+    final lastChild = result
+        .where((child) => child.id == _lastChildId)
+        .firstOrNull;
+    return lastChild == null
+        ? result
+        : [lastChild, ...result.where((child) => child.id != lastChild.id)];
   }
 
   void _refresh() {
@@ -108,6 +121,11 @@ class _StaffDashboardState extends State<StaffDashboard>
   }
 
   Future<void> _open(ChildSummary child) async {
+    _lastChildId = child.id;
+    unawaited(
+      ServicesScope.of(context).dashboardPreferences
+          .write(_lastChildPreference, child.id),
+    );
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => _StaffChildScreen(child: child, role: widget.role),
@@ -196,6 +214,9 @@ class _StaffDashboardState extends State<StaffDashboard>
                 child: ListTile(
                   key: ValueKey('staff-child-${child.id}'),
                   title: Text(child.name),
+                  subtitle: child.id == _lastChildId
+                      ? Text(l10n.dashboardLastOpened)
+                      : null,
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _open(child),
                 ),
@@ -213,6 +234,8 @@ class _StaffDashboardState extends State<StaffDashboard>
   }
 }
 
+enum _TherapistSection { review, goals, notes, speech }
+
 class _StaffChildScreen extends StatefulWidget {
   const _StaffChildScreen({required this.child, required this.role});
   final ChildSummary child;
@@ -229,7 +252,10 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
   >?
   _teaching;
   Future<PracticeReview>? _review;
-  int _therapistTab = 0;
+  _TherapistSection _therapistTab = _TherapistSection.review;
+  bool _therapistContextStarted = false;
+  bool _therapistContextReady = false;
+  String get _therapistTabPreference => 'therapist-tab.${widget.child.id}';
 
   bool get _isTeacher => widget.role == 'teacher';
 
@@ -244,9 +270,37 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
     super.didChangeDependencies();
     if (_isTeacher) {
       _teaching ??= _loadTeaching();
-    } else {
-      _review ??= _loadReview();
+    } else if (!_therapistContextStarted) {
+      _therapistContextStarted = true;
+      unawaited(_restoreTherapistTab());
     }
+  }
+
+  Future<void> _restoreTherapistTab() async {
+    final saved = await ServicesScope.of(context).dashboardPreferences
+        .read(_therapistTabPreference);
+    if (!mounted) return;
+    setState(() {
+      _therapistTab =
+          _TherapistSection.values
+              .where((tab) => tab.name == saved)
+              .firstOrNull ??
+          _TherapistSection.review;
+      _therapistContextReady = true;
+      if (_therapistTab == _TherapistSection.review) _review ??= _loadReview();
+    });
+  }
+
+  void _selectTherapistTab(_TherapistSection tab) {
+    if (_therapistTab == tab) return;
+    setState(() {
+      _therapistTab = tab;
+      if (tab == _TherapistSection.review) _review ??= _loadReview();
+    });
+    unawaited(
+      ServicesScope.of(context).dashboardPreferences
+          .write(_therapistTabPreference, tab.name),
+    );
   }
 
   @override
@@ -372,39 +426,53 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
                     ChoiceChip(
                       key: const Key('therapist-tab-review'),
                       label: Text(l10n.therapistTabReview),
-                      selected: _therapistTab == 0,
-                      onSelected: (_) => setState(() => _therapistTab = 0),
+                      selected: _therapistTab == _TherapistSection.review,
+                      onSelected: _therapistContextReady
+                          ? (_) => _selectTherapistTab(_TherapistSection.review)
+                          : null,
                     ),
                     ChoiceChip(
                       key: const Key('therapist-tab-goals'),
                       label: Text(l10n.therapistTabGoals),
-                      selected: _therapistTab == 1,
-                      onSelected: (_) => setState(() => _therapistTab = 1),
+                      selected: _therapistTab == _TherapistSection.goals,
+                      onSelected: _therapistContextReady
+                          ? (_) => _selectTherapistTab(_TherapistSection.goals)
+                          : null,
                     ),
                     ChoiceChip(
                       key: const Key('therapist-tab-notes'),
                       label: Text(l10n.therapistTabNotes),
-                      selected: _therapistTab == 2,
-                      onSelected: (_) => setState(() => _therapistTab = 2),
+                      selected: _therapistTab == _TherapistSection.notes,
+                      onSelected: _therapistContextReady
+                          ? (_) => _selectTherapistTab(_TherapistSection.notes)
+                          : null,
                     ),
                     ChoiceChip(
                       key: const Key('therapist-tab-speech'),
                       label: Text(l10n.speechReviewsTitle),
-                      selected: _therapistTab == 3,
-                      onSelected: (_) => setState(() => _therapistTab = 3),
+                      selected: _therapistTab == _TherapistSection.speech,
+                      onSelected: _therapistContextReady
+                          ? (_) => _selectTherapistTab(_TherapistSection.speech)
+                          : null,
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                if (_therapistTab == 0)
+                if (!_therapistContextReady)
+                  Center(
+                    child: CircularProgressIndicator(
+                      semanticsLabel: l10n.loadingLabel,
+                    ),
+                  )
+                else if (_therapistTab == _TherapistSection.review)
                   DashboardLoad(
                     future: _review,
                     onRetry: _refresh,
                     content: _reviewBody,
                   )
-                else if (_therapistTab == 1)
+                else if (_therapistTab == _TherapistSection.goals)
                   TherapistGoalsTab(childId: widget.child.id)
-                else if (_therapistTab == 2)
+                else if (_therapistTab == _TherapistSection.notes)
                   TherapistNotesTab(childId: widget.child.id)
                 else
                   SpeechReviewsTab(childId: widget.child.id),

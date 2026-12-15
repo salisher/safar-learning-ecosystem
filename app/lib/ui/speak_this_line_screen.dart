@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
@@ -157,6 +158,7 @@ class _SpeakThisLineScreenState extends State<SpeakThisLineScreen> {
               clipKey: 'speak-this-line',
               promptText: l10n.speakTextPrompt,
               promptLocale: promptLocale,
+              showStorageKey: kDebugMode && _preview,
               activityRunId: widget.runId,
               ensureActivityRunId: _preview ? _ensurePreviewRun : null,
               onAttached: _attached,

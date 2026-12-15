@@ -1,7 +1,9 @@
 """TH01 & TH02 tests: therapist practice goals/follow-ups and guardian practice notes."""
 
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Barrier
 
 import pytest
 from fastapi.testclient import TestClient
@@ -288,3 +290,44 @@ def test_th02_practice_notes_draft_privacy_share_and_cross_role_isolation() -> N
             )
         assert client.get(f"/children/{child_a}/shared-practice-notes").status_code == 401
         assert client.get(f"/children/{child_a}/practice-notes").status_code == 401
+
+
+def test_concurrent_share_requests_publish_one_practice_note() -> None:
+    with world(client) as w:
+        child_id = w.children["child_a"]
+        _grant_role(w, "parent_a", "child_a", "therapist", w.phones["therapist"])
+        therapist = w.h("therapist")
+        notes_url = f"/children/{child_id}/practice-notes"
+        draft = client.post(
+            notes_url,
+            headers=therapist,
+            json={
+                "activity": "which_word",
+                "what_helped": "A short pause before listening.",
+                "try_next": "Replay one word together.",
+            },
+        )
+        assert draft.status_code == 201
+        note_id = draft.json()["id"]
+        share_url = f"{notes_url}/{note_id}/share"
+        start = Barrier(2, timeout=10)
+
+        def share() -> int:
+            start.wait()
+            return client.post(share_url, headers=therapist).status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            attempts = [pool.submit(share) for _ in range(2)]
+            assert sorted(result.result(timeout=15) for result in attempts) == [200, 409]
+
+        therapist_notes = client.get(notes_url, headers=therapist)
+        assert therapist_notes.status_code == 200
+        (saved,) = therapist_notes.json()
+        assert saved["id"] == note_id
+        assert [event["action"] for event in saved["history"]] == ["shared", "created"]
+
+        guardian_notes = client.get(
+            f"/children/{child_id}/shared-practice-notes", headers=w.h("parent_a")
+        )
+        assert guardian_notes.status_code == 200
+        assert [note["id"] for note in guardian_notes.json()] == [note_id]

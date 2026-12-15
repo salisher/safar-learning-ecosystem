@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
 import '../api/dashboard_models.dart';
@@ -13,6 +14,7 @@ import 'safar_theme.dart';
 
 enum _CaptureStage {
   checkingConsent,
+  consentCheckFailed,
   consentOff,
   micDenied,
   micUnavailable,
@@ -23,6 +25,8 @@ enum _CaptureStage {
   uploadFailed,
   saved,
 }
+
+enum _SaveStep { prepare, upload, attach }
 
 /// Reusable consent-checked voice capture & upload widget for speaking games (F05).
 ///
@@ -42,6 +46,7 @@ class AudioCapturePanel extends StatefulWidget {
     this.ensureActivityRunId,
     this.initialConsentActive,
     this.promptLocale,
+    this.showStorageKey = false,
   });
 
   final String childId;
@@ -53,6 +58,7 @@ class AudioCapturePanel extends StatefulWidget {
   final Future<String> Function()? ensureActivityRunId;
   final bool? initialConsentActive;
   final String? promptLocale;
+  final bool showStorageKey;
 
   @override
   State<AudioCapturePanel> createState() => _AudioCapturePanelState();
@@ -62,8 +68,10 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
   _CaptureStage _stage = _CaptureStage.checkingConsent;
   RecordedAudioClip? _clip;
   String? _resolvedRunId;
+  MediaAttachment? _attachment;
   bool _playing = false;
-  Object? _error;
+  String? _error;
+  _SaveStep _saveStep = _SaveStep.prepare;
   bool _initialized = false;
   late AudioCaptureService _capture;
 
@@ -110,22 +118,13 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
             ? _CaptureStage.ready
             : _CaptureStage.consentOff;
       });
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      if (e.statusCode == 403) {
-        setState(() => _stage = _CaptureStage.consentOff);
-      } else {
-        setState(() {
-          _error = e;
-          _stage = _CaptureStage.ready;
-        });
-      }
     } on Object catch (e) {
       if (!mounted) return;
-      setState(() {
-        _error = e;
-        _stage = _CaptureStage.ready;
-      });
+      setState(
+        () => _stage = e is ApiException && e.statusCode == 403
+            ? _CaptureStage.consentOff
+            : _CaptureStage.consentCheckFailed,
+      );
     }
   }
 
@@ -140,25 +139,26 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
 
   Future<void> _startRecording() async {
     await _discardCurrentClip();
-    setState(() => _error = null);
-    final perm = await _capture.requestPermission();
     if (!mounted) return;
-    if (perm == AudioPermissionStatus.denied) {
-      setState(() => _stage = _CaptureStage.micDenied);
-      return;
-    }
-    if (perm == AudioPermissionStatus.unavailable) {
-      setState(() => _stage = _CaptureStage.micUnavailable);
-      return;
-    }
+    setState(() => _error = null);
     try {
+      final perm = await _capture.requestPermission();
+      if (!mounted) return;
+      if (perm != AudioPermissionStatus.granted) {
+        setState(
+          () => _stage = perm == AudioPermissionStatus.denied
+              ? _CaptureStage.micDenied
+              : _CaptureStage.micUnavailable,
+        );
+        return;
+      }
       await _capture.startRecording();
       if (!mounted) return;
       setState(() => _stage = _CaptureStage.recording);
-    } on Object catch (e) {
+    } on Object {
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = AppLocalizations.of(context).audioRecordingFailed;
         _stage = _CaptureStage.ready;
       });
     }
@@ -176,10 +176,10 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
         _stage = _CaptureStage.recorded;
         _error = null;
       });
-    } on Object catch (e) {
+    } on Object {
       if (!mounted) return;
       setState(() {
-        _error = e;
+        _error = AppLocalizations.of(context).audioRecordingFailed;
         _stage = _CaptureStage.ready;
       });
     }
@@ -193,11 +193,18 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
       if (mounted) setState(() => _playing = false);
       return;
     }
-    setState(() => _playing = true);
+    setState(() {
+      _playing = true;
+      if (_stage == _CaptureStage.recorded) _error = null;
+    });
     try {
       await _capture.playClip(clip);
     } on Object {
-      // Playback failures stay non-fatal so the child can still upload or skip.
+      if (mounted) {
+        setState(
+          () => _error = AppLocalizations.of(context).audioPlaybackFailed,
+        );
+      }
     } finally {
       if (mounted) setState(() => _playing = false);
     }
@@ -205,18 +212,19 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
 
   Future<void> _upload() async {
     final clip = _clip;
-    if (clip == null) return;
-    if (_playing) {
-      await _capture.stopPlayback();
-      if (mounted) setState(() => _playing = false);
-    }
-    if (!mounted) return;
+    if (clip == null || _stage == _CaptureStage.uploading) return;
     setState(() {
       _stage = _CaptureStage.uploading;
+      _saveStep = _SaveStep.prepare;
       _error = null;
     });
     final api = ServicesScope.of(context).api;
     try {
+      if (_playing) {
+        await _capture.stopPlayback();
+        if (!mounted) return;
+        setState(() => _playing = false);
+      }
       final runId =
           _resolvedRunId ??
           (widget.ensureActivityRunId != null
@@ -233,13 +241,17 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
         clipKey: widget.clipKey,
         contentType: clip.contentType,
       );
+      if (!mounted) return;
       if (!ticket.alreadyAttached) {
+        setState(() => _saveStep = _SaveStep.upload);
         await api.uploadMediaContent(
           ticket.mediaObjectId,
           bytes: clip.bytes,
           contentType: clip.contentType,
         );
+        if (!mounted) return;
       }
+      setState(() => _saveStep = _SaveStep.attach);
       final attached = await api.attachMediaObject(
         ticket.mediaObjectId,
         durationMs: clip.durationMs,
@@ -248,12 +260,13 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
       await _discardCurrentClip();
       if (!mounted) return;
       setState(() {
+        _attachment = attached;
         _stage = _CaptureStage.saved;
       });
       widget.onAttached(attached);
-    } on ApiException catch (e) {
+    } on Object catch (e) {
       if (!mounted) return;
-      if (e.statusCode == 403) {
+      if (e is ApiException && e.statusCode == 403) {
         // Consent was turned off or revoked mid-flow: purge local clip and offer neutral skip.
         await _discardCurrentClip();
         if (!mounted) return;
@@ -263,22 +276,27 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
         });
         return;
       }
-      setState(() {
-        _error = e;
-        _stage = _CaptureStage.uploadFailed;
-      });
-    } on Object catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e;
-        _stage = _CaptureStage.uploadFailed;
-      });
+      setState(() => _stage = _CaptureStage.uploadFailed);
     }
   }
 
   Future<void> _skip() async {
     await _discardCurrentClip();
     if (mounted) widget.onSkipped();
+  }
+
+  Future<void> _copyStorageKey(String key) async {
+    final l10n = AppLocalizations.of(context);
+    var feedback = l10n.audioStorageKeyCopied;
+    try {
+      await Clipboard.setData(ClipboardData(text: key));
+    } on PlatformException {
+      feedback = l10n.audioStorageKeyCopyFailed;
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(feedback)));
+    }
   }
 
   @override
@@ -304,7 +322,20 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
                 ),
               ),
             )
-          else if (_stage == _CaptureStage.consentOff ||
+          else if (_stage == _CaptureStage.consentCheckFailed) ...[
+            SafarNotice(l10n.audioConsentCheckFailed, error: true),
+            const SizedBox(height: 12),
+            BigButton(
+              key: const Key('audio-retry-consent'),
+              label: l10n.tryAgain,
+              onPressed: _checkConsent,
+            ),
+            TextButton(
+              key: const Key('audio-skip'),
+              onPressed: _skip,
+              child: Text(l10n.audioSkipNeutral),
+            ),
+          ] else if (_stage == _CaptureStage.consentOff ||
               _stage == _CaptureStage.micDenied ||
               _stage == _CaptureStage.micUnavailable) ...[
             SafarNotice(switch (_stage) {
@@ -320,9 +351,31 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
             ),
           ] else if (_stage == _CaptureStage.saved) ...[
             SafarNotice(l10n.audioUploadSaved, key: const Key('audio-saved')),
+            if (widget.showStorageKey && _attachment != null) ...[
+              const SizedBox(height: 8),
+              SelectableText(
+                ltrIsolate(_attachment!.storageKey),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: SafarColors.muted),
+              ),
+              OutlinedButton.icon(
+                key: const Key('audio-copy-storage-key'),
+                onPressed: () => _copyStorageKey(_attachment!.storageKey),
+                icon: const Icon(Icons.copy_outlined),
+                label: Text(l10n.audioCopyStorageKey),
+              ),
+            ],
           ] else ...[
-            if (_error != null) ...[
-              SafarNotice(apiErrorMessage(l10n, _error!), error: true),
+            if (_stage == _CaptureStage.uploadFailed || _error != null) ...[
+              SafarNotice(
+                _error ??
+                    switch (_saveStep) {
+                      _SaveStep.prepare => l10n.audioPrepareFailed,
+                      _SaveStep.upload => l10n.audioUploadFailed,
+                      _SaveStep.attach => l10n.audioAttachFailed,
+                    },
+                error: true,
+              ),
               const SizedBox(height: 12),
             ],
             if (_stage == _CaptureStage.ready) ...[
@@ -391,10 +444,14 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(
-                      semanticsLabel: l10n.audioUploading,
+                      semanticsLabel: l10n.loadingLabel,
                     ),
                     const SizedBox(height: 10),
-                    Text(l10n.audioUploading),
+                    Text(switch (_saveStep) {
+                      _SaveStep.prepare => l10n.audioPreparingUpload,
+                      _SaveStep.upload => l10n.audioUploading,
+                      _SaveStep.attach => l10n.audioAttaching,
+                    }),
                   ],
                 ),
               ),

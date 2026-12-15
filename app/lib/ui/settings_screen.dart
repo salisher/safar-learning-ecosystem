@@ -199,6 +199,12 @@ class SyncStatusPanel extends StatelessWidget {
 
       final (badge, icon, color) = busy
           ? (l10n.syncStateSending, Icons.sync_rounded, SafarColors.lavender)
+          : networkIssue
+          ? (
+              l10n.syncStateWaiting,
+              Icons.cloud_off_rounded,
+              SafarColors.lavender,
+            )
           : issue
           ? (l10n.syncStateFailed, Icons.cloud_off_rounded, SafarColors.peach)
           : pending

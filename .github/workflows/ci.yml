@@ -52,6 +52,21 @@ jobs:
           alembic check
           alembic downgrade -1
           alembic upgrade head
+      - name: Start local S3 for backend media tests
+        run: |
+          docker run -d --name minio \
+            -p 9000:9000 \
+            -e MINIO_ROOT_USER=minioadmin \
+            -e MINIO_ROOT_PASSWORD=minioadmin \
+            quay.io/minio/minio:latest server /data
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs minio
+          exit 1
       - name: Pytest
         working-directory: backend
         run: pytest

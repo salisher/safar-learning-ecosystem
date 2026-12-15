@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
@@ -21,6 +23,8 @@ class TeacherClassesScreen extends StatefulWidget {
 class _TeacherClassesScreenState extends State<TeacherClassesScreen>
     with WidgetsBindingObserver {
   Future<List<TeacherClassSummary>>? _classes;
+  static const _lastClassPreference = 'last-class';
+  String? _lastClassId;
 
   @override
   void initState() {
@@ -45,8 +49,19 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
     super.dispose();
   }
 
-  Future<List<TeacherClassSummary>> _fetch() =>
-      ServicesScope.of(context).api.teacherClasses();
+  Future<List<TeacherClassSummary>> _fetch() async {
+    final services = ServicesScope.of(context);
+    final remembered = services.dashboardPreferences.read(_lastClassPreference);
+    final classes = await services.api.teacherClasses();
+    final lastOpened = await remembered;
+    _lastClassId ??= lastOpened;
+    final lastClass = classes
+        .where((item) => item.id == _lastClassId)
+        .firstOrNull;
+    return lastClass == null
+        ? classes
+        : [lastClass, ...classes.where((item) => item.id != lastClass.id)];
+  }
 
   void _refresh() {
     final next = _fetch();
@@ -67,6 +82,11 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
   }
 
   Future<void> _openClass(TeacherClassSummary item) async {
+    _lastClassId = item.id;
+    unawaited(
+      ServicesScope.of(context).dashboardPreferences
+          .write(_lastClassPreference, item.id),
+    );
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) =>
@@ -78,8 +98,12 @@ class _TeacherClassesScreenState extends State<TeacherClassesScreen>
 
   String _classSubtitle(AppLocalizations l10n, TeacherClassSummary item) {
     final active = l10n.teacherClassEligibleCount(item.eligibleCount);
-    if (item.unavailableCount <= 0) return active;
-    return '$active · ${l10n.teacherClassUnavailableCount(item.unavailableCount)}';
+    return [
+      if (item.id == _lastClassId) l10n.dashboardLastOpened,
+      active,
+      if (item.unavailableCount > 0)
+        l10n.teacherClassUnavailableCount(item.unavailableCount),
+    ].join(' · ');
   }
 
   @override

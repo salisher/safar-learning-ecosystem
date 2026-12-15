@@ -36,19 +36,41 @@ class StaffDirectory extends StatefulWidget {
 }
 
 class _StaffDirectoryState extends State<StaffDirectory> {
+  static const _statusPreference = 'admin-staff-filter';
   final _search = TextEditingController();
   StaffRole? _roleFilter;
   StaffStatus? _statusFilter;
   Timer? _debounce;
   int _page = 1;
   Future<StaffDirectoryPage>? _results;
+  bool _loadingInitial = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (ServicesScope.of(context).auth.user?.role == 'admin') {
-      _results ??= _fetch();
+    if (!_loadingInitial &&
+        ServicesScope.of(context).auth.user?.role == 'admin') {
+      _loadingInitial = true;
+      unawaited(_restoreStatus());
     }
+  }
+
+  Future<void> _restoreStatus() async {
+    final saved = await ServicesScope.of(context).dashboardPreferences
+        .readChoice(_statusPreference, {
+          for (final value in StaffStatus.values) value.name,
+        });
+    if (!mounted) return;
+    if (_results != null) return;
+    _statusFilter = saved == null ? null : StaffStatus.values.byName(saved);
+    _load(page: 1);
+  }
+
+  void _saveStatus() {
+    unawaited(
+      ServicesScope.of(context).dashboardPreferences
+          .write(_statusPreference, _statusFilter?.name),
+    );
   }
 
   @override
@@ -80,6 +102,7 @@ class _StaffDirectoryState extends State<StaffDirectory> {
     _search.clear();
     _roleFilter = null;
     _statusFilter = null;
+    _saveStatus();
     _load(page: 1);
   }
 
@@ -166,6 +189,7 @@ class _StaffDirectoryState extends State<StaffDirectory> {
                       describe: (value) => _status(l10n, value),
                       onChanged: (value) {
                         _statusFilter = value;
+                        _saveStatus();
                         _load(page: 1);
                       },
                     ),

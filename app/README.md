@@ -13,6 +13,8 @@ flutter run -d <device> --dart-define=API_BASE_URL=https://...  # any other back
 
 ## Test
 
+For a short manual pass across all four dashboards, offline recovery, and voice capture, use the [checkpoint smoke test](../docs/checkpoint-smoke-test.md).
+
 ```bash
 flutter analyze && dart format --set-exit-if-changed lib test integration_test test_e2e
 flutter test                                                   # unit + widget tests, no backend

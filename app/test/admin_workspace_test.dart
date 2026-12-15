@@ -14,6 +14,65 @@ Future<void> tapKey(WidgetTester tester, AppHarness harness, String key) async {
 
 void main() {
   testWidgets(
+    'admin restores the last screen and saved staff status after restart',
+    (tester) async {
+      final harness = AppHarness(signedIn: true);
+      harness.http
+        ..on(
+          'GET',
+          '/auth/me',
+          (_) => FakeResponse(200, {...meJson, 'role': 'admin'}),
+        )
+        ..on(
+          'GET',
+          '/admin/staff',
+          (_) => const FakeResponse(200, {
+            'items': <Object>[],
+            'total': 0,
+            'offset': 0,
+            'limit': 20,
+          }),
+        )
+        ..on(
+          'GET',
+          '/admin/reviews/queues',
+          (_) => const FakeResponse(200, {'queues': <Object>[]}),
+        );
+      await harness.pump(tester);
+      await tapKey(tester, harness, 'admin-directory');
+      final status = find.descendant(
+        of: find.byKey(const Key('staff-status-filter')),
+        matching: find.byType(DropdownButton<String>),
+      );
+      await tester.tap(status);
+      await harness.settle(tester);
+      await tester.tap(find.text('Deactivated').last);
+      await harness.settle(tester);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await harness.settle(tester);
+      await tapKey(tester, harness, 'admin-reviews');
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.pump(tester);
+      await harness.settle(tester);
+      expect(
+        harness.http.requests.where(
+          (item) => item.path == '/admin/reviews/queues',
+        ),
+        hasLength(2),
+      );
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await harness.settle(tester);
+      harness.http.requests.clear();
+      await tapKey(tester, harness, 'admin-directory');
+      final request = harness.http.requests.lastWhere(
+        (item) => item.path == '/admin/staff',
+      );
+      expect(request.query['status'], 'deactivated');
+    },
+  );
+
+  testWidgets(
     'admin creates and deactivates a staff account with reason and inspects audit trail',
     (tester) async {
       final harness = AppHarness(signedIn: true);

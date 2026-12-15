@@ -597,6 +597,12 @@ abstract class AppLocalizations {
   /// **'Saved on device'**
   String get syncStateSaved;
 
+  /// No description provided for @syncStateWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get syncStateWaiting;
+
   /// No description provided for @syncStateSending.
   ///
   /// In en, this message translates to:
@@ -1076,6 +1082,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get todayContinue;
+
+  /// No description provided for @todayContinueActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue activity'**
+  String get todayContinueActivity;
 
   /// No description provided for @todaySkip.
   ///
@@ -2239,6 +2251,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Refresh'**
   String get dashboardRefresh;
+
+  /// No description provided for @dashboardLastOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Last opened'**
+  String get dashboardLastOpened;
 
   /// No description provided for @dashboardAssignments.
   ///
@@ -3794,11 +3812,107 @@ abstract class AppLocalizations {
   /// **'Save recording'**
   String get audioSaveUpload;
 
+  /// No description provided for @devAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Development accounts'**
+  String get devAccounts;
+
+  /// No description provided for @devAccountGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Guardian'**
+  String get devAccountGuardian;
+
+  /// No description provided for @devAccountTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get devAccountTeacher;
+
+  /// No description provided for @devAccountTherapist.
+  ///
+  /// In en, this message translates to:
+  /// **'Therapist'**
+  String get devAccountTherapist;
+
+  /// No description provided for @devAccountAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get devAccountAdmin;
+
+  /// No description provided for @audioConsentCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t check audio consent. Try again or skip this step.'**
+  String get audioConsentCheckFailed;
+
+  /// No description provided for @audioRecordingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t record audio. Please try again.'**
+  String get audioRecordingFailed;
+
+  /// No description provided for @audioPlaybackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t play the recording. You can still save it or record again.'**
+  String get audioPlaybackFailed;
+
+  /// No description provided for @audioPreparingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing upload…'**
+  String get audioPreparingUpload;
+
   /// No description provided for @audioUploading.
   ///
   /// In en, this message translates to:
-  /// **'Saving recording...'**
+  /// **'Uploading recording…'**
   String get audioUploading;
+
+  /// No description provided for @audioAttaching.
+  ///
+  /// In en, this message translates to:
+  /// **'Attaching recording…'**
+  String get audioAttaching;
+
+  /// No description provided for @audioPrepareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t prepare the upload. Please try again.'**
+  String get audioPrepareFailed;
+
+  /// No description provided for @audioUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t upload the recording. Please try again.'**
+  String get audioUploadFailed;
+
+  /// No description provided for @audioAttachFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t attach the recording. Please try again.'**
+  String get audioAttachFailed;
+
+  /// No description provided for @audioCopyStorageKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy storage key'**
+  String get audioCopyStorageKey;
+
+  /// No description provided for @audioStorageKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage key copied.'**
+  String get audioStorageKeyCopied;
+
+  /// No description provided for @audioStorageKeyCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t copy the storage key. You can select and copy it manually.'**
+  String get audioStorageKeyCopyFailed;
 
   /// No description provided for @audioUploadSaved.
   ///
