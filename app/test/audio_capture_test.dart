@@ -123,6 +123,18 @@ void main() {
 
       final clipKeys = <String>[];
       var failFirstUpload = true;
+      var transcriptChecks = 0;
+      harness.http.on('GET', '/children/$childId/speech/media-1/transcript', (
+        _,
+      ) {
+        transcriptChecks++;
+        return transcriptChecks == 1
+            ? const FakeResponse(200, {'status': 'pending', 'text': null})
+            : const FakeResponse(200, {
+                'status': 'ready',
+                'text': 'The sun is bright today.',
+              });
+      });
       harness.http.on('POST', '/media/upload-url', (req) {
         final body = req.data as Map<String, dynamic>;
         clipKeys.add(body['clip_key'] as String);
@@ -203,6 +215,17 @@ void main() {
       await harness.settle(tester);
 
       expect(find.byKey(const Key('audio-saved')), findsOneWidget);
+      final check = find.byKey(const Key('speech-check-transcript'));
+      await tester.ensureVisible(check);
+      await tester.tap(check);
+      await harness.settle(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('speech-transcript')),
+          matching: find.text('The sun is bright today.'),
+        ),
+        findsOneWidget,
+      );
       expect(clipKeys.length, 2);
       expect(clipKeys[0], clipKeys[1]);
       expect(capture.discardCount, greaterThanOrEqualTo(1));

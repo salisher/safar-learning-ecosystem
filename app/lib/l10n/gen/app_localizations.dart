@@ -3827,13 +3827,13 @@ abstract class AppLocalizations {
   /// No description provided for @debugVoiceCheckTitle.
   ///
   /// In en, this message translates to:
-  /// **'Voice check (dev test clip)'**
+  /// **'Try Speak This Line'**
   String get debugVoiceCheckTitle;
 
   /// No description provided for @debugVoiceCheckSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Test consent-checked 16 kHz WAV recording, playback, and upload without changing Week 1.'**
+  /// **'Record a practice line and check its transcript. This leaves Week 1 progress as it is.'**
   String get debugVoiceCheckSubtitle;
 
   /// No description provided for @debugVoiceCheckPrompt.
@@ -3847,6 +3847,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step skipped cleanly — no recording was uploaded.'**
   String get debugVoiceCheckSkipped;
+
+  /// No description provided for @speakTextInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the line aloud when you’re ready.'**
+  String get speakTextInstruction;
+
+  /// No description provided for @speakTextPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun is bright today.'**
+  String get speakTextPrompt;
+
+  /// No description provided for @speechTranscriptPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording saved. The transcript is pending.'**
+  String get speechTranscriptPending;
+
+  /// No description provided for @speechTranscriptUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A transcript is unavailable. The recording can still be reviewed by a therapist.'**
+  String get speechTranscriptUnavailable;
+
+  /// No description provided for @speechCheckTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Check transcript'**
+  String get speechCheckTranscript;
+
+  /// No description provided for @speechReviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech review'**
+  String get speechReviewsTitle;
+
+  /// No description provided for @speechReviewsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no recordings available to review.'**
+  String get speechReviewsEmpty;
+
+  /// No description provided for @speechPracticeClip.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice recording'**
+  String get speechPracticeClip;
+
+  /// No description provided for @speechRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate recording'**
+  String get speechRate;
+
+  /// No description provided for @speechRatingWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole line heard'**
+  String get speechRatingWhole;
+
+  /// No description provided for @speechRatingPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the line heard'**
+  String get speechRatingPart;
+
+  /// No description provided for @speechRatingUnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to rate'**
+  String get speechRatingUnable;
 }
 
 class _AppLocalizationsDelegate

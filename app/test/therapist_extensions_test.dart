@@ -6,6 +6,68 @@ import 'support/app_harness.dart';
 import 'support/fake_http.dart';
 
 void main() {
+  testWidgets('therapist manually rates a Speak This Line recording', (
+    tester,
+  ) async {
+    final harness = AppHarness(signedIn: true);
+    harness.http.on(
+      'GET',
+      '/auth/me',
+      (_) => FakeResponse(200, {
+        ...meJson,
+        'id': 'therapist-1',
+        'role': 'therapist',
+      }),
+    );
+    harness.http.on(
+      'GET',
+      '/me/children',
+      (_) => FakeResponse(200, [childJson('child-1', 'Demo Bilal')]),
+    );
+    harness.http.on(
+      'GET',
+      '/children/child-1/practice-review',
+      (_) => const FakeResponse(200, {
+        'baseline': <Object>[],
+        'latest_recheck_at': null,
+        'latest_recheck': <Object>[],
+        'plan_history': <Object>[],
+      }),
+    );
+    String? rating;
+    harness.http.on(
+      'GET',
+      '/children/child-1/speech/reviews',
+      (_) => FakeResponse(200, [
+        {
+          'media_id': 'clip-1',
+          'prompt': 'The sun is bright today.',
+          'prompt_locale': 'en',
+          'day_index': 4,
+          'rating': rating,
+        },
+      ]),
+    );
+    harness.http.on('PUT', '/children/child-1/speech/clip-1/rating', (request) {
+      rating = (request.data as Map<String, dynamic>)['rating'] as String;
+      return const FakeResponse(204);
+    });
+    await harness.pump(tester);
+    await tester.tap(find.byKey(const ValueKey('staff-child-child-1')));
+    await harness.settle(tester);
+    await tester.tap(find.byKey(const Key('therapist-tab-speech')));
+    await harness.settle(tester);
+    expect(find.text('The sun is bright today.'), findsOneWidget);
+    final rate = find.text('Rate recording');
+    await tester.ensureVisible(rate);
+    await tester.tap(rate);
+    await harness.settle(tester);
+    await tester.tap(find.text('Whole line heard'));
+    await harness.settle(tester);
+    expect(rating, 'whole_line');
+    expect(find.text('Whole line heard'), findsOneWidget);
+  });
+
   testWidgets(
     'therapist creates, reviews, and reopens a practice goal with history intact',
     (tester) async {

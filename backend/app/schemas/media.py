@@ -52,6 +52,7 @@ class MediaUploadContentOut(BaseModel):
 
 class MediaAttachIn(BaseModel):
     duration_ms: int | None = Field(default=None, ge=1, le=120_000)
+    prompt_locale: Literal["en", "ur", "ur-Latn"] | None = None
 
 
 class MediaAttachmentOut(BaseModel):

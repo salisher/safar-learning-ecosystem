@@ -620,8 +620,20 @@
   "audioUploadRetry": "Dobara upload karein",
   "audioSkipNeutral": "Yeh marhala chhorein",
   "audioClipReady": "Clip tayyar hai ({seconds} s · 16 kHz WAV)",
-  "debugVoiceCheckTitle": "Voice check (dev test clip)",
-  "debugVoiceCheckSubtitle": "Hafta 1 ko badlay baghair ijazat par mabni 16 kHz WAV recording aur upload aazmayein.",
+  "debugVoiceCheckTitle": "Jumla bolne ki mashq karein",
+  "debugVoiceCheckSubtitle": "Mashq ka jumla record karein aur us ka matn dekhein. Pehle haftay ki progress apni jagah rahegi.",
   "debugVoiceCheckPrompt": "Koi mukhtasar jumla bolein, dobara sunein, aur upload check karnay ke liye mehfooz karein.",
-  "debugVoiceCheckSkipped": "Marhala aaram se chhor diya gaya — koi recording upload nahi hui."
+  "debugVoiceCheckSkipped": "Marhala aaram se chhor diya gaya — koi recording upload nahi hui.",
+  "speakTextInstruction": "Tayyar hon to jumla buland awaaz mein parhein.",
+  "speakTextPrompt": "Aaj sooraj chamak raha hai.",
+  "speechTranscriptPending": "Recording save ho gayi. Likha hua matn tayyar ho raha hai.",
+  "speechTranscriptUnavailable": "Likha hua matn dastiyab nahin. Therapist recording sun kar jaiza le sakte hain.",
+  "speechCheckTranscript": "Likha hua matn dekhein",
+  "speechReviewsTitle": "Bolne ka jaiza",
+  "speechReviewsEmpty": "Jaizay ke liye koi recording dastiyab nahin.",
+  "speechPracticeClip": "Mashq ki recording",
+  "speechRate": "Recording ka jaiza dein",
+  "speechRatingWhole": "Poora jumla sunai diya",
+  "speechRatingPart": "Jumlay ka kuch hissa sunai diya",
+  "speechRatingUnable": "Jaiza mumkin nahin"
 }

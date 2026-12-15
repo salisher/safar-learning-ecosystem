@@ -22,6 +22,7 @@ from app.models.progress import GuardianNotice, Recheck
 from app.models.safety import SafetyFlag
 from app.models.scoring import Plan, PlanModule, SkillScore
 from app.models.sessions import ActivityRun, ChildSession, Week1Progress
+from app.models.speech import SpeechAttempt
 from app.models.support import SupportSignal
 from app.models.therapist_extensions import (
     PracticeGoal,
@@ -59,6 +60,7 @@ __all__ = [
     "School",
     "SignalEvent",
     "SkillScore",
+    "SpeechAttempt",
     "StaffAuditEvent",
     "SupportSignal",
     "TeacherClass",

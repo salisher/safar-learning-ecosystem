@@ -150,6 +150,7 @@ void main() {
         'watch_the_pond',
         'read_and_answer',
         'how_does_she_feel',
+        'speak_this_line',
       };
       const v110 = {
         'oops_try_again',

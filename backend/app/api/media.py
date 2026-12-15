@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth.access import Access, Principal, authorize_child
+from app.auth.access import Access, Principal, authorize_child, lock_child
 from app.auth.deps import current_principal, require_roles
 from app.catalog.week1 import CATALOG_ONLY
+from app.consent import active_consent as _active_consent
 from app.db import get_db
 from app.models import ActivityRun, Child, ChildSession, Consent, MediaObject
 from app.schemas.media import (
@@ -22,11 +23,13 @@ from app.schemas.media import (
     MediaUploadUrlIn,
     MediaUploadUrlOut,
 )
+from app.speech.service import ACTIVITY, VERSION, register_attempt, wav_duration_ms
 from app.storage import (
     delete_object_quietly,
     head_object_size,
     presigned_upload_url,
     put_object_bytes,
+    read_object_bytes,
 )
 
 router = APIRouter(tags=["media"])
@@ -51,15 +54,6 @@ PENDING_UPLOAD_TTL = timedelta(minutes=15)
 AUDIO_CAPTURE_ACTIVITIES = frozenset(
     key for key, entry in CATALOG_ONLY.items() if entry.requires_audio_consent
 )
-
-
-def _active_consent(db: Session, child_id: UUID) -> Consent | None:
-    return db.scalar(
-        select(Consent)
-        .where(Consent.child_id == child_id, Consent.revoked_at.is_(None))
-        .order_by(Consent.granted_at.desc())
-        .limit(1)
-    )
 
 
 def _has_kind_consent(consent: Consent | None, kind: str) -> bool:
@@ -339,6 +333,7 @@ def attach_media_object(
         raise HTTPException(status_code=404, detail="Media upload not found")
     child_id = row.child_id
     authorize_child(db, principal, child_id, Access.PLAY, request)
+    lock_child(db, child_id)
 
     media = db.scalar(
         select(MediaObject).where(MediaObject.id == media_object_id).with_for_update()
@@ -384,6 +379,26 @@ def attach_media_object(
     if body is not None and body.duration_ms is not None:
         media.duration_ms = body.duration_ms
     media.attached_at = datetime.now(UTC)
+    run = db.get(ActivityRun, media.activity_run_id)
+    if (
+        media.kind == "audio"
+        and run
+        and run.activity == ACTIVITY
+        and run.activity_version == VERSION
+    ):
+        if (
+            body is None
+            or body.prompt_locale is None
+            or media.content_type != DEFAULT_AUDIO_CONTENT_TYPE
+        ):
+            raise HTTPException(
+                status_code=422, detail="A prompt locale and WAV recording are required"
+            )
+        try:
+            media.duration_ms = wav_duration_ms(read_object_bytes(media.storage_key))
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        register_attempt(db, media, run, body.prompt_locale)
     db.commit()
     db.refresh(media)
     return _attachment_out(media)

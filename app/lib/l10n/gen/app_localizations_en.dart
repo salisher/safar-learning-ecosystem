@@ -2060,11 +2060,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debugVoiceCheckTitle => 'Voice check (dev test clip)';
+  String get debugVoiceCheckTitle => 'Try Speak This Line';
 
   @override
   String get debugVoiceCheckSubtitle =>
-      'Test consent-checked 16 kHz WAV recording, playback, and upload without changing Week 1.';
+      'Record a practice line and check its transcript. This leaves Week 1 progress as it is.';
 
   @override
   String get debugVoiceCheckPrompt =>
@@ -2073,4 +2073,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get debugVoiceCheckSkipped =>
       'Step skipped cleanly — no recording was uploaded.';
+
+  @override
+  String get speakTextInstruction => 'Read the line aloud when you’re ready.';
+
+  @override
+  String get speakTextPrompt => 'The sun is bright today.';
+
+  @override
+  String get speechTranscriptPending =>
+      'Recording saved. The transcript is pending.';
+
+  @override
+  String get speechTranscriptUnavailable =>
+      'A transcript is unavailable. The recording can still be reviewed by a therapist.';
+
+  @override
+  String get speechCheckTranscript => 'Check transcript';
+
+  @override
+  String get speechReviewsTitle => 'Speech review';
+
+  @override
+  String get speechReviewsEmpty =>
+      'There are no recordings available to review.';
+
+  @override
+  String get speechPracticeClip => 'Practice recording';
+
+  @override
+  String get speechRate => 'Rate recording';
+
+  @override
+  String get speechRatingWhole => 'Whole line heard';
+
+  @override
+  String get speechRatingPart => 'Part of the line heard';
+
+  @override
+  String get speechRatingUnable => 'Unable to rate';
 }

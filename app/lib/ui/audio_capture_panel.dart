@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:uuid/uuid.dart';
 
 import '../api/api_client.dart';
 import '../api/dashboard_models.dart';
-import '../api/models.dart';
 import '../audio/audio_capture_service.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../services.dart';
@@ -43,6 +41,7 @@ class AudioCapturePanel extends StatefulWidget {
     this.activityRunId,
     this.ensureActivityRunId,
     this.initialConsentActive,
+    this.promptLocale,
   });
 
   final String childId;
@@ -53,6 +52,7 @@ class AudioCapturePanel extends StatefulWidget {
   final String? activityRunId;
   final Future<String> Function()? ensureActivityRunId;
   final bool? initialConsentActive;
+  final String? promptLocale;
 
   @override
   State<AudioCapturePanel> createState() => _AudioCapturePanelState();
@@ -61,7 +61,6 @@ class AudioCapturePanel extends StatefulWidget {
 class _AudioCapturePanelState extends State<AudioCapturePanel> {
   _CaptureStage _stage = _CaptureStage.checkingConsent;
   RecordedAudioClip? _clip;
-  MediaAttachment? _attachment;
   String? _resolvedRunId;
   bool _playing = false;
   Object? _error;
@@ -244,11 +243,11 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
       final attached = await api.attachMediaObject(
         ticket.mediaObjectId,
         durationMs: clip.durationMs,
+        promptLocale: widget.promptLocale,
       );
       await _discardCurrentClip();
       if (!mounted) return;
       setState(() {
-        _attachment = attached;
         _stage = _CaptureStage.saved;
       });
       widget.onAttached(attached);
@@ -321,14 +320,6 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
             ),
           ] else if (_stage == _CaptureStage.saved) ...[
             SafarNotice(l10n.audioUploadSaved, key: const Key('audio-saved')),
-            if (_attachment != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                ltrIsolate(_attachment!.storageKey),
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: SafarColors.muted),
-              ),
-            ],
           ] else ...[
             if (_error != null) ...[
               SafarNotice(apiErrorMessage(l10n, _error!), error: true),
@@ -417,68 +408,6 @@ class _AudioCapturePanelState extends State<AudioCapturePanel> {
               ),
             ],
           ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Debug-only voice check screen reachable from Settings so developers and QA
-/// can test live microphone capture, playback, MinIO upload, retry safety, and
-/// consent-off neutral skip without altering Week 1.
-class VoiceCheckScreen extends StatefulWidget {
-  const VoiceCheckScreen({super.key, required this.child});
-
-  final ChildSummary child;
-
-  @override
-  State<VoiceCheckScreen> createState() => _VoiceCheckScreenState();
-}
-
-class _VoiceCheckScreenState extends State<VoiceCheckScreen> {
-  final String _clipKey = 'voice-check-${const Uuid().v4()}';
-  String? _runId;
-  bool _skipped = false;
-
-  Future<String> _ensureTestRun() async {
-    if (_runId != null) return _runId!;
-    final api = ServicesScope.of(context).api;
-    final sessionId = await api.startSession(widget.child.id, null);
-    final runId = await api.startRun(
-      sessionId: sessionId,
-      activity: 'speak_this_line',
-      version: '1.0.0',
-      dayIndex: null,
-    );
-    _runId = runId;
-    return runId;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ColorBlocksPage(
-      title: l10n.debugVoiceCheckTitle,
-      subtitle: Text(widget.child.name),
-      onBack: Navigator.of(context).pop,
-      maxWidth: 620,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_skipped)
-            SafarNotice(
-              l10n.debugVoiceCheckSkipped,
-              key: const Key('voice-check-skipped'),
-            )
-          else
-            AudioCapturePanel(
-              childId: widget.child.id,
-              clipKey: _clipKey,
-              promptText: l10n.debugVoiceCheckPrompt,
-              ensureActivityRunId: _ensureTestRun,
-              onAttached: (_) {},
-              onSkipped: () => setState(() => _skipped = true),
-            ),
         ],
       ),
     );

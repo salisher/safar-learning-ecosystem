@@ -1353,8 +1353,8 @@
       }
     }
   },
-  "debugVoiceCheckTitle": "Voice check (dev test clip)",
-  "debugVoiceCheckSubtitle": "Test consent-checked 16 kHz WAV recording, playback, and upload without changing Week 1.",
+  "debugVoiceCheckTitle": "Try Speak This Line",
+  "debugVoiceCheckSubtitle": "Record a practice line and check its transcript. This leaves Week 1 progress as it is.",
   "debugVoiceCheckPrompt": "Say a short test phrase aloud (for example: \"The sun is bright today\"), play it back, and save to verify upload.",
   "debugVoiceCheckSkipped": "Step skipped cleanly — no recording was uploaded.",
   "@dashboardPlanVersion": {
@@ -1363,5 +1363,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "speakTextInstruction": "Read the line aloud when you’re ready.",
+  "speakTextPrompt": "The sun is bright today.",
+  "speechTranscriptPending": "Recording saved. The transcript is pending.",
+  "speechTranscriptUnavailable": "A transcript is unavailable. The recording can still be reviewed by a therapist.",
+  "speechCheckTranscript": "Check transcript",
+  "speechReviewsTitle": "Speech review",
+  "speechReviewsEmpty": "There are no recordings available to review.",
+  "speechPracticeClip": "Practice recording",
+  "speechRate": "Rate recording",
+  "speechRatingWhole": "Whole line heard",
+  "speechRatingPart": "Part of the line heard",
+  "speechRatingUnable": "Unable to rate"
 }

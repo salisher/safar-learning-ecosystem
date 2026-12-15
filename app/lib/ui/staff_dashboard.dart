@@ -12,6 +12,7 @@ import 'safar_theme.dart';
 import 'teacher_classes_screen.dart';
 import 'teacher_extensions_screens.dart';
 import 'therapist_extensions_tabs.dart';
+import 'speech_reviews_tab.dart';
 
 class UnconfirmedRoleScreen extends StatefulWidget {
   const UnconfirmedRoleScreen({super.key});
@@ -386,6 +387,12 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
                       selected: _therapistTab == 2,
                       onSelected: (_) => setState(() => _therapistTab = 2),
                     ),
+                    ChoiceChip(
+                      key: const Key('therapist-tab-speech'),
+                      label: Text(l10n.speechReviewsTitle),
+                      selected: _therapistTab == 3,
+                      onSelected: (_) => setState(() => _therapistTab = 3),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -397,8 +404,10 @@ class _StaffChildScreenState extends State<_StaffChildScreen>
                   )
                 else if (_therapistTab == 1)
                   TherapistGoalsTab(childId: widget.child.id)
+                else if (_therapistTab == 2)
+                  TherapistNotesTab(childId: widget.child.id)
                 else
-                  TherapistNotesTab(childId: widget.child.id),
+                  SpeechReviewsTab(childId: widget.child.id),
               ],
             ),
     );

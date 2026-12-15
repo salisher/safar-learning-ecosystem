@@ -1136,3 +1136,37 @@ class MediaAttachment {
         attachedAt: DateTime.tryParse(json['attached_at'] as String? ?? ''),
       );
 }
+
+class SpeechTranscript {
+  const SpeechTranscript(this.status, this.text);
+
+  final String status;
+  final String? text;
+
+  factory SpeechTranscript.fromJson(Map<String, dynamic> json) =>
+      SpeechTranscript(json['status'] as String, json['text'] as String?);
+}
+
+class SpeechReview {
+  const SpeechReview(
+    this.mediaId,
+    this.prompt,
+    this.promptLocale,
+    this.dayIndex,
+    this.rating,
+  );
+
+  final String mediaId;
+  final String prompt;
+  final String promptLocale;
+  final int? dayIndex;
+  final String? rating;
+
+  factory SpeechReview.fromJson(Map<String, dynamic> json) => SpeechReview(
+    json['media_id'] as String,
+    json['prompt'] as String,
+    json['prompt_locale'] as String,
+    json['day_index'] as int?,
+    json['rating'] as String?,
+  );
+}

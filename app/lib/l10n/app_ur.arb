@@ -620,8 +620,20 @@
   "audioUploadRetry": "دوبارہ اپ لوڈ کریں",
   "audioSkipNeutral": "یہ مرحلہ چھوڑیں",
   "audioClipReady": "کلپ تیار ہے ({seconds} سیکنڈ · 16 kHz WAV)",
-  "debugVoiceCheckTitle": "آواز کی جانچ (ڈیولپمنٹ ٹیسٹ)",
-  "debugVoiceCheckSubtitle": "ہفتہ 1 کو بدلے بغیر اجازت پر مبنی 16 kHz WAV ریکارڈنگ اور اپ لوڈ آزمائیں۔",
+  "debugVoiceCheckTitle": "جملہ بولنے کی مشق کریں",
+  "debugVoiceCheckSubtitle": "مشق کا جملہ ریکارڈ کریں اور اس کا تحریری متن دیکھیں۔ پہلے ہفتے کی پیش رفت اپنی جگہ رہے گی۔",
   "debugVoiceCheckPrompt": "کوئی مختصر جملہ بولیں، دوبارہ سنیں، اور اپ لوڈ کی جانچ کے لیے محفوظ کریں۔",
-  "debugVoiceCheckSkipped": "مرحلہ آرام سے چھوڑ دیا گیا — کوئی ریکارڈنگ اپ لوڈ نہیں ہوئی۔"
+  "debugVoiceCheckSkipped": "مرحلہ آرام سے چھوڑ دیا گیا — کوئی ریکارڈنگ اپ لوڈ نہیں ہوئی۔",
+  "speakTextInstruction": "تیار ہوں تو یہ جملہ بلند آواز میں پڑھیں۔",
+  "speakTextPrompt": "آج سورج چمک رہا ہے۔",
+  "speechTranscriptPending": "ریکارڈنگ محفوظ ہے۔ تحریری متن تیار ہو رہا ہے۔",
+  "speechTranscriptUnavailable": "تحریری متن دستیاب نہیں۔ معالج ریکارڈنگ سن کر جائزہ لے سکتے ہیں۔",
+  "speechCheckTranscript": "تحریری متن دیکھیں",
+  "speechReviewsTitle": "گفتار کا جائزہ",
+  "speechReviewsEmpty": "جائزے کے لیے کوئی ریکارڈنگ دستیاب نہیں۔",
+  "speechPracticeClip": "مشق کی ریکارڈنگ",
+  "speechRate": "ریکارڈنگ کا جائزہ دیں",
+  "speechRatingWhole": "پورا جملہ سنائی دیا",
+  "speechRatingPart": "جملے کا کچھ حصہ سنائی دیا",
+  "speechRatingUnable": "جائزہ ممکن نہیں"
 }

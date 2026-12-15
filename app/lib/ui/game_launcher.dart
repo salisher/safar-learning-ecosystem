@@ -7,6 +7,7 @@ import '../events/event_queue.dart';
 import 'assessment_screen.dart';
 import 'copy_the_pattern_screen.dart';
 import 'stars_not_clouds_screen.dart';
+import 'speak_this_line_screen.dart';
 
 /// Shared launch inputs handed to every registered game screen.
 class GameLaunchContext {
@@ -119,6 +120,17 @@ class GameLauncher {
         dayIndex: launch.dayIndex,
         savedEventIds: launch.savedEventIds,
         manifest: launch.manifest,
+      ),
+    ),
+    speakThisLine: GameRegistration(
+      activity: speakThisLine,
+      activityVersion: '2.0.0',
+      bundledContentVersion: '2026.12.1',
+      buildScreen: (launch) => SpeakThisLineScreen(
+        childId: launch.childId,
+        sessionId: launch.sessionId,
+        runId: launch.runId,
+        queue: launch.queue,
       ),
     ),
     copyThePattern: GameRegistration(

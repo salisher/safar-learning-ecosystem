@@ -93,13 +93,14 @@ Every event carries `activity_version`, a semantic version for that activity's p
 | `oops_try_again` | `1.1.0` | adds `setback_id` |
 | `follow_instructions` | `1.1.0` | adds `phase: "vocab_check"` |
 | `story_and_questions` | `1.1.0` | adds the sub-score fields |
+| `speak_this_line` | `2.0.0` | server-confirmed capture references the attached media UUID and validated duration |
 | every other activity | `1.0.0` | as documented in its section |
 
 Scoring decides which format an event uses from the payload's shape, not from this string, so a v1 payload still scores as v1. The string is still required: it is stored with every event, so a later payload change can be told apart in the data (rule #7). The app should never send a version that isn't in this table. If a payload has to change, update this table first.
 
 ## Week 1 catalog
 
-The schedule contains 16 distinct keys. Tower accounts for two of them. The table shows current event versions. The activity sections below give payload shapes and retained legacy behavior. Catalog-only entries have no published content version or confirmed content locale keys. Only the four games marked playable have a Flutter player.
+The schedule contains 16 distinct keys. Tower accounts for two of them. The table shows current event versions. The activity sections below give payload shapes and retained legacy behavior. Catalog-only entries have no published content version or confirmed content locale keys. The five games marked playable have Flutter players.
 
 | Activity | Event version | Content version and availability | Locale keys | Event types and media |
 |---|---|---|---|---|
@@ -113,7 +114,7 @@ The schedule contains 16 distinct keys. Tower accounts for two of them. The tabl
 | `follow_instructions` | `1.1.0` | Catalog only | Pending | `response`, `hint`. Spoken instructions, vocabulary pre-check and repeat. |
 | `oops_try_again` | `1.1.0` | Catalog only | Pending | `retry`, `quit`, `skip` within Tower setbacks. No media capture. |
 | `level_choice` | `1.0.0` | Catalog only | Pending | `response` for Tower rounds and choices. No media capture. |
-| `speak_this_line` | `1.0.0` | Catalog only | Pending | `audio_captured`, `skip`. Sentence prompts and consent-gated audio capture. |
+| `speak_this_line` | `2.0.0` | Playable (bundled line) | en, ur, ur-Latn | `audio_captured` after attachment and `skip`. One localized line with consent-gated recording. |
 | `name_the_picture` | `1.0.0` | Catalog only | Pending | `response`, `audio_captured`. Pictures with target phonemes and consent-gated audio capture. |
 | `what_would_you_do` | `1.0.0` | Catalog only | Pending | `response`. Vignettes and reviewer rubric pending. |
 | `about_me` | `1.0.0` | Catalog only | Pending | `response`. Two-picture items and reviewed choice keys pending. |
@@ -303,16 +304,16 @@ The facets are combined with pre-declared weights by age band [DP]. The facets p
 
 With about_me's .3 cap for ages 5–7, all three facets at their week-1 confidences give a composite of about .46. So `confidence_need` stays below the gate for most young children until the facets are validated, which matches the report's caution.
 
-## `speak_this_line` — capture only
+## `speak_this_line` — capture, transcription preview and manual review
 
 Sentence repetition, day 4. Audio is stored only with audio consent (rule #6). Without consent, the child gets a neutral skip.
 
 | event_type | payload | feeds |
 |---|---|---|
-| `audio_captured` | `{"storage_key": str, "duration_ms": int, "onset_latency_ms": int}` | `expressive_language` (scored later) |
+| `audio_captured` | `{"media_object_id": uuid, "duration_ms": int}` | Recording evidence for human review |
 | `skip` | `{}` (no response or no consent) | comfort signal |
 
-No score is written until there is a human rating rubric (Phase B) and then ASR scoring (Phase C).
+The server writes the v2 capture event when it attaches the validated WAV. The event references the media UUID. Legacy v1.0 events use their original schema. A therapist with a live grant and audio consent may rate the clip while the transcript is still pending. Ratings record how much of the prompted line was heard. Keep them outside `skill_scores` until the team validates a rubric. Whisper text is available in the developer preview and never feeds scoring.
 
 ## `name_the_picture` — capture only
 

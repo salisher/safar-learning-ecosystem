@@ -2049,11 +2049,11 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get debugVoiceCheckTitle => 'آواز کی جانچ (ڈیولپمنٹ ٹیسٹ)';
+  String get debugVoiceCheckTitle => 'جملہ بولنے کی مشق کریں';
 
   @override
   String get debugVoiceCheckSubtitle =>
-      'ہفتہ 1 کو بدلے بغیر اجازت پر مبنی 16 kHz WAV ریکارڈنگ اور اپ لوڈ آزمائیں۔';
+      'مشق کا جملہ ریکارڈ کریں اور اس کا تحریری متن دیکھیں۔ پہلے ہفتے کی پیش رفت اپنی جگہ رہے گی۔';
 
   @override
   String get debugVoiceCheckPrompt =>
@@ -2062,6 +2062,44 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get debugVoiceCheckSkipped =>
       'مرحلہ آرام سے چھوڑ دیا گیا — کوئی ریکارڈنگ اپ لوڈ نہیں ہوئی۔';
+
+  @override
+  String get speakTextInstruction => 'تیار ہوں تو یہ جملہ بلند آواز میں پڑھیں۔';
+
+  @override
+  String get speakTextPrompt => 'آج سورج چمک رہا ہے۔';
+
+  @override
+  String get speechTranscriptPending =>
+      'ریکارڈنگ محفوظ ہے۔ تحریری متن تیار ہو رہا ہے۔';
+
+  @override
+  String get speechTranscriptUnavailable =>
+      'تحریری متن دستیاب نہیں۔ معالج ریکارڈنگ سن کر جائزہ لے سکتے ہیں۔';
+
+  @override
+  String get speechCheckTranscript => 'تحریری متن دیکھیں';
+
+  @override
+  String get speechReviewsTitle => 'گفتار کا جائزہ';
+
+  @override
+  String get speechReviewsEmpty => 'جائزے کے لیے کوئی ریکارڈنگ دستیاب نہیں۔';
+
+  @override
+  String get speechPracticeClip => 'مشق کی ریکارڈنگ';
+
+  @override
+  String get speechRate => 'ریکارڈنگ کا جائزہ دیں';
+
+  @override
+  String get speechRatingWhole => 'پورا جملہ سنائی دیا';
+
+  @override
+  String get speechRatingPart => 'جملے کا کچھ حصہ سنائی دیا';
+
+  @override
+  String get speechRatingUnable => 'جائزہ ممکن نہیں';
 }
 
 /// The translations for Urdu, using the Latin script (`ur_Latn`).
@@ -4133,11 +4171,11 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   }
 
   @override
-  String get debugVoiceCheckTitle => 'Voice check (dev test clip)';
+  String get debugVoiceCheckTitle => 'Jumla bolne ki mashq karein';
 
   @override
   String get debugVoiceCheckSubtitle =>
-      'Hafta 1 ko badlay baghair ijazat par mabni 16 kHz WAV recording aur upload aazmayein.';
+      'Mashq ka jumla record karein aur us ka matn dekhein. Pehle haftay ki progress apni jagah rahegi.';
 
   @override
   String get debugVoiceCheckPrompt =>
@@ -4146,4 +4184,44 @@ class AppLocalizationsUrLatn extends AppLocalizationsUr {
   @override
   String get debugVoiceCheckSkipped =>
       'Marhala aaram se chhor diya gaya — koi recording upload nahi hui.';
+
+  @override
+  String get speakTextInstruction =>
+      'Tayyar hon to jumla buland awaaz mein parhein.';
+
+  @override
+  String get speakTextPrompt => 'Aaj sooraj chamak raha hai.';
+
+  @override
+  String get speechTranscriptPending =>
+      'Recording save ho gayi. Likha hua matn tayyar ho raha hai.';
+
+  @override
+  String get speechTranscriptUnavailable =>
+      'Likha hua matn dastiyab nahin. Therapist recording sun kar jaiza le sakte hain.';
+
+  @override
+  String get speechCheckTranscript => 'Likha hua matn dekhein';
+
+  @override
+  String get speechReviewsTitle => 'Bolne ka jaiza';
+
+  @override
+  String get speechReviewsEmpty =>
+      'Jaizay ke liye koi recording dastiyab nahin.';
+
+  @override
+  String get speechPracticeClip => 'Mashq ki recording';
+
+  @override
+  String get speechRate => 'Recording ka jaiza dein';
+
+  @override
+  String get speechRatingWhole => 'Poora jumla sunai diya';
+
+  @override
+  String get speechRatingPart => 'Jumlay ka kuch hissa sunai diya';
+
+  @override
+  String get speechRatingUnable => 'Jaiza mumkin nahin';
 }

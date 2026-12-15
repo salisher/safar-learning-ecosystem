@@ -67,6 +67,17 @@ def put_object_bytes(storage_key: str, data: bytes, content_type: str) -> None:
     )
 
 
+def read_object_bytes(storage_key: str) -> bytes:
+    """Read a bounded audio object without returning its storage URL."""
+    limit = 10 * 1024 * 1024
+    obj = _client().get_object(Bucket=settings.minio_bucket, Key=storage_key)
+    with obj["Body"] as body:
+        data = body.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("Audio object exceeds the size limit")
+    return data
+
+
 def head_object_size(storage_key: str) -> int | None:
     """Return the stored object's byte length, or None if missing in object storage."""
     try:

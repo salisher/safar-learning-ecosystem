@@ -17,6 +17,7 @@ from app.onboarding.validation import (
     validate_schooling,
 )
 from app.schemas.children import ChildOut, ChildUpdateIn, ConsentOut, ConsentUpdateIn
+from app.speech.service import withdraw_audio
 
 router = APIRouter(tags=["children"])
 
@@ -146,6 +147,8 @@ def add_consent(
         teacher_share=payload.teacher_share,
     )
     db.add(consent)
+    if not payload.audio:
+        withdraw_audio(db, child_id)
     db.commit()
     db.refresh(consent)
     return ConsentOut.model_validate(consent)

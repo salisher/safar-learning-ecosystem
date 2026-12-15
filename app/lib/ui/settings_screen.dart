@@ -8,7 +8,7 @@ import '../events/event_queue.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../locale_controller.dart';
 import '../services.dart';
-import 'audio_capture_panel.dart';
+import 'speak_this_line_screen.dart';
 import 'color_blocks_page.dart';
 import 'safar_theme.dart';
 
@@ -135,8 +135,9 @@ class SettingsScreen extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
-                    builder: (_) =>
-                        VoiceCheckScreen(child: services.children.playing!),
+                    builder: (_) => SpeakThisLineScreen(
+                      childId: services.children.playing!.id,
+                    ),
                   ),
                 ),
               ),

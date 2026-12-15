@@ -819,11 +819,51 @@ class ApiClient {
   Future<MediaAttachment> attachMediaObject(
     String mediaObjectId, {
     int? durationMs,
+    String? promptLocale,
   }) async => MediaAttachment.fromJson(
     await postJson('/media/$mediaObjectId/attach', {
       'duration_ms': ?durationMs,
+      'prompt_locale': ?promptLocale,
     }),
   );
+
+  Future<SpeechTranscript> speechTranscript(
+    String childId,
+    String mediaId,
+  ) async => SpeechTranscript.fromJson(
+    await _authed(
+      (o) =>
+          _dio.get('/children/$childId/speech/$mediaId/transcript', options: o),
+    ),
+  );
+
+  Future<List<SpeechReview>> speechReviews(String childId) async {
+    final path = '/children/$childId/speech/reviews';
+    final rows = await _authedList((o) => _dio.get(path, options: o));
+    return [
+      for (final row in rows)
+        SpeechReview.fromJson(row as Map<String, dynamic>),
+    ];
+  }
+
+  Future<Uint8List> speechAudio(String childId, String mediaId) async {
+    final path = '/children/$childId/speech/$mediaId/audio';
+    final bytes = await _authedAny(
+      (o) =>
+          _dio.get(path, options: o.copyWith(responseType: ResponseType.bytes)),
+    );
+    return Uint8List.fromList(bytes as List<int>);
+  }
+
+  Future<void> rateSpeech(String childId, String mediaId, String rating) async {
+    await _authed(
+      (o) => _dio.put(
+        '/children/$childId/speech/$mediaId/rating',
+        data: {'rating': rating},
+        options: o,
+      ),
+    );
+  }
 
   Future<PracticeReview> practiceReview(String childId) async =>
       PracticeReview.fromJson(

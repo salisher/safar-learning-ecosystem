@@ -84,12 +84,11 @@ CATALOG_ONLY = {
         ),
         CatalogOnlyActivityOut(
             activity="speak_this_line",
-            activity_version="1.0.0",
+            activity_version="2.0.0",
             events={
                 "audio_captured": {
-                    "storage_key": "str",
-                    "duration_ms": "int",
-                    "onset_latency_ms": "int",
+                    "media_object_id": "uuid",
+                    "duration_ms": "int|null",
                 },
                 "skip": {},
             },

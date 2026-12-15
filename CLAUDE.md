@@ -361,6 +361,7 @@ Record every decision here with its date and reason.
 
 | 2026-12-14 | Keep both staff audit ledgers readable, write new lifecycle actions to `admin_actions`, and serve both staff API route families from the same implementation | Preserve both branches’ event history and client compatibility with one write per operation |
 | 2026-12-14 | Join `a14c87bb8250` and `a3d7e9c21b55` in a new Alembic merge revision | Upgrade existing local and teammate databases through the same graph and preserve both migration histories |
+| 2026-12-15 | Make Speak This Line recordings available for manual therapist review independently of optional local Whisper transcription | Reviewers can rate the source recording immediately. The transcript can be tested without introducing automatic speech scores |
 
 ## 12. Tutor-agent delivery model (per module)
 
@@ -445,6 +446,7 @@ Cost/latency per tutor turn also isn't estimated yet — flagged, not blocking t
 13. [ ] Obtain product-owner approval for the review workspace’s safety and support queues, visible fields and permitted actions.
 14. [x] Integrate therapist goals, shared practice notes and consent-checked audio capture from the completed Dashboard Milestone.
 15. [ ] Register additional games and finalize the voice-processing specification. Production setup, Android tablet QA and the gated tutor trial are separate work.
+16. [x] Speak This Line is playable on Day 4 and from a development preview. Attached clips support optional local transcription and manual therapist review.
 
 ## 14. Build log
 
@@ -457,6 +459,13 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Next:
 - Notes/gotchas:
 ```
+
+### 2026-12-15 (Speak This Line voice pipeline)
+
+- Added a localized speaking game on Day 4 and a developer preview under Settings. The server records an evidence event after attaching a consent-checked PCM WAV.
+- Added a PostgreSQL-backed local transcription worker and a therapist Speech review tab with authorized playback and a manual rating per clip. Withdrawing audio consent cancels pending work and clears stored transcripts.
+- Added revision `c81f42d039a6` and a speech workflow guide. The next voice decision is a validated rubric for using human ratings in skill scores.
+- Verified the live upload and attachment, manual review before transcription, and local Whisper inference using a synthetic English recording. The backend and Flutter regression suites passed.
 
 ### 2026-12-14 (completed Dashboard Milestone integrated locally)
 

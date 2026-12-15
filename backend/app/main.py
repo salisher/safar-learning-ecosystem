@@ -28,6 +28,7 @@ from app.api import (
     reviews,
     scoring,
     sessions,
+    speech,
     support_signals,
     teacher_extensions,
     therapist_extensions,
@@ -84,6 +85,7 @@ app.include_router(sessions.router)
 app.include_router(activity_runs.router)
 app.include_router(today.router)
 app.include_router(media.router)
+app.include_router(speech.router)
 app.include_router(support_signals.router)
 app.include_router(tutor.router)
 app.include_router(notices.router)
