@@ -94,7 +94,11 @@ class _StaffDirectoryState extends State<StaffDirectory> {
     _debounce?.cancel();
     setState(() {
       _page = page ?? _page;
-      _results = _fetch();
+      final results = _fetch();
+      // The request can finish before AdminLoad subscribes, including when a
+      // rejected session closes the route. Keep the original result for the UI.
+      unawaited(results.then<void>((_) {}, onError: (Object _) {}));
+      _results = results;
     });
   }
 

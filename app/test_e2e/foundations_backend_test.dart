@@ -14,7 +14,6 @@ import 'package:path/path.dart' as p;
 import 'package:safar/auth/token_store.dart';
 import 'package:safar/comfort_controller.dart';
 import 'package:safar/config.dart';
-import 'package:safar/comfort_controller.dart';
 import 'package:safar/locale_controller.dart';
 import 'package:safar/main.dart';
 import 'package:safar/onboarding/onboarding_store.dart';
@@ -41,7 +40,6 @@ void main() {
           languageStore: MemoryLanguageStore(),
           comfortStore: MemoryComfortStore(),
           onboardingStore: MemoryOnboardingStore(),
-          comfortStore: MemoryComfortStore(),
           queueDbPath: p.join(dir.path, 'queue.db'),
         );
       }))!;

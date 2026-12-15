@@ -363,6 +363,8 @@ Record every decision here with its date and reason.
 | 2026-12-14 | Join `a14c87bb8250` and `a3d7e9c21b55` in a new Alembic merge revision | Upgrade existing local and teammate databases through the same graph and preserve both migration histories |
 | 2026-12-15 | Make Speak This Line recordings available for manual therapist review independently of optional local Whisper transcription | Reviewers can rate the source recording immediately. The transcript can be tested without introducing automatic speech scores |
 | 2026-12-15 | Restore staff dashboard preferences in the integrated screens and keep storage-key copying in the developer speech preview | Keep the staff directory, review permissions, and scheduled speaking activity consistent across the combined branch |
+| 2026-12-15 | Share one digest-pinned public MinIO image across both CI jobs | The original Quay pull returned HTTP 401 on GitHub runners |
+| 2026-12-15 | Observe staff-directory request errors as soon as the request starts | A rejected session can close the route before its results widget subscribes |
 
 ## 12. Tutor-agent delivery model (per module)
 
@@ -448,6 +450,7 @@ Cost/latency per tutor turn also isn't estimated yet — flagged, not blocking t
 14. [x] Integrate therapist goals, shared practice notes and consent-checked audio capture from the completed Dashboard Milestone.
 15. [ ] Register additional games and finalize the voice-processing specification. Production setup, Android tablet QA and the gated tutor trial are separate work.
 16. [x] Speak This Line is playable on Day 4 and from a development preview. Attached clips support optional local transcription and manual therapist review.
+17. [x] CI uses a shared MinIO image pin and keeps the recording-related Flutter checks enabled.
 
 ## 14. Build log
 
@@ -460,6 +463,12 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Next:
 - Notes/gotchas:
 ```
+
+### 2026-12-15 (PR #1 CI repair)
+
+- Updated `.github/workflows/ci.yml` to use the shared MinIO pin, retain the storage health checks, and report when the API log is missing after an earlier failure.
+- Removed the duplicate comfort-store import and argument in `app/test_e2e/foundations_backend_test.dart`.
+- Kept staff-directory errors available to the UI while preventing unhandled errors during session rejection in `app/lib/ui/admin_staff_screens.dart`.
 
 ### 2026-12-15 (checkpoint updates integrated)
 

@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request: {}
 
+env:
+  MINIO_IMAGE: docker.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z@sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9
+
 jobs:
   test:
     name: Backend lint, migrations, seed & pytest
@@ -58,7 +61,7 @@ jobs:
             -p 9000:9000 \
             -e MINIO_ROOT_USER=minioadmin \
             -e MINIO_ROOT_PASSWORD=minioadmin \
-            quay.io/minio/minio:latest server /data
+            "$MINIO_IMAGE" server /data
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null; then
               exit 0
@@ -138,7 +141,7 @@ jobs:
             -p 9000:9000 \
             -e MINIO_ROOT_USER=minioadmin \
             -e MINIO_ROOT_PASSWORD=minioadmin \
-            quay.io/minio/minio:latest server /data
+            "$MINIO_IMAGE" server /data
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null; then
               exit 0
@@ -176,4 +179,9 @@ jobs:
         run: flutter test test_e2e --dart-define=E2E_API_BASE_URL=http://127.0.0.1:8000
       - name: Dump API log on failure
         if: failure()
-        run: cat /tmp/uvicorn.log
+        run: |
+          if [ -f /tmp/uvicorn.log ]; then
+            cat /tmp/uvicorn.log
+          else
+            echo "Uvicorn did not start. See the earlier failed step."
+          fi
