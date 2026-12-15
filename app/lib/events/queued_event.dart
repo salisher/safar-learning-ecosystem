@@ -29,7 +29,7 @@ const activityVersions = <String, String>{
   'story_and_questions': '1.1.0',
   'wait_for_the_bell': '1.0.0',
   'copy_the_pattern': '1.0.0',
-  'speak_this_line': '1.0.0',
+  'speak_this_line': '2.0.0',
   'name_the_picture': '1.0.0',
   'which_word': '1.0.0',
   'retell_the_story': '1.0.0',

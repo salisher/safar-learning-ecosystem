@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
+import '../api/models.dart';
 import '../events/event_queue.dart';
 import '../events/queued_event.dart';
 import '../l10n/gen/app_localizations.dart';
-import 'common.dart';
+import 'activity_page.dart';
+import 'safar_theme.dart';
 
 const starsNotClouds = 'stars_not_clouds';
 const _starsTrialCount = 80;
@@ -34,6 +36,7 @@ class StarsNotCloudsScreen extends StatefulWidget {
     required this.queue,
     this.trialOrder,
     this.savedEventIds = const {},
+    this.manifest,
   });
 
   final String childId;
@@ -43,6 +46,7 @@ class StarsNotCloudsScreen extends StatefulWidget {
   final EventQueue queue;
   final List<String>? trialOrder;
   final Set<String> savedEventIds;
+  final ActivityManifest? manifest;
 
   @override
   State<StarsNotCloudsScreen> createState() => _StarsNotCloudsScreenState();
@@ -50,19 +54,36 @@ class StarsNotCloudsScreen extends StatefulWidget {
 
 class _StarsNotCloudsScreenState extends State<StarsNotCloudsScreen>
     with WidgetsBindingObserver {
-  static const _gap = Duration(milliseconds: 350);
   late final List<String> _trials;
   final _answered = <int>{};
   final _clock = Stopwatch();
   Timer? _timer;
   int _index = 0;
   bool _ready = true;
+  bool _paused = false;
   bool _showing = false;
   bool _saving = false;
   bool _done = false;
   bool _foreground = true;
   bool _quitRequested = false;
   QueuedEvent? _unsaved;
+
+  Duration get _stimulusDuration {
+    final byBand = widget.manifest?.timing['stimulus_ms_by_age_band'];
+    if (byBand is Map) {
+      final raw = byBand[widget.ageBand];
+      if (raw is int && raw > 0) return Duration(milliseconds: raw);
+    }
+    return Duration(milliseconds: widget.ageBand == '5_7' ? 750 : 500);
+  }
+
+  Duration get _gapDuration {
+    final raw = widget.manifest?.timing['inter_trial_gap_ms'];
+    if (raw is int && raw > 0) return Duration(milliseconds: raw);
+    return const Duration(milliseconds: 350);
+  }
+
+  bool get _pauseAllowed => widget.manifest?.timing['pause_allowed'] != false;
 
   @override
   void initState() {
@@ -91,13 +112,19 @@ class _StarsNotCloudsScreenState extends State<StarsNotCloudsScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
     if (!_foreground && !_done) {
-      _timer?.cancel();
-      _clock.stop();
-      setState(() {
-        _ready = true;
-        _showing = false;
-      });
+      _pause(fromLifecycle: true);
     }
+  }
+
+  void _pause({bool fromLifecycle = false}) {
+    if (_done || _saving) return;
+    _timer?.cancel();
+    _clock.stop();
+    setState(() {
+      _paused = fromLifecycle ? (_paused || !_ready) : true;
+      _ready = true;
+      _showing = false;
+    });
   }
 
   void _showTrial() {
@@ -111,10 +138,7 @@ class _StarsNotCloudsScreenState extends State<StarsNotCloudsScreen>
       _clock
         ..reset()
         ..start();
-      _timer = Timer(
-        Duration(milliseconds: widget.ageBand == '5_7' ? 750 : 500),
-        () => _respond(false),
-      );
+      _timer = Timer(_stimulusDuration, () => _respond(false));
     });
   }
 
@@ -186,7 +210,9 @@ class _StarsNotCloudsScreenState extends State<StarsNotCloudsScreen>
       _unsaved = null;
       _done = _quitRequested || _index == _trials.length;
     });
-    if (!_done && _foreground && !_ready) _timer = Timer(_gap, _showTrial);
+    if (!_done && _foreground && !_ready) {
+      _timer = Timer(_gapDuration, _showTrial);
+    }
   }
 
   @override
@@ -214,89 +240,47 @@ class _StarsNotCloudsScreenState extends State<StarsNotCloudsScreen>
         }
         return KeyEventResult.ignored;
       },
-      child: _page(l10n, isStar, target),
-    );
-  }
-
-  Widget _page(AppLocalizations l10n, bool isStar, String target) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (popped, _) {
-        if (popped) return;
-        if (_done) {
-          _leave();
-        } else {
-          _quit();
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.starsTitle),
-          automaticallyImplyLeading: false,
-        ),
-        body: PageBody(
-          children: [
-            if (_done) ...[
-              Text(
-                l10n.starsEffort,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 24),
-              BigButton(
-                key: const Key('stars-finish'),
-                label: l10n.todayBack,
-                onPressed: _leave,
-              ),
-            ] else if (_unsaved != null && !_saving) ...[
-              Text(l10n.starsStorageError),
-              const SizedBox(height: 16),
-              BigButton(
-                label: l10n.tryAgain,
-                onPressed: () => _save(_unsaved!),
-              ),
-            ] else if (_ready && !_saving) ...[
-              Text(
-                l10n.starsInstructions,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 24),
-              BigButton(
-                key: const Key('stars-start'),
-                label: _answered.isEmpty ? l10n.starsReady : l10n.todayContinue,
-                onPressed: _showTrial,
-              ),
-            ] else
-              Center(
-                child: SizedBox(
-                  width: 240,
-                  height: 160,
-                  child: _showing
-                      ? FilledButton.tonal(
-                          key: const Key('stars-target'),
-                          onPressed: () => _respond(true),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                isStar ? Icons.star_rounded : Icons.cloud,
-                                size: 70,
-                              ),
-                              Semantics(liveRegion: true, child: Text(target)),
-                            ],
-                          ),
-                        )
-                      : Center(child: Text(l10n.starsWait)),
-                ),
-              ),
-            if (!_done && _unsaved == null) ...[
-              const SizedBox(height: 24),
-              OutlinedButton(
-                key: const Key('stars-stop'),
-                onPressed: _saving ? null : _quit,
-                child: Text(l10n.starsStop),
-              ),
-            ],
-          ],
+      child: ActivityPlayShell(
+        title: l10n.starsTitle,
+        icon: Icons.star_rounded,
+        color: SafarColors.peach,
+        instructions: l10n.starsInstructions,
+        doneStatus: !_done ? null : (_quitRequested ? 'quit' : 'completed'),
+        ready: _ready,
+        paused: _paused,
+        hasProgress: _answered.isNotEmpty,
+        saving: _saving,
+        hasUnsavedError: _unsaved != null,
+        onStartOrResume: _showTrial,
+        onPause: _pauseAllowed ? _pause : null,
+        onQuit: _quit,
+        onRetrySave: () => _save(_unsaved!),
+        onFinish: _leave,
+        startButtonKey: const Key('stars-start'),
+        stopButtonKey: const Key('stars-stop'),
+        finishButtonKey: const Key('stars-finish'),
+        showStopInPlay: _unsaved == null,
+        playBody: Center(
+          child: SizedBox(
+            width: 240,
+            height: 160,
+            child: _showing
+                ? FilledButton.tonal(
+                    key: const Key('stars-target'),
+                    onPressed: () => _respond(true),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          isStar ? Icons.star_rounded : Icons.cloud,
+                          size: 70,
+                        ),
+                        Semantics(liveRegion: true, child: Text(target)),
+                      ],
+                    ),
+                  )
+                : Center(child: Text(l10n.starsWait)),
+          ),
         ),
       ),
     );

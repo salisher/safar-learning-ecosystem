@@ -16,24 +16,34 @@ class AuthController extends ChangeNotifier {
 
   AuthStatus _status = AuthStatus.unknown;
   CurrentUser? _user;
+  int _restoreAttempt = 0;
 
   AuthStatus get status => _status;
   CurrentUser? get user => _user;
 
-  /// On app start: a stored token is kept only if the server still accepts it. Offline,
-  /// the stored token is trusted, so a tablet with no signal still opens signed in.
+  /// Role routing requires a current account response. Keep tokens on network
+  /// failure so the user can retry without requesting another OTP.
   Future<void> restore() async {
+    final attempt = ++_restoreAttempt;
     final tokens = await tokenStore.read();
+    if (attempt != _restoreAttempt) return;
     if (tokens == null) {
+      _user = null;
       _set(AuthStatus.signedOut);
       return;
     }
     try {
-      _user = await api.me();
+      final user = await api.me();
+      if (attempt != _restoreAttempt) return;
+      _user = user;
       _set(AuthStatus.signedIn);
     } on ApiException catch (e) {
-      if (e.kind == ApiErrorKind.unauthorized &&
-          await tokenStore.read() == null) {
+      final ended =
+          e.kind == ApiErrorKind.unauthorized &&
+          await tokenStore.read() == null;
+      if (attempt != _restoreAttempt) return;
+      _user = null;
+      if (ended) {
         // The refresh was refused too, so the session is over.
         _user = null;
         _set(AuthStatus.signedOut);
@@ -46,11 +56,21 @@ class AuthController extends ChangeNotifier {
   Future<OtpRequestResult> requestCode(String phone) => api.requestOtp(phone);
 
   Future<void> verifyCode(String phone, String code) async {
+    final attempt = ++_restoreAttempt;
     await api.verifyOtp(phone, code); // saves the tokens
+    if (attempt != _restoreAttempt) return;
     try {
-      _user = await api.me();
+      final user = await api.me();
+      if (attempt != _restoreAttempt) return;
+      _user = user;
     } on ApiException {
+      final tokens = await tokenStore.read();
+      if (attempt != _restoreAttempt) return;
       _user = null;
+      if (tokens == null) {
+        _set(AuthStatus.signedOut);
+        return;
+      }
     }
     _set(AuthStatus.signedIn);
   }
@@ -58,14 +78,17 @@ class AuthController extends ChangeNotifier {
   /// Signs out: revokes the refresh token on the server (best effort) and clears
   /// the tokens. Queued events stay queued and send after the next sign-in.
   Future<void> signOut() async {
-    await api.logout();
+    _restoreAttempt++;
+    final logout = api.logout();
     _user = null;
     _set(AuthStatus.signedOut);
+    await logout;
   }
 
   /// The server refused the refresh token, so the session is over; [ApiClient] has
   /// already cleared the tokens.
   void handleSessionEnded() {
+    _restoreAttempt++;
     if (_status != AuthStatus.signedOut) {
       _user = null;
       _set(AuthStatus.signedOut);

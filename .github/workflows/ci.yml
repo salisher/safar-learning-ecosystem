@@ -1,12 +1,16 @@
-name: backend-ci
+name: ci
 
 on:
   push:
     branches: [main]
   pull_request: {}
 
+env:
+  MINIO_IMAGE: docker.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z@sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9
+
 jobs:
   test:
+    name: Backend lint, migrations, seed & pytest
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -22,13 +26,14 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
+      ENV: development
       DATABASE_URL: postgresql+psycopg://learning:learning@localhost:5432/learning_ecosystem
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install backend dependencies
         working-directory: backend
         run: pip install -e ".[dev]"
       - name: Ruff
@@ -37,9 +42,146 @@ jobs:
       - name: Black
         working-directory: backend
         run: black --check .
-      - name: Alembic upgrade
+      - name: Mypy
         working-directory: backend
-        run: alembic upgrade head
+        run: mypy app
+      - name: Clean-DB Alembic migrations & drift check
+        working-directory: backend
+        run: |
+          heads=$(alembic heads | grep -c .)
+          echo "Alembic head count: $heads"
+          test "$heads" -eq 1
+          alembic upgrade head
+          alembic check
+          alembic downgrade -1
+          alembic upgrade head
+      - name: Start local S3 for backend media tests
+        run: |
+          docker run -d --name minio \
+            -p 9000:9000 \
+            -e MINIO_ROOT_USER=minioadmin \
+            -e MINIO_ROOT_PASSWORD=minioadmin \
+            "$MINIO_IMAGE" server /data
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs minio
+          exit 1
       - name: Pytest
         working-directory: backend
         run: pytest
+      - name: Fictional dev-data seed (idempotency check)
+        working-directory: backend
+        run: |
+          python -m app.dev_seed
+          python -m app.dev_seed
+
+  flutter:
+    name: Flutter format, analyze & unit/widget tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+      - name: Dart format
+        working-directory: app
+        run: dart format --set-exit-if-changed lib test integration_test test_e2e
+      - name: Flutter analyze
+        working-directory: app
+        run: flutter analyze --no-fatal-infos
+      - name: Flutter unit & widget tests
+        working-directory: app
+        run: flutter test
+
+  contract-smoke:
+    name: Flutter/API contract smoke test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: learning
+          POSTGRES_PASSWORD: learning
+          POSTGRES_DB: learning_ecosystem
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U learning"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ENV: development
+      DATABASE_URL: postgresql+psycopg://learning:learning@localhost:5432/learning_ecosystem
+      MINIO_ENDPOINT: 127.0.0.1:9000
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_BUCKET: media
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install SQLite library for sqflite_common_ffi
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Start local S3 (MinIO)
+        run: |
+          docker run -d --name minio \
+            -p 9000:9000 \
+            -e MINIO_ROOT_USER=minioadmin \
+            -e MINIO_ROOT_PASSWORD=minioadmin \
+            "$MINIO_IMAGE" server /data
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs minio
+          exit 1
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -e ".[dev]"
+      - name: Apply migrations and seed fictional data
+        working-directory: backend
+        run: |
+          alembic upgrade head
+          python -m app.dev_seed
+      - name: Start FastAPI server and verify health & OpenAPI
+        working-directory: backend
+        run: |
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/uvicorn.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then
+              curl -fsS http://127.0.0.1:8000/openapi.json >/dev/null
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/uvicorn.log
+          exit 1
+      - name: Install Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+      - name: Run Flutter/API contract smoke test
+        working-directory: app
+        run: flutter test test_e2e --dart-define=E2E_API_BASE_URL=http://127.0.0.1:8000
+      - name: Dump API log on failure
+        if: failure()
+        run: |
+          if [ -f /tmp/uvicorn.log ]; then
+            cat /tmp/uvicorn.log
+          else
+            echo "Uvicorn did not start. See the earlier failed step."
+          fi

@@ -1,0 +1,9 @@
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5433:5432"
+  minio:
+    image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    ports: !override
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"

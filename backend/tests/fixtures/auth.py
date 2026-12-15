@@ -13,6 +13,7 @@ from app.db import SessionLocal
 from app.models import (
     AccessLog,
     ActivityRun,
+    AdminAction,
     CareTeamGrant,
     Child,
     ChildSession,
@@ -107,6 +108,7 @@ def world(client: TestClient, teacher_share: bool = True) -> Iterator[World]:
 def purge(child_ids: list[uuid.UUID], user_ids: list[uuid.UUID], phones: list[str]) -> None:
     db = SessionLocal()
     try:
+        db.execute(delete(AdminAction).where(AdminAction.admin_id.in_(user_ids)))
         db.execute(
             delete(AccessLog).where(
                 or_(AccessLog.child_id.in_(child_ids), AccessLog.user_id.in_(user_ids))

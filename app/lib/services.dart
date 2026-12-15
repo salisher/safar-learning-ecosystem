@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 
 import 'api/api_client.dart';
+import 'audio/audio_capture_service.dart';
 import 'auth/auth_controller.dart';
 import 'children_controller.dart';
+import 'comfort_controller.dart';
+import 'dashboard_preferences.dart';
 import 'events/event_queue.dart';
 import 'locale_controller.dart';
 import 'onboarding/onboarding_store.dart';
@@ -17,7 +20,10 @@ class Services {
     required this.queue,
     required this.children,
     required this.onboardingStore,
-  });
+    ComfortController? comfort,
+    AudioCaptureService? audioCapture,
+  }) : comfort = comfort ?? ComfortController(store: MemoryComfortStore()),
+       audioCapture = audioCapture ?? createPlatformAudioCapture();
 
   final ApiClient api;
   final AuthController auth;
@@ -27,6 +33,9 @@ class Services {
   final EventQueue? queue;
   final ChildrenController children;
   final OnboardingStore onboardingStore;
+  final ComfortController comfort;
+  final AudioCaptureService audioCapture;
+  late final dashboardPreferences = DashboardPreferences(auth, onboardingStore);
 }
 
 class ServicesScope extends InheritedWidget {
@@ -40,6 +49,9 @@ class ServicesScope extends InheritedWidget {
 
   static Services of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ServicesScope>()!.services;
+
+  static Services? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ServicesScope>()?.services;
 
   @override
   bool updateShouldNotify(ServicesScope oldWidget) =>

@@ -5,11 +5,13 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     SmallInteger,
     String,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -64,6 +66,15 @@ class ActivityRun(IdempotentStart, Base):
     __table_args__ = (
         UniqueConstraint("start_key_hash", name="uq_activity_runs_start_key_hash"),
         CheckConstraint(
+            "assignment_id IS NULL OR day_index IS NULL", name="ck_activity_runs_assignment_day"
+        ),
+        Index(
+            "ix_activity_runs_completed_assignment",
+            "assignment_id",
+            unique=True,
+            postgresql_where=text("assignment_id IS NOT NULL AND status = 'completed'"),
+        ),
+        CheckConstraint(
             "status IN (" + ", ".join(f"'{s}'" for s in ACTIVITY_RUN_STATUSES) + ")",
             name="ck_activity_runs_status",
         ),
@@ -77,8 +88,15 @@ class ActivityRun(IdempotentStart, Base):
     session_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("sessions.id", ondelete="CASCADE"), index=True
     )
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "practice_assignments.id", name="fk_activity_runs_assignment_id", ondelete="CASCADE"
+        ),
+        index=True,
+    )
     activity: Mapped[str] = mapped_column(String, index=True)
     activity_version: Mapped[str] = mapped_column(String)
+    content_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
     day_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
     trial_order: Mapped[list[str] | None] = mapped_column(JSONB(none_as_null=True), nullable=True)
     status: Mapped[str] = mapped_column(String, default="started")

@@ -304,6 +304,7 @@ void main() {
       await signedInWith('access-0', 'refresh-0');
 
       final refreshing = api.refresh(staleAccessToken: 'access-0');
+      await Future<void>.delayed(Duration.zero);
       await api.logout();
       await refreshing;
 

@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:safar/auth/token_store.dart';
+import 'package:safar/comfort_controller.dart';
 import 'package:safar/config.dart';
 import 'package:safar/locale_controller.dart';
 import 'package:safar/main.dart';
@@ -37,6 +38,7 @@ void main() {
           const AppConfig(apiBaseUrl: _baseUrl),
           tokenStore: MemoryTokenStore(),
           languageStore: MemoryLanguageStore(),
+          comfortStore: MemoryComfortStore(),
           onboardingStore: MemoryOnboardingStore(),
           queueDbPath: p.join(dir.path, 'queue.db'),
         );

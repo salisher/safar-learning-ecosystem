@@ -3,10 +3,16 @@ import 'package:flutter/material.dart';
 /// CONTENT: placeholder avatars (a coloured circle and a stock icon) until the real
 /// character art exists. Keys come from `GET /onboarding/options`.
 class AvatarBadge extends StatelessWidget {
-  const AvatarBadge({super.key, required this.avatar, this.size = 56});
+  const AvatarBadge({
+    super.key,
+    required this.avatar,
+    this.size = 56,
+    this.monochrome = false,
+  });
 
   final String? avatar;
   final double size;
+  final bool monochrome;
 
   static const _looks = <String, (Color, IconData)>{
     'fox': (Color(0xFFE07A2E), Icons.pets),
@@ -25,8 +31,17 @@ class AvatarBadge extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        child: Icon(icon, color: Colors.white, size: size * 0.55),
+        decoration: BoxDecoration(
+          color: monochrome ? Theme.of(context).colorScheme.surface : color,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          color: monochrome
+              ? Theme.of(context).colorScheme.onSurface
+              : Colors.white,
+          size: size * 0.55,
+        ),
       ),
     );
   }

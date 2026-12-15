@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
@@ -5,7 +7,9 @@ import '../../api/models.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../onboarding/onboarding_controller.dart';
 import '../../services.dart';
+import '../color_blocks_page.dart';
 import '../common.dart';
+import '../safar_theme.dart';
 import 'labels.dart';
 import 'onboarding_steps.dart';
 
@@ -22,7 +26,7 @@ class OnboardingFlow extends StatefulWidget {
   final OnboardingController controller;
 
   /// Called after the server accepted the answers.
-  final void Function(OnboardingResult result) onDone;
+  final FutureOr<void> Function(OnboardingResult result) onDone;
 
   /// Called for "back" on the first question; null when there's nowhere to go
   /// (the first child, right after sign-in).
@@ -35,6 +39,7 @@ class OnboardingFlow extends StatefulWidget {
 class _OnboardingFlowState extends State<OnboardingFlow> {
   final _scroll = ScrollController();
   OnboardingStep? _lastStep;
+  bool _saving = false;
 
   OnboardingController get c => widget.controller;
 
@@ -45,11 +50,17 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   Future<void> _submit() async {
+    if (_saving) return;
     final services = ServicesScope.of(context);
-    final result = await c.submit(
-      locale: services.locale.language.locale.toLanguageTag(),
-    );
-    if (result != null) widget.onDone(result);
+    setState(() => _saving = true);
+    try {
+      final result = await c.submit(
+        locale: services.locale.language.locale.toLanguageTag(),
+      );
+      if (mounted && result != null) await widget.onDone(result);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   String? _issueText(AppLocalizations l10n, StepIssue? issue) =>
@@ -79,7 +90,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         final steps = c.steps;
         final position = c.index + 1;
         final isReview = c.step == OnboardingStep.review;
-        final submitting = c.submitStatus == SubmitStatus.submitting;
+        final submitting = _saving || c.submitStatus == SubmitStatus.submitting;
         final messages = <String>[
           ?_issueText(l10n, c.shownIssue),
           if (c.step != OnboardingStep.review)
@@ -88,8 +99,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           if (isReview && c.submitStatus == SubmitStatus.failed) ...[
             if (c.serverErrors.isNotEmpty)
               l10n.onbSubmitNeedsLook
-            else if (c.submitError != null)
+            else if (c.submitError != null) ...[
               apiErrorMessage(l10n, ApiException(c.submitError!)),
+              if (c.submitError == ApiErrorKind.network) l10n.offlineSetupSaved,
+            ],
             for (final error
                 in c.serverErrors[OnboardingStep.review] ??
                     const <FieldError>[])
@@ -97,6 +110,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           ],
         ];
         final canGoBack = !c.isFirst || widget.onLeave != null;
+        final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+        final visibleHeight = MediaQuery.sizeOf(context).height - keyboardInset;
+        final shortKeyboardView = keyboardInset > 0 && visibleHeight < 210;
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
@@ -104,11 +120,15 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             if (!c.back()) widget.onLeave?.call();
           },
           child: Scaffold(
-            appBar: AppBar(
-              automaticallyImplyLeading: false,
-              title: Text(c.forSibling ? l10n.onbAddChildTitle : l10n.appTitle),
-              actions: const [LanguageSwitch(), SizedBox(width: 8)],
-            ),
+            appBar: shortKeyboardView
+                ? null
+                : AppBar(
+                    automaticallyImplyLeading: false,
+                    title: Text(
+                      c.forSibling ? l10n.onbAddChildTitle : l10n.appTitle,
+                    ),
+                    actions: const [LanguageSwitch(), SizedBox(width: 8)],
+                  ),
             body: SafeArea(
               child: Column(
                 children: [
@@ -116,6 +136,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                     key: const Key('onb-progress'),
                     value: position / steps.length,
                     minHeight: 6,
+                    semanticsLabel: l10n.onbProgress(position, steps.length),
                   ),
                   Expanded(
                     child: Center(
@@ -127,15 +148,96 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Text(
-                                l10n.onbProgress(position, steps.length),
-                                key: const Key('onb-position'),
-                                style: Theme.of(context).textTheme.labelLarge,
+                              SafarPanel(
+                                color: isReview
+                                    ? SafarColors.lavender
+                                    : SafarColors.mint,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      isReview
+                                          ? Icons.fact_check_rounded
+                                          : Icons.edit_note_rounded,
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Semantics(
+                                        liveRegion: true,
+                                        child: Text(
+                                          l10n.onbProgress(
+                                            position,
+                                            steps.length,
+                                          ),
+                                          key: const Key('onb-position'),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                               const SizedBox(height: 12),
-                              KeyedSubtree(
-                                key: ValueKey(c.step),
-                                child: OnboardingStepView(controller: c),
+                              if (c.restoredFromDraft) ...[
+                                SafarPanel(
+                                  key: const Key('onb-draft-restored'),
+                                  color: SafarColors.sand,
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 12,
+                                    runSpacing: 8,
+                                    children: [
+                                      Text(l10n.onbDraftRestored),
+                                      TextButton(
+                                        key: const Key('onb-discard-draft'),
+                                        onPressed: submitting
+                                            ? null
+                                            : () => unawaited(c.discardDraft()),
+                                        child: Text(l10n.onbDiscardDraft),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              if (c.optionsFailed) ...[
+                                SafarPanel(
+                                  key: const Key('onb-options-failed'),
+                                  color: SafarColors.peach,
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 12,
+                                    runSpacing: 8,
+                                    children: [
+                                      Text(l10n.errorNoConnection),
+                                      OutlinedButton(
+                                        key: const Key('onb-reload-options'),
+                                        onPressed: submitting
+                                            ? null
+                                            : () => unawaited(c.loadOptions()),
+                                        child: Text(l10n.onbReloadOptions),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              SafarPanel(
+                                child: ExcludeFocus(
+                                  excluding: submitting,
+                                  child: IgnorePointer(
+                                    ignoring: submitting,
+                                    child: KeyedSubtree(
+                                      key: ValueKey(c.step),
+                                      child: OnboardingStepView(controller: c),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -143,52 +245,42 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                       ),
                     ),
                   ),
-                  // Messages sit just above the buttons, so they are always in
-                  // view, even when the question is taller than the screen. A calm colour,
-                  // not an error red: nothing here is a failure (rule #5).
                   if (messages.isNotEmpty)
-                    Material(
-                      color: Theme.of(context).colorScheme.secondaryContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 12,
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 640),
-                            child: Semantics(
-                              liveRegion: true,
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: Text(
-                                  messages.join('\n'),
-                                  key: const Key('onb-message'),
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSecondaryContainer,
-                                  ),
-                                ),
-                              ),
-                            ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: visibleHeight * .2,
+                      ),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 640),
+                          child: SafarNotice(
+                            messages.join('\n'),
+                            key: const Key('onb-message'),
+                            error: true,
                           ),
                         ),
                       ),
                     ),
-                  _BottomBar(
-                    back: canGoBack && !submitting
-                        ? () {
-                            if (!c.back()) widget.onLeave?.call();
-                          }
-                        : null,
-                    skip: c.isOptional ? c.skip : null,
-                    primaryLabel: isReview ? l10n.onbSubmit : l10n.onbNext,
-                    primaryKey: Key(isReview ? 'onb-submit' : 'onb-next'),
-                    busy: submitting,
-                    primary: isReview ? _submit : c.next,
-                  ),
+                  if (!shortKeyboardView)
+                    _BottomBar(
+                      back: canGoBack && !submitting
+                          ? () {
+                              if (!c.back()) widget.onLeave?.call();
+                            }
+                          : null,
+                      skip: c.isOptional && !submitting ? c.skip : null,
+                      primaryLabel: isReview
+                          ? (c.submitStatus == SubmitStatus.failed &&
+                                    c.serverErrors.isEmpty &&
+                                    c.submitError == ApiErrorKind.network
+                                ? l10n.reconnectAndSave
+                                : l10n.onbSubmit)
+                          : l10n.onbNext,
+                      primaryKey: Key(isReview ? 'onb-submit' : 'onb-next'),
+                      busy: submitting,
+                      primary: isReview ? _submit : c.next,
+                    ),
                 ],
               ),
             ),
@@ -220,7 +312,7 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Material(
-      elevation: 4,
+      color: SafarColors.ivory,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Center(
@@ -232,10 +324,6 @@ class _BottomBar extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       key: const Key('onb-back'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(64),
-                        textStyle: const TextStyle(fontSize: 20),
-                      ),
                       onPressed: back,
                       child: Text(l10n.onbBack),
                     ),
@@ -245,10 +333,6 @@ class _BottomBar extends StatelessWidget {
                   Expanded(
                     child: TextButton(
                       key: const Key('onb-skip'),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size.fromHeight(64),
-                        textStyle: const TextStyle(fontSize: 20),
-                      ),
                       onPressed: skip,
                       child: Text(l10n.onbSkip),
                     ),
@@ -261,6 +345,7 @@ class _BottomBar extends StatelessWidget {
                     key: primaryKey,
                     label: primaryLabel,
                     busy: busy,
+                    busyLabel: l10n.onbSaving,
                     onPressed: primary,
                   ),
                 ),

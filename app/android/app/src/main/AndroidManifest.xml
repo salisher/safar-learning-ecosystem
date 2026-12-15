@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app talks to the Safar backend. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Optional voice recording for consent-checked speaking activities (F05). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="Safar"
         android:supportsRtl="true"

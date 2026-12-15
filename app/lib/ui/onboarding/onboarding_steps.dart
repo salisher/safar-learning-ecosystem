@@ -276,6 +276,7 @@ class _ConsentStep extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
         margin: EdgeInsets.zero,
+        color: value ? Theme.of(context).colorScheme.primaryContainer : null,
         child: SwitchListTile(
           key: Key(key),
           contentPadding: const EdgeInsets.symmetric(
@@ -371,17 +372,17 @@ class _TextAnswerState extends State<_TextAnswer> {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: _controller,
-      textCapitalization: TextCapitalization.words,
-      maxLength: 100,
-      style: const TextStyle(fontSize: 24),
-      decoration: InputDecoration(
-        border: const OutlineInputBorder(),
-        labelText: widget.label,
-        counterText: '',
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: TextField(
+        controller: _controller,
+        textCapitalization: TextCapitalization.words,
+        maxLength: 100,
+        style: const TextStyle(fontSize: 24),
+        decoration: InputDecoration(labelText: widget.label, counterText: ''),
+        onChanged: widget.onChanged,
       ),
-      onChanged: widget.onChanged,
     );
   }
 }
@@ -474,6 +475,7 @@ class _ChildNameStep extends StatelessWidget {
         _TextAnswer(
           key: const Key('child-name'),
           initial: c.answers.childName,
+          label: l10n.onbReviewChild,
           onChanged: (v) => c.update((a) => a.childName = v),
         ),
       ],
@@ -628,7 +630,6 @@ class _SchoolStepState extends State<_SchoolStep> {
           controller: _query,
           style: const TextStyle(fontSize: 20),
           decoration: InputDecoration(
-            border: const OutlineInputBorder(),
             prefixIcon: const Icon(Icons.search),
             labelText: l10n.onbSchoolSearch,
           ),

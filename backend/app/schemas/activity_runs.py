@@ -17,16 +17,20 @@ class ActivityRunCreateIn(BaseModel):
     session_id: UUID
     activity: str
     activity_version: str
+    content_version: str | None = None
     day_index: int | None = None
     trial_order: list[StarsTrial] | None = None
+    assignment_id: UUID | None = None
 
     @model_validator(mode="after")
     def validate_trial_order(self) -> "ActivityRunCreateIn":
+        if self.assignment_id is not None and self.day_index is not None:
+            raise ValueError("assigned practice cannot count toward a Week 1 day")
         if self.trial_order is not None:
             if (
                 self.activity != "stars_not_clouds"
                 or self.activity_version != "2.0.0"
-                or self.day_index is None
+                or (self.day_index is None and self.assignment_id is None)
             ):
                 raise ValueError("trial_order is only supported for Week 1 stars_not_clouds v2")
             if len(self.trial_order) != 80 or self.trial_order.count("go") != 60:
@@ -59,7 +63,9 @@ class ActivityRunOut(BaseModel):
     session_id: UUID
     activity: str
     activity_version: str
+    content_version: str | None = None
     day_index: int | None
     status: str
+    assignment_id: UUID | None = None
     started_at: datetime
     ended_at: datetime | None

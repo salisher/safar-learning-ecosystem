@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
@@ -120,6 +122,7 @@ class OnboardingController extends ChangeNotifier {
   ApiErrorKind? submitError;
   OnboardingOptions? options;
   bool optionsFailed = false;
+  bool restoredFromDraft = false;
   bool _guardianNameEdited = false;
   bool _guardianRelationshipEdited = false;
   bool _disposed = false;
@@ -150,6 +153,7 @@ class OnboardingController extends ChangeNotifier {
     final draft = await store.readDraft(userId);
     if (draft != null && draft.forSibling == forSibling) {
       answers = draft.answers;
+      restoredFromDraft = true;
       final saved = OnboardingStep.values.where(
         (s) => s.name == draft.stepName,
       );
@@ -159,6 +163,23 @@ class OnboardingController extends ChangeNotifier {
     }
     notifyListeners();
     await loadOptions();
+  }
+
+  /// Clears any saved draft for this user and restarts the onboarding flow cleanly.
+  Future<void> discardDraft() async {
+    await store.clearDraft();
+    if (_disposed) return;
+    answers = OnboardingAnswers();
+    _step = OnboardingStep.consent;
+    serverErrors = {};
+    shownIssue = null;
+    submitStatus = SubmitStatus.idle;
+    submitError = null;
+    restoredFromDraft = false;
+    _guardianNameEdited = false;
+    _guardianRelationshipEdited = false;
+    notifyListeners();
+    if (forSibling) unawaited(prefillGuardian());
   }
 
   Future<void> loadOptions() async {
@@ -308,6 +329,7 @@ class OnboardingController extends ChangeNotifier {
   /// are remembered for adding a sibling. On a 422 the messages are placed next to
   /// their questions and the flow jumps to the first one.
   Future<OnboardingResult?> submit({required String locale}) async {
+    if (submitStatus == SubmitStatus.submitting) return null;
     final firstIncomplete = steps.where((s) => issueFor(s) != null);
     if (firstIncomplete.isNotEmpty) {
       goTo(firstIncomplete.first);

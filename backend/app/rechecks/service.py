@@ -10,12 +10,12 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Final
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import ActivityRun, ChildSession, Recheck, Week1Progress
-from app.models.sessions import WEEK1_DAYS
 from app.scoring.pipeline import recompute_and_replan
+from app.week1.gate import is_week1_complete
 from app.week1.schedule import TOWER_MINI_GAME
 
 RECHECK_INTERVAL: Final = timedelta(weeks=6)
@@ -45,10 +45,12 @@ def _anchor(db: Session, child_id: uuid.UUID) -> tuple[datetime | None, int]:
     )
     if last is not None and last.completed_at is not None:
         return last.completed_at, last.sequence
+    # Rule #4: never anchor a 6-week recheck before all 7 Week-1 days complete, and
+    # anchor to the latest completed day in case Week-1 days finished nonconsecutively.
+    if not is_week1_complete(db, child_id):
+        return None, 0
     week1_done = db.scalar(
-        select(Week1Progress.completed_at).where(
-            Week1Progress.child_id == child_id, Week1Progress.day_index == WEEK1_DAYS
-        )
+        select(func.max(Week1Progress.completed_at)).where(Week1Progress.child_id == child_id)
     )
     return week1_done, 0
 
@@ -66,19 +68,29 @@ def schedule_if_due(db: Session, child_id: uuid.UUID, now: datetime) -> Recheck 
     return recheck
 
 
-def remaining_activities(db: Session, recheck: Recheck) -> list[str]:
-    done = set(
+def _done_set(db: Session, recheck: Recheck) -> set[str]:
+    return set(
         db.scalars(
             select(ActivityRun.activity)
             .join(ChildSession, ActivityRun.session_id == ChildSession.id)
             .where(
                 ChildSession.child_id == recheck.child_id,
+                ActivityRun.assignment_id.is_(None),
                 ActivityRun.started_at >= recheck.created_at,
                 ActivityRun.status.in_(FINISHED),
             )
         ).all()
     )
+
+
+def remaining_activities(db: Session, recheck: Recheck) -> list[str]:
+    done = _done_set(db, recheck)
     return [a for a in RECHECK_ACTIVITIES if a not in done]
+
+
+def finished_activities(db: Session, recheck: Recheck) -> list[str]:
+    done = _done_set(db, recheck)
+    return [a for a in RECHECK_ACTIVITIES if a in done]
 
 
 def try_complete(db: Session, child_id: uuid.UUID, now: datetime) -> bool:
@@ -89,5 +101,5 @@ def try_complete(db: Session, child_id: uuid.UUID, now: datetime) -> bool:
         return False
     recheck.completed_at = now
     db.flush()
-    recompute_and_replan(db, child_id, is_baseline=False)
+    recompute_and_replan(db, child_id, is_baseline=False, recheck_id=recheck.id)
     return True

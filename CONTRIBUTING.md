@@ -23,7 +23,7 @@ Full task breakdown per track is in the repo's project board / issues (label `tr
 - **Rebase onto latest `main` before generating a new revision.** Alembic revisions form a linked list (`down_revision`); two people generating a revision off the same head at the same time creates a fork.
 - One revision per PR that touches the schema. Never edit a revision that's already been merged — write a new one.
 - If you hit a migration conflict on rebase: regenerate your revision (`alembic revision --autogenerate`) against the new head rather than hand-editing the `down_revision` pointer, unless you're sure what you're doing.
-- Before opening a PR with a migration: `alembic upgrade head` locally against a clean DB (`docker compose down -v && docker compose up -d`) to confirm it applies cleanly.
+- Before opening a PR with a migration, run `alembic upgrade head` and `alembic check` against a clean, disposable database. Use the [isolated migration workflow](docs/admin-workflow.md#isolated-tests-and-migration-cycle) for local verification.
 
 ## Shared contracts — coordinate before changing
 

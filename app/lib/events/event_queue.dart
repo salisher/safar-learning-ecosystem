@@ -90,13 +90,15 @@ class EventQueue extends ChangeNotifier {
   Future<SyncOutcome>? _inFlight;
   Timer? _timer;
   bool _autoSync = false;
+  bool _disposed = false;
 
   int get pendingCount => _pending;
   int get parkedCount => _parked;
   int get consecutiveFailures => _consecutiveFailures;
   SyncOutcome? get lastSync => _lastSync;
+  bool get isSyncing => _inFlight != null;
 
-  /// Starts automatic syncing: now, after each enqueue (debounced), and on backoff.
+  /// Starts automatic syncing: now, shortly after the first queued event, and on backoff.
   Future<void> start() async {
     _autoSync = true;
     await refreshCounts();
@@ -112,24 +114,35 @@ class EventQueue extends ChangeNotifier {
   @override
   void dispose() {
     stop();
+    _disposed = true;
     super.dispose();
   }
 
   Future<void> enqueue(QueuedEvent event) async {
     await store.add(event);
     await refreshCounts();
-    if (_autoSync && _consecutiveFailures == 0) _schedule(debounce);
+    // Keep the current deadline while trials are arriving continuously.
+    if (_consecutiveFailures == 0 && _timer?.isActive != true) {
+      _schedule(debounce);
+    }
   }
 
   Future<void> refreshCounts() async {
     _pending = await store.count(EventStore.statusPending);
     _parked = await store.count(EventStore.statusParked);
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   /// One sync pass. Concurrent calls share the pass already running.
   Future<SyncOutcome> syncNow() {
-    return _inFlight ??= _syncAll().whenComplete(() => _inFlight = null);
+    if (_inFlight case final running?) return running;
+    final sync = _syncAll().whenComplete(() {
+      _inFlight = null;
+      if (!_disposed) notifyListeners();
+    });
+    _inFlight = sync;
+    notifyListeners();
+    return sync;
   }
 
   void _schedule(Duration delay) {
@@ -200,6 +213,9 @@ class EventQueue extends ChangeNotifier {
           jitter: 0.5 + _random.nextDouble() / 2,
         ),
       );
+    } else if (_pending > 0 && _timer?.isActive != true) {
+      // An enqueue can land after the pass's final read of pending events.
+      _schedule(debounce);
     }
     return outcome;
   }

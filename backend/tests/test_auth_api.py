@@ -201,6 +201,7 @@ def test_therapist_overrides_a_plan_and_is_named_in_it() -> None:
             headers=w.h("parent_a"),
         )
         plan = {"modules": [{"module": "focus_attention", "weight": 1.0}], "rationale": {}}
+        plan["rationale"] = {"reason": "Support a new practice routine"}
         response = client.put(f"/children/{a}/plan", json=plan, headers=w.h("therapist"))
         assert response.status_code == 200
         db = SessionLocal()

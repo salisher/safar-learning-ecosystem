@@ -15,6 +15,10 @@ class SkillScore(Base):
     child_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("children.id", ondelete="CASCADE"), index=True
     )
+    recheck_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("rechecks.id", name="fk_skill_scores_recheck_id", ondelete="SET NULL"),
+        index=True,
+    )
     dimension: Mapped[str] = mapped_column(String, index=True)
     score: Mapped[float] = mapped_column(Float)
     confidence: Mapped[float] = mapped_column(Float)

@@ -225,6 +225,8 @@ void main() {
     await tester.tap(find.byKey(const Key('onb-submit')));
     await h.settle(tester);
     expect(find.textContaining("Can't reach Safar"), findsOneWidget);
+    expect(find.textContaining('saved on this device'), findsOneWidget);
+    expect(find.text('Reconnect and save'), findsOneWidget);
     expect(_controller(tester).step, OnboardingStep.review);
   });
 
@@ -403,4 +405,38 @@ void main() {
       });
     }
   });
+
+  testWidgets(
+    'narrow setup scrolls with large Urdu text and an open keyboard',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 560);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final h = AppHarness(signedIn: true);
+      await h.pump(tester);
+      await h.locale.set(AppLanguage.urdu);
+      final controller = _controller(tester);
+      controller.goTo(OnboardingStep.childName);
+      await h.settle(tester);
+
+      final input = find.descendant(
+        of: find.byKey(const Key('child-name')),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(input);
+      await tester.enterText(input, 'Amina');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 360);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(controller.answers.childName, 'Amina');
+
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      final next = find.byKey(const Key('onb-next'));
+      expect(tester.getSize(next).height, greaterThanOrEqualTo(48));
+      expect(Directionality.of(tester.element(next)), TextDirection.rtl);
+    },
+  );
 }

@@ -47,7 +47,9 @@ def require_roles(*roles: str) -> Callable[..., Principal]:
     return check
 
 
-def child_access(access: Access) -> Callable[..., Principal]:
+def child_access(
+    access: Access, *, roles: tuple[str, ...] | None = None
+) -> Callable[..., Principal]:
     """For routes with {child_id} in the path."""
 
     def check(
@@ -56,7 +58,7 @@ def child_access(access: Access) -> Callable[..., Principal]:
         principal: Principal = Depends(current_principal),
         db: Session = Depends(get_db),
     ) -> Principal:
-        authorize_child(db, principal, child_id, access, request)
+        authorize_child(db, principal, child_id, access, request, roles=roles)
         return principal
 
     return check

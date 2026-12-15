@@ -77,6 +77,10 @@ def _has_relationship(db: Session, principal: Principal, child: Child) -> bool:
     return True
 
 
+def lock_child(db: Session, child_id: uuid.UUID) -> None:
+    db.execute(select(Child.id).where(Child.id == child_id).with_for_update(key_share=True))
+
+
 def teacher_share_allowed(db: Session, child_id: uuid.UUID) -> bool:
     consent = db.scalar(
         select(Consent)
@@ -124,7 +128,13 @@ def check_child_access(
 
 
 def authorize_child(
-    db: Session, principal: Principal, child_id: uuid.UUID, access: Access, request: Request
+    db: Session,
+    principal: Principal,
+    child_id: uuid.UUID,
+    access: Access,
+    request: Request,
+    *,
+    roles: tuple[str, ...] | None = None,
 ) -> Child | None:
     """Check access and write the audit row. Raises 404 for an unknown child and 403 when
     refused (the refusal is logged too). Returns the child, or None for
@@ -135,8 +145,10 @@ def authorize_child(
             return None
         raise HTTPException(status_code=404, detail="child not found")
 
-    granted = access in ROLE_LEVELS.get(principal.role, frozenset()) and _has_relationship(
-        db, principal, child
+    granted = (
+        (roles is None or principal.role in roles)
+        and access in ROLE_LEVELS.get(principal.role, frozenset())
+        and _has_relationship(db, principal, child)
     )
     log_access(db, principal, child_id, access, request, granted)
     # Committed straight away: read-only routes never commit, and a log row must survive

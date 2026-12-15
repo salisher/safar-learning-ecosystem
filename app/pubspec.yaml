@@ -74,6 +74,15 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   generate: true
+  assets:
+    - assets/which_word/
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DM-Sans.ttf
+    - family: Noto Sans Arabic
+      fonts:
+        - asset: assets/fonts/Noto-Sans-Arabic.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

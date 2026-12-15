@@ -150,6 +150,7 @@ void main() {
         'watch_the_pond',
         'read_and_answer',
         'how_does_she_feel',
+        'speak_this_line',
       };
       const v110 = {
         'oops_try_again',
@@ -281,6 +282,28 @@ void main() {
       },
     );
   }
+
+  test('continuous play does not keep postponing automatic sync', () async {
+    final queue = EventQueue(
+      store: await openStore(),
+      send: server.send,
+      debounce: const Duration(milliseconds: 180),
+    );
+    addTearDown(queue.dispose);
+    await queue.start();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await queue.syncNow();
+
+    final first = _event();
+    await queue.enqueue(first);
+    for (var i = 0; i < 10; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      await queue.enqueue(_event(i: i + 1));
+    }
+    expect(server.stored, contains(first.eventId));
+    queue.stop();
+    await queue.syncNow();
+  });
 
   test('auto-sync retries with backoff until the server is back', () async {
     final queue = await openQueue();

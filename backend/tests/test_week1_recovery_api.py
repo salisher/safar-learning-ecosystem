@@ -62,6 +62,7 @@ def test_today_returns_open_run_order_and_accepted_ids_to_own_guardian() -> None
             "run_id": run_id,
             "activity": "stars_not_clouds",
             "activity_version": "2.0.0",
+            "content_version": "2026.12.1",
             "trial_order": TRIAL_ORDER,
             "accepted_event_ids": [str(event_id)],
         }
@@ -143,3 +144,91 @@ def test_trial_order_must_match_week1_stars_v2_contract() -> None:
                 client.post("/activity-runs", json={**body, **invalid}, headers=headers).status_code
                 == 422
             )
+
+
+@pytest.mark.parametrize(
+    "activity,version,payload",
+    [
+        (
+            "which_word",
+            "1.0.0",
+            {"target": "cat", "selected": "cat", "reaction_ms": 510},
+        ),
+        (
+            "watch_the_pond",
+            "2.0.0",
+            {
+                "trial_type": "target",
+                "responded": True,
+                "reaction_ms": 480,
+                "time_bucket": 0,
+                "distractor": False,
+            },
+        ),
+        (
+            "copy_the_pattern",
+            "1.0.0",
+            {"sequence_length": 2, "correct_order": True},
+        ),
+    ],
+)
+def test_today_returns_resumable_run_for_fixed_schedule_activities(
+    activity: str, version: str, payload: dict
+) -> None:
+    with world(client) as w:
+        child_id = str(w.children["child_a"])
+        headers = w.h("parent_a")
+        session_id = client.post("/sessions", headers=headers, json={"child_id": child_id}).json()[
+            "id"
+        ]
+        run_id = client.post(
+            "/activity-runs",
+            headers=headers,
+            json={
+                "session_id": session_id,
+                "activity": activity,
+                "activity_version": version,
+                "day_index": 1,
+            },
+        ).json()["id"]
+        event_id = uuid.uuid5(uuid.UUID(run_id), f"{activity}:response:0")
+        sent = client.post(
+            "/events/batch",
+            headers=headers,
+            json={
+                "events": [
+                    {
+                        "event_id": str(event_id),
+                        "child_id": child_id,
+                        "session_id": session_id,
+                        "activity_run_id": run_id,
+                        "activity": activity,
+                        "activity_version": version,
+                        "event_type": "response",
+                        "ts_client": datetime.now(UTC).isoformat(),
+                        "payload": payload,
+                    }
+                ]
+            },
+        )
+        assert sent.status_code == 200
+        assert sent.json()["accepted"] == 1
+
+        today = client.get(f"/children/{child_id}/today", headers=headers).json()
+        assert today["resumable_run"] == {
+            "session_id": session_id,
+            "run_id": run_id,
+            "activity": activity,
+            "activity_version": version,
+            "content_version": "2026.12.1",
+            "trial_order": [],
+            "accepted_event_ids": [str(event_id)],
+        }
+
+        done = client.patch(
+            f"/activity-runs/{run_id}", headers=headers, json={"status": "completed"}
+        )
+        assert done.status_code == 200
+        after = client.get(f"/children/{child_id}/today", headers=headers).json()
+        assert after["resumable_run"] is None
+        assert activity in after["finished_activities"]

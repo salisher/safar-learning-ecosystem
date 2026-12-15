@@ -4,6 +4,7 @@ import '../../l10n/gen/app_localizations.dart';
 String? translatedOnboardingError(AppLocalizations l10n, FieldError error) =>
     switch ((error.path.firstOrNull, error.type)) {
       ('date_of_birth', 'age_out_of_range') => l10n.onbDobOutOfRange,
+      ('date_of_birth', 'date_of_birth_in_future') => l10n.onbDobOutOfRange,
       ('school_name', 'school_required') => l10n.onbSchoolRequired,
       ('school_id', 'school_not_found') => l10n.onbSchoolNotFound,
       _ => null,

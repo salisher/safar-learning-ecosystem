@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.db import SessionLocal
 from app.main import app
-from app.models import ChildSession, Plan, SkillScore, Week1Progress
+from app.models import ChildSession, Plan, SignalEvent, SkillScore, Week1Progress
 from app.models.sessions import WEEK1_DAYS
 from app.week1.gate import completed_days, current_day_index
 from app.week1.schedule import activities_for_day
@@ -241,6 +241,41 @@ def test_finishing_day_six_after_day_seven_triggers_scoring_and_a_plan(
     _assert_week1_completion(child_id, (1, 2, 3, 4, 5, 7, 6))
 
 
+def _start_week1_run(session_id: uuid.UUID, day: int, activity: str) -> str:
+    created = client.post(
+        "/activity-runs",
+        json={
+            "session_id": str(session_id),
+            "activity": activity,
+            "activity_version": "1.0.0",
+            "day_index": day,
+        },
+    )
+    assert created.status_code == 201
+    return created.json()["id"]
+
+
+def _stars_trial_batch(
+    child_id: uuid.UUID, session_id: uuid.UUID, run_id: str, *, target: str = "star"
+) -> dict:
+    return {
+        "events": [
+            {
+                "event_id": str(uuid.uuid4()),
+                "child_id": str(child_id),
+                "session_id": str(session_id),
+                "activity_run_id": run_id,
+                "activity": "stars_not_clouds",
+                "activity_version": "1.0.0",
+                "event_type": "tap",
+                "ts_client": datetime.now(UTC).isoformat(),
+                "payload": {"target": target, "correct": target == "star", "reaction_ms": 400},
+            }
+            for _ in range(5)
+        ]
+    }
+
+
 def _assert_week1_completion(child_id: uuid.UUID, day_order: tuple[int, ...]) -> None:
     session_id = _create_session(child_id)
     completion = {"status": "completed"}
@@ -260,42 +295,13 @@ def _assert_week1_completion(child_id: uuid.UUID, day_order: tuple[int, ...]) ->
                 assert client.get(f"/children/{child_id}/plan").status_code == 404
 
             for activity in activities_for_day(day):
-                created = client.post(
-                    "/activity-runs",
-                    json={
-                        "session_id": str(session_id),
-                        "activity": activity,
-                        "activity_version": "1.0.0",
-                        "day_index": day,
-                    },
-                )
-                assert created.status_code == 201
-                run_id = created.json()["id"]
+                run_id = _start_week1_run(session_id, day, activity)
 
                 if activity == "stars_not_clouds":
                     # An activity run alone has no trial events to score.
                     batch = client.post(
                         "/events/batch",
-                        json={
-                            "events": [
-                                {
-                                    "event_id": str(uuid.uuid4()),
-                                    "child_id": str(child_id),
-                                    "session_id": str(session_id),
-                                    "activity_run_id": run_id,
-                                    "activity": "stars_not_clouds",
-                                    "activity_version": "1.0.0",
-                                    "event_type": "tap",
-                                    "ts_client": datetime.now(UTC).isoformat(),
-                                    "payload": {
-                                        "target": "star",
-                                        "correct": True,
-                                        "reaction_ms": 400,
-                                    },
-                                }
-                                for _ in range(5)
-                            ]
-                        },
+                        json=_stars_trial_batch(child_id, session_id, run_id),
                     )
                     assert batch.status_code == 200
                     assert batch.json()["accepted"] == 5
@@ -340,5 +346,72 @@ def _assert_week1_completion(child_id: uuid.UUID, day_order: tuple[int, ...]) ->
             assert [plan.id for plan in plans] == [plan_id]
             scores = db.query(SkillScore).filter_by(child_id=child_id).all()
             assert {score.id for score in scores} == score_ids
+    finally:
+        _delete_session(session_id)
+
+
+def test_late_week1_trial_events_are_stored_without_recomputing_baseline_or_plan(
+    child_id: uuid.UUID,
+) -> None:
+    def baseline_and_plan() -> tuple[dict[uuid.UUID, tuple[float, float]], tuple[uuid.UUID, int]]:
+        with SessionLocal() as db:
+            baseline = {
+                score.id: (score.score, score.confidence)
+                for score in db.query(SkillScore).filter_by(child_id=child_id, is_baseline=True)
+            }
+            plan = db.query(Plan).filter_by(child_id=child_id, status="active").one()
+            return baseline, (plan.id, plan.version)
+
+    session_id = _create_session(child_id)
+    try:
+        late_batch = None
+        for day in range(1, WEEK1_DAYS + 1):
+            for activity in activities_for_day(day):
+                run_id = _start_week1_run(session_id, day, activity)
+                if activity == "stars_not_clouds":
+                    if day == 1:
+                        # Supply on-time evidence so finishing Week 1 saves a baseline.
+                        response = client.post(
+                            "/events/batch", json=_stars_trial_batch(child_id, session_id, run_id)
+                        )
+                        assert response.status_code == 200
+                        assert response.json()["accepted"] == 5
+                    else:
+                        # Cloud taps are scoreable and would lower the score on a recompute.
+                        late_run_id = uuid.UUID(run_id)
+                        late_batch = _stars_trial_batch(
+                            child_id, session_id, run_id, target="cloud"
+                        )
+
+                response = client.patch(f"/activity-runs/{run_id}", json={"status": "completed"})
+                assert response.status_code == 200
+
+        assert late_batch is not None
+        assert current_day_index_for(child_id) is None
+        baseline, plan = baseline_and_plan()
+        [(score, _confidence)] = baseline.values()
+        assert score == 100.0
+        assert plan[1] == 1
+
+        event_ids = sorted(event["event_id"] for event in late_batch["events"])
+        with SessionLocal() as db:
+            assert db.query(SignalEvent).filter_by(activity_run_id=late_run_id).count() == 0
+
+        for accepted, duplicates in ((len(event_ids), 0), (0, len(event_ids))):
+            response = client.post("/events/batch", json=late_batch)
+            assert response.status_code == 200
+            assert response.json() == {
+                "accepted": accepted,
+                "duplicates": duplicates,
+                "rejected": 0,
+                "rejected_events": [],
+            }
+            with SessionLocal() as db:
+                stored_ids = sorted(
+                    str(event.event_id)
+                    for event in db.query(SignalEvent).filter_by(activity_run_id=late_run_id)
+                )
+            assert stored_ids == event_ids
+            assert baseline_and_plan() == (baseline, plan)
     finally:
         _delete_session(session_id)

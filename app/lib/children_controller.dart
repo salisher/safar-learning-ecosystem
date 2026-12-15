@@ -15,20 +15,26 @@ class ChildrenController extends ChangeNotifier {
   List<ChildSummary> children = const [];
   ApiErrorKind? error;
   ChildSummary? _playing;
+  int _request = 0;
 
   ChildSummary? get playing => _playing;
 
   Future<void> refresh() async {
+    final request = ++_request;
     status = ChildrenStatus.loading;
     error = null;
     notifyListeners();
     try {
-      children = await api.myChildren();
+      final result = await api.myChildren();
+      if (request != _request) return;
+      children = result;
       status = ChildrenStatus.loaded;
-      if (_playing != null && !children.any((c) => c.id == _playing!.id)) {
-        _playing = null;
+      if (_playing != null) {
+        final matching = children.where((c) => c.id == _playing!.id);
+        _playing = matching.isEmpty ? null : matching.first;
       }
     } on ApiException catch (e) {
+      if (request != _request) return;
       status = ChildrenStatus.failed;
       error = e.kind;
     }
@@ -47,6 +53,7 @@ class ChildrenController extends ChangeNotifier {
 
   /// On sign-out.
   void clear() {
+    _request++;
     status = ChildrenStatus.idle;
     children = const [];
     _playing = null;

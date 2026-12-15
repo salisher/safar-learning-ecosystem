@@ -1,4 +1,157 @@
 {
+  "adminWelcome": "Welcome, {name}",
+  "@adminWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDirectory": "Staff directory",
+  "adminCreate": "Create staff account",
+  "adminReviews": "Review workspace",
+  "adminOverview": "Staff overview",
+  "adminTotal": "Total staff",
+  "adminActiveStaff": "Active staff",
+  "adminTeachers": "Teachers",
+  "adminTherapists": "Therapists",
+  "adminInactiveStaff": "Deactivated staff",
+  "adminSearch": "Search by name or phone",
+  "adminRole": "Role",
+  "adminStatus": "Account status",
+  "adminAllRoles": "All roles",
+  "adminAllStatuses": "All statuses",
+  "adminActive": "Active",
+  "adminInactive": "Deactivated",
+  "adminNoStaff": "No staff match your search or filters.",
+  "adminDirectoryEmpty": "No staff accounts to display.",
+  "adminClearFilters": "Clear filters",
+  "adminPageRange": "{first}–{last} of {total}",
+  "@adminPageRange": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminPrevious": "Previous page",
+  "adminNext": "Next page",
+  "adminStaffMember": "Staff member",
+  "adminActions": "Actions",
+  "adminDetails": "Account details",
+  "adminDeactivate": "Deactivate",
+  "adminName": "Full name",
+  "adminNameRequired": "Enter the staff member’s full name.",
+  "adminRoleRequired": "Choose a staff role.",
+  "adminSelectRole": "Choose a role",
+  "adminCreated": "Staff account created.",
+  "adminDuplicate": "An account already uses this mobile number.",
+  "adminInvalid": "Check the details and try again.",
+  "adminRestricted": "You need an active admin account to open this page.",
+  "adminMissing": "This staff account could not be found.",
+  "adminCannotDeactivate": "This account cannot be deactivated. Your own account and the last active admin are protected.",
+  "adminCreatedAt": "Created on",
+  "adminDeactivatedAt": "Deactivated on",
+  "adminDeactivatedBy": "Deactivated by (admin ID)",
+  "adminDeactivateReason": "Reason for deactivation",
+  "adminDeactivateTitle": "Deactivate account?",
+  "adminSessionWarning": "All active sessions for this person will end immediately. They will no longer be able to sign in.",
+  "adminReasonRequired": "Write a reason to deactivate this account.",
+  "adminConfirmDeactivate": "Confirm deactivation",
+  "adminDeactivated": "Staff account deactivated.",
+  "adminNoQueues": "No review queues available",
+  "adminReviewApproval": "Approved queues will appear here.",
+  "adminQueueUpdate": "Update Safar to open the available review queues.",
+  "loginPhoneLabel": "Mobile number",
+  "loginCodeLabel": "Check your messages",
+  "loginCodeField": "6-digit code",
+  "loginSending": "Sending code…",
+  "loginChecking": "Checking code…",
+  "loginResend": "Resend code",
+  "loginResent": "A new code was sent. Use the latest code.",
+  "onbSaving": "Saving answers…",
+  "gameComplete": "Activity finished",
+  "gameStopped": "Activity stopped",
+  "gamePaused": "Game paused",
+  "gamePause": "Pause",
+  "wordReplay": "Play word again",
+  "settingsTitle": "Settings",
+  "comfortTitle": "Comfort & accessibility",
+  "comfortCalmMode": "Calm colors",
+  "comfortCalmModeHelp": "Use softer, lower-contrast card backgrounds.",
+  "comfortReducedMotion": "Reduce motion",
+  "comfortReducedMotionHelp": "Turn off screen animations and transitions.",
+  "comfortLargeText": "Larger text",
+  "comfortLargeTextHelp": "Increase text size across screens.",
+  "comfortSound": "Sound on",
+  "comfortSoundHelp": "Play spoken word prompts during listening activities.",
+  "comfortSoundMutedNotice": "Sound is turned off in Settings. Turn sound on to hear the word.",
+  "comfortTurnSoundOn": "Turn sound on",
+  "syncTitle": "Sync",
+  "syncSending": "Syncing saved activity…",
+  "syncClear": "Nothing is waiting to sync on this device.",
+  "syncHeld": "Some activity could not be sent. It is still on this device.",
+  "syncPending": "Activity is saved on this device and waiting to sync.",
+  "syncNow": "Sync now",
+  "syncUnavailable": "Safar couldn’t sync. Your activity is still on this device.",
+  "syncStateSynced": "Synced",
+  "syncStateSaved": "Saved on device",
+  "syncStateWaiting": "Waiting to sync",
+  "syncStateSending": "Sending…",
+  "syncStateFailed": "Sync failed",
+  "syncStateHeld": "Held back",
+  "syncPendingCount": "{count} saved items waiting to sync.",
+  "@syncPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncAllDone": "All saved results have synced.",
+  "reconnectAction": "Reconnect",
+  "reconnectAndSync": "Reconnect and sync",
+  "reconnectAndSave": "Reconnect and save",
+  "reconnectAndStart": "Reconnect and start",
+  "offlineSetupSaved": "Your answers are saved on this device. Connect to the internet to finish setup.",
+  "offlineStartNeeded": "Starting a new activity needs an internet connection. Your saved progress is safe.",
+  "offlineResumeTitle": "Saved activity on this device",
+  "offlineResumeBody": "You can continue {activity} offline. Results will sync when you reconnect.",
+  "@offlineResumeBody": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineResumeButton": "Continue saved activity",
+  "todayStartFresh": "Start over",
+  "loadingLabel": "Loading…",
+  "todayNext": "Up next",
+  "todayStartConflict": "This start request conflicts with an earlier one. Ask a guardian for help.",
+  "todayPlan": "Practice plan",
+  "pondInstructions": "Tap when you see a fish. If you see a leaf, wait quietly for the next picture.",
+  "pondFish": "Fish",
+  "pondLeaf": "Leaf",
+  "wordInstructions": "Listen to a word in English, then tap the picture that matches it.",
+  "wordListen": "Listen",
+  "wordAudioError": "The word could not play. Tap Listen to try again.",
+  "wordCat": "Cat",
+  "wordBat": "Bat",
+  "wordCoat": "Coat",
+  "wordGoat": "Goat",
+  "wordBear": "Bear",
+  "wordPear": "Pear",
+  "wordChair": "Chair",
+  "wordHair": "Hair",
+  "wordLight": "Light",
+  "wordKite": "Kite",
   "viewProgress": "View progress",
   "week1ProgressTitle": "Week 1 progress",
   "week1NoDays": "No days completed yet.",
@@ -6,14 +159,96 @@
   "@week1Day": {"placeholders": {"day": {"type": "int"}}},
   "week1Complete": "Complete",
   "week1NotComplete": "Not completed yet",
+  "progressNextTitle": "Next step",
+  "progressNextWeek1": "Continue Week 1 with Day {day}.",
+  "@progressNextWeek1": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "progressNextPlan": "Week 1 is complete. Practice plan activities are ready.",
+  "progressNextRecheck": "Check-in {sequence} is due. {remaining} activities left.",
+  "@progressNextRecheck": {
+    "placeholders": {
+      "sequence": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "progressOpenToday": "Open Today",
+  "progressDaysSummary": "{completed} of {total} days completed",
+  "@progressDaysSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "progressFinishedActivities": "Finished or skipped",
+  "progressSuggestedGames": "Suggested games",
+  "progressNoGames": "No games are ready to play right now.",
+  "progressUpcomingActivities": "Other activities in the schedule",
+  "progressCurrentActivities": "Current activities",
+  "progressOptionalPractice": "Optional practice",
+  "progressPracticeAreas": "Practice areas",
+  "progressPlanTitle": "Practice plan",
+  "progressPlanLocked": "Your child's practice plan unlocks after all 7 Week 1 days are complete.",
+  "progressPlanEmpty": "No practice areas are listed in this plan yet.",
+  "progressPlanUnavailable": "Practice plan details aren't available right now.",
+  "progressScheduleUnavailable": "Today's activities aren't available right now.",
+  "progressRecheckTitle": "6-week check-in",
+  "progressRecheckCount": "{done} done, {remaining} remaining",
+  "@progressRecheckCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "progressLoading": "Loading progress and plan…",
+  "todayLoading": "Loading today's activities…",
+  "todayNextWeek1": "Finish today's activities to complete Day {day}.",
+  "@todayNextWeek1": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "todayNextPlan": "Pick any practice activity below.",
+  "todayNextRecheck": "Complete the check-in activities below to update the practice plan.",
+  "moduleFocusAttention": "Focus & attention",
+  "moduleSpeechLanguage": "Speech & language",
+  "moduleSocialEmotional": "Social & feelings",
+  "moduleConfidenceBuilder": "Confidence builder",
+  "moduleRoutineSensory": "Routine & comfort",
   "onbSchoolNotFound": "That school is no longer available. Choose another or enter its name.",
   "todayTitle": "Today",
+  "todayDayOfTotal": "Day {day} of {total}",
+  "@todayDayOfTotal": {
+    "placeholders": {
+      "day": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "todayRecheck": "Check-in activities",
   "todayNoActivities": "There are no activities to play right now.",
   "todayReoffers": "Try again if you like",
   "todayPlaceholder": "This activity is coming soon.",
   "todayPlay": "Play",
   "todayContinue": "Continue",
+  "todayContinueActivity": "Continue activity",
   "todaySkip": "Skip for now",
   "todayFinish": "Finish session",
   "todaySaved": "Saved on this device. Waiting to sync.",
@@ -219,7 +454,7 @@
   "@onbSkip": {
     "description": "Skips an optional question. First draft; needs native review."
   },
-  "onbSubmit": "Finish",
+  "onbSubmit": "Save and finish",
   "@onbSubmit": {
     "description": "Sends the onboarding answers. First draft; needs native review."
   },
@@ -243,7 +478,7 @@
   "@onbConsentTitle": {
     "description": "Consent screen title. First draft; needs native review."
   },
-  "onbConsentIntro": "Safar uses your answers only to choose activities for your child. You can change these choices later in settings.",
+  "onbConsentIntro": "Safar uses your answers to choose activities for your child. You can review these choices before you save.",
   "@onbConsentIntro": {
     "description": "Consent intro. CONTENT: needs legal and native-speaker review. First draft; needs native review."
   },
@@ -634,6 +869,19 @@
   "@pickerAddChild": {
     "description": "Opens the sibling flow. First draft; needs native review."
   },
+  "pickerResumeChild": "Resume adding a child",
+  "onbDraftRestored": "Resumed your saved setup draft.",
+  "onbDiscardDraft": "Start fresh",
+  "onbReloadOptions": "Reload options",
+  "editProfileTitle": "Edit profile",
+  "editProfileButton": "Edit profile",
+  "editProfileSave": "Save changes",
+  "editProfileSaved": "Profile updated.",
+  "editConsentSection": "Update permissions",
+  "editConsentHelp": "Turn on only if you want to record a new set of permissions.",
+  "accessChangedError": "Your access to this child has changed. Return to the child list to refresh.",
+  "accessRoleError": "This account can't open the child list. Sign out or check your account role.",
+  "returnToChildren": "Back to child list",
   "ageBand": "Age {from} to {to}",
   "@ageBand": {
     "description": "Age band on a child card. First draft; needs native review.",
@@ -658,5 +906,493 @@
   "homeChangeChild": "Change child",
   "@homeChangeChild": {
     "description": "Back to the child picker. First draft; needs native review."
-  }
+  },
+  "dashboardRoleUnavailable": "We couldn’t confirm your account. Connect and try again.",
+  "dashboardTeacher": "Teacher",
+  "dashboardTherapist": "Therapist",
+  "dashboardAdmin": "Admin",
+  "dashboardAdminLanding": "You’re signed in to Safar as an administrator.",
+  "dashboardAccessChanged": "Access has changed. Refresh to see what is available.",
+  "dashboardNoChildren": "No children are shared with you yet.",
+  "dashboardRefresh": "Refresh",
+  "dashboardLastOpened": "Last opened",
+  "dashboardAssignments": "Assigned practice",
+  "dashboardReview": "Practice review",
+  "dashboardAssign": "Assign a game",
+  "dashboardNoAssignments": "No games assigned yet.",
+  "dashboardAssigned": "Ready to play",
+  "dashboardGame": "Game",
+  "dashboardDueDate": "Due",
+  "dashboardDueOptional": "Add a due date (optional)",
+  "dashboardClearDate": "Clear date",
+  "dashboardCancel": "Cancel",
+  "dashboardBaseline": "Starting point",
+  "dashboardLatestRecheck": "Latest check-in",
+  "dashboardNoScores": "No scores are available for this check-in.",
+  "dashboardNoRecheck": "There hasn’t been a follow-up check-in yet.",
+  "dashboardOverride": "Update practice plan",
+  "dashboardPlanHistory": "Plan history",
+  "dashboardPlanVersion": "Version {version}",
+  "dashboardWeightsHint": "Enter a share for each area you want to include. The percentages must add up to 100.",
+  "dashboardReason": "Reason for the change",
+  "dashboardReasonRequired": "Write a reason before saving.",
+  "dashboardSave": "Save",
+  "dashboardSharing": "Sharing",
+  "dashboardGrant": "Share access",
+  "dashboardNoShares": "No staff access has been shared yet.",
+  "dashboardRevoke": "Remove access",
+  "dashboardRevokeConfirm": "Remove this person’s access to this child?",
+  "dashboardRestoreConfirm": "Give this person access to this child again?",
+  "dashboardRevoked": "Access removed",
+  "dashboardAccessOn": "Access active",
+  "dashboardAccessPaused": "Access unavailable",
+  "dashboardStaffPhone": "Staff member’s registered phone",
+  "dashboardStaffNotFound": "No active account matches that number and role.",
+  "dashboardTeacherConsentOff": "Turn on teacher sharing in the child’s consent settings first.",
+  "dashboardSharingConsent": "Edit consent settings",
+  "dashboardPlayNext": "Play next",
+  "dashboardRecent": "Recent activities",
+  "dashboardNoRecent": "No completed activities to show yet.",
+  "skillAttention": "Staying focused",
+  "skillPause": "Pausing and waiting",
+  "skillRemember": "Remembering steps",
+  "skillListen": "Listening to understand",
+  "skillRead": "Reading to understand",
+  "skillSounds": "Hearing sound differences",
+  "skillFeelings": "Recognizing feelings",
+  "skillChoices": "Making choices with others",
+  "skillKeepTrying": "Keeping at a task",
+  "skillSpeak": "Saying sounds",
+  "skillExpress": "Expressing ideas",
+  "skillConversation": "Taking turns in conversation",
+  "copyPatternInstructions": "Watch the blocks light up one by one. Then tap the same blocks in the same order.",
+  "copyPatternWatch": "Watch the pattern...",
+  "copyPatternTap": "Your turn! Tap the blocks in order.",
+  "copyPatternRound": "Pattern {current} of {total}",
+  "@copyPatternRound": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "copyPatternProgress": "Tapped {tapped} of {total}",
+  "@copyPatternProgress": {
+    "placeholders": {
+      "tapped": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "copyPatternBlockLabel": "Block {number}",
+  "@copyPatternBlockLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherClassesTitle": "Classes",
+  "teacherSharedLearnersTitle": "Shared learners",
+  "teacherCreateClass": "Create class",
+  "teacherClassNameHint": "Class name (e.g., Grade 2 Morning)",
+  "teacherClassNameRequired": "Please write a class name.",
+  "teacherNoClasses": "No classes yet. Create a class to group learners and assign games together.",
+  "teacherClassEligibleCount": "Active learners: {count}",
+  "@teacherClassEligibleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherClassUnavailableCount": "Unavailable: {count}",
+  "@teacherClassUnavailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherAddLearner": "Add learner",
+  "teacherNoMoreLearners": "All shared learners are already in this class.",
+  "teacherAssignToClass": "Assign to class",
+  "teacherSelectLearners": "Choose learners",
+  "teacherSelectOneLearner": "Choose at least one learner.",
+  "teacherClassNoLearners": "No learners in this class yet. Add learners who are shared with you.",
+  "teacherLearnerUnavailableTitle": "Learner access unavailable",
+  "teacherLearnerUnavailableBody": "Sharing for this learner was paused or removed. Private details are not shown.",
+  "teacherRemoveFromClass": "Remove from class",
+  "teacherRemoveLearnerConfirm": "Remove this learner from the class?",
+  "teacherAssignedSummary": "Assignments saved: {count}",
+  "@teacherAssignedSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherAssignedAlreadySent": "This group assignment was already saved.",
+  "historyTitle": "Learning history",
+  "historyLoading": "Loading learning history...",
+  "historyFilterAll": "All time",
+  "historyFilter7Days": "Last 7 days",
+  "historyFilter30Days": "Last 30 days",
+  "historyEmptyAll": "No activities recorded yet. Completed, skipped, and assigned games will appear here.",
+  "historyEmptyRange": "No activities recorded in this time range. Try a wider time filter.",
+  "historyCompletedDaysList": "Completed Week 1 days: {days}",
+  "@historyCompletedDaysList": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNextHeading": "What to practise next",
+  "historyNextAssigned": "Assigned by teacher: {games}",
+  "@historyNextAssigned": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNextPlanFocus": "Current focus areas: {areas}",
+  "@historyNextPlanFocus": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "historyBaselineRecorded": "Starting point saved from Week 1. Future check-ins compare progress only to your child’s own starting point.",
+  "historyBaselineRecheckNote": "Compared with your child’s own starting point, {steady} of {total} areas are steady or growing.",
+  "@historyBaselineRecheckNote": {
+    "placeholders": {
+      "steady": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "historyCategoryWeek1": "Week 1",
+  "historyCategoryWeek1Day": "Week 1 · Day {day}",
+  "@historyCategoryWeek1Day": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "historyCategoryAssigned": "Assigned practice",
+  "historyCategoryPractice": "Practice",
+  "historyCategoryRecheck": "Check-in {number}",
+  "@historyCategoryRecheck": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "historyStatusCompleted": "Completed",
+  "historyStatusSkipped": "Skipped",
+  "historyStatusStopped": "Stopped early",
+  "historyStatusAssigned": "Assigned",
+  "historyDescStars": "Practised staying focused and pausing before tapping.",
+  "historyDescPond": "Practised watching calmly and noticing targets.",
+  "historyDescWhichWord": "Practised listening closely to similar-sounding words.",
+  "historyDescCopyPattern": "Practised remembering and repeating a sequence of blocks.",
+  "historyDescSensory": "Set comfortable sound, colour, and pace preferences.",
+  "historyDescDefault": "Spent time practising everyday learning skills in Safar.",
+  "adminTabStaff": "Staff directory",
+  "adminTabReviews": "Review queue",
+  "adminAddStaff": "Add staff member",
+  "adminStaffNameHint": "Full name (e.g., Demo Teacher Two)",
+  "adminStaffNameRequired": "Please enter a name.",
+  "adminStaffPhoneHint": "Phone number (e.g., +923001234567)",
+  "adminStaffPhoneRequired": "Please enter a valid phone number.",
+  "adminStaffPhoneExists": "An account with this phone number already exists.",
+  "adminFilterAll": "All",
+  "adminFilterActive": "Active",
+  "adminFilterDeactivated": "Deactivated",
+  "adminStatusActive": "Active",
+  "adminStatusDeactivated": "Deactivated",
+  "adminDeactivateConfirm": "Deactivating this account immediately ends all active sessions and prevents future sign-in.",
+  "adminDeactivateReasonHint": "Reason for deactivation",
+  "adminDeactivateReasonRequired": "Write a reason before deactivating.",
+  "adminAuditTitle": "Account audit trail",
+  "adminAuditButton": "Audit trail",
+  "adminAuditCreated": "Account created",
+  "adminAuditDeactivated": "Account deactivated",
+  "adminAuditEmpty": "No audit entries recorded yet.",
+  "adminLoadMore": "Load more",
+  "adminQueueSafety": "Safety flags",
+  "adminQueueSupport": "Support signals",
+  "adminStatusOpen": "Open",
+  "adminStatusReviewed": "Reviewed",
+  "adminStatusReferred": "Referred",
+  "adminStatusDismissed": "Dismissed",
+  "adminStatusPending": "Pending review",
+  "adminStatusConfirmed": "Confirmed",
+  "adminNoReviewItems": "No items in this review queue right now.",
+  "adminReviewActionTitle": "Confirm review action",
+  "adminReviewNoteHint": "Optional review note",
+  "adminReviewMarkReviewed": "Mark reviewed",
+  "adminReviewMarkReferred": "Mark referred",
+  "adminReviewMarkDismissed": "Dismiss",
+  "adminReviewConfirmSignal": "Confirm signal",
+  "adminReviewSignalPrompt": "Update this support signal’s status? This review is recorded with your admin account.",
+  "adminChildRef": "Child ID: {id}",
+  "@adminChildRef": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTabAudit": "Access history",
+  "adminTabContent": "Content review",
+  "auditStaffId": "Staff ID",
+  "auditApply": "Apply filters",
+  "auditActionGrant": "Access granted",
+  "auditActionRevoke": "Access revoked",
+  "auditActionStaffCreated": "Staff created",
+  "auditActionStaffDeactivated": "Staff deactivated",
+  "auditActionChildAccess": "Child access",
+  "auditOutcomeGranted": "Granted",
+  "auditOutcomeDenied": "Denied",
+  "auditOutcomeRecorded": "Recorded",
+  "auditFilterFromDate": "From date",
+  "auditFilterToDate": "To date",
+  "auditClearFilters": "Clear filters",
+  "auditNoEvents": "No audit events match these filters.",
+  "auditDetailTitle": "Audit event details",
+  "auditActorLabel": "Actor: {name}",
+  "@auditActorLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditTargetLabel": "Target: {name}",
+  "@auditTargetLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "contentNewDraft": "New draft version",
+  "contentVersionHint": "Version (e.g., 2026.12.2)",
+  "contentVersionRequired": "Write a version like 2026.12.2.",
+  "contentVersionExists": "This content version already exists for the activity.",
+  "contentStatusDraft": "Draft",
+  "contentStatusApproved": "Approved",
+  "contentStatusPublished": "Published",
+  "contentSourceBuiltin": "Built-in",
+  "contentLocalesReady": "Approved locales ready",
+  "contentLocalesMissing": "Approved locales missing",
+  "contentAssetsReady": "Assets ready",
+  "contentAssetsMissing": "Assets missing",
+  "contentApproveButton": "Approve",
+  "contentApproveTitle": "Approve content draft",
+  "contentApproveNoteHint": "Approval review note",
+  "contentApproveNoteRequired": "Write an approval note before saving.",
+  "contentPublishButton": "Publish",
+  "contentPublishTitle": "Publish content version",
+  "contentPublishConfirm": "Publish this approved version? New runs will use it, while active runs continue on their original version.",
+  "contentNoVersions": "No content versions match this filter.",
+  "calendarCancelled": "This assignment was cancelled and cannot be changed.",
+  "calendarCompleted": "Completed assignments cannot be changed.",
+  "calendarRevoked": "Teacher access to this child has been revoked.",
+  "teacherCalendarTitle": "Calendar & follow-ups",
+  "teacherCoverageTitle": "Practice coverage",
+  "teacherBucketUpcoming": "Upcoming",
+  "teacherBucketPastDue": "Past due",
+  "teacherBucketCompleted": "Completed",
+  "teacherBucketCancelled": "Cancelled",
+  "teacherNoAssignmentsInBucket": "No assignments in this view right now.",
+  "teacherRescheduleButton": "Reschedule",
+  "teacherRescheduleTitle": "Update due date",
+  "teacherRescheduleNoteHint": "Optional note for this change",
+  "teacherCancelAssignmentButton": "Cancel",
+  "teacherCancelAssignmentTitle": "Cancel practice assignment",
+  "teacherCancelAssignmentConfirm": "Cancel this pending assignment? It will leave the child’s active list while keeping history and Week 1 intact.",
+  "teacherClearDueDate": "Remove due date",
+  "teacherAssignmentHistoryCount": "{count, plural, =1{1 update recorded} other{{count} updates recorded}}",
+  "@teacherAssignmentHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoverageProgress": "{completed} of {assigned} completed",
+  "@teacherCoverageProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "assigned": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoveragePendingCount": "{count} pending",
+  "@teacherCoveragePendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoveragePastDueCount": "{count} past due",
+  "@teacherCoveragePastDueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherCoverageAllClasses": "All classes",
+  "teacherCoverageAllGames": "All games",
+  "teacherCoverageByGame": "By game",
+  "teacherCoverageFollowUps": "Needs follow-up",
+  "teacherCoverageNoData": "No eligible assignments match these filters.",
+  "teacherCoverageAllCaughtUp": "No pending follow-ups for these filters.",
+  "therapistTabReview": "Progress & plan",
+  "therapistTabGoals": "Goals & follow-ups",
+  "therapistTabNotes": "Practice notes",
+  "therapistAddGoal": "Add learning goal",
+  "therapistGoalTitleHint": "Learning goal (e.g., Practise calm listening twice a week)",
+  "therapistGoalTitleRequired": "Write a learning goal before saving.",
+  "therapistGoalSuggestedGame": "Suggested practice game (optional)",
+  "therapistGoalNoGame": "No specific game",
+  "therapistGoalFollowUpOptional": "Add follow-up date (optional)",
+  "therapistGoalNoteHint": "Optional note",
+  "therapistGoalFollowUpLabel": "Follow-up: {date}",
+  "@therapistGoalFollowUpLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "therapistGoalDue": "Follow-up due",
+  "therapistGoalUpdatedBy": "Updated by {name}",
+  "@therapistGoalUpdatedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "therapistGoalMarkReviewed": "Mark reviewed",
+  "therapistGoalReopen": "Reopen goal",
+  "therapistGoalHistoryTitle": "Goal history",
+  "therapistGoalHistoryButton": "History",
+  "therapistGoalNoItems": "No practice goals in this view yet.",
+  "therapistGoalActionCreated": "Goal created",
+  "therapistGoalActionUpdated": "Goal updated",
+  "therapistGoalActionReviewed": "Marked reviewed",
+  "therapistGoalActionReopened": "Goal reopened",
+  "therapistNewNote": "New practice note",
+  "therapistEditDraft": "Edit draft",
+  "therapistNoteStatusDraft": "Draft (private)",
+  "therapistNoteStatusShared": "Shared with guardian",
+  "therapistNoteFilterDrafts": "Drafts",
+  "therapistNoteFilterShared": "Shared",
+  "therapistNoteActivityOptional": "Related activity (optional)",
+  "therapistNoteWhatHelpedLabel": "What helped",
+  "therapistNoteWhatHelpedHint": "Describe what helped the child during practice",
+  "therapistNoteTryNextLabel": "What to try next",
+  "therapistNoteTryNextHint": "Suggest a simple, encouraging next step at home",
+  "therapistNoteFieldsRequired": "Fill in both What helped and What to try next.",
+  "therapistNotePreviewShare": "Preview & share",
+  "therapistNotePreviewTitle": "Guardian preview",
+  "therapistNotePreviewIntro": "This is exactly how the child’s guardian will see this note in Learning history. Once shared, it cannot be edited.",
+  "therapistNoteConfirmShare": "Share with guardian",
+  "therapistNoteNoItems": "No practice notes in this view yet.",
+  "guardianSharedNotesHeading": "Notes from your care team",
+  "guardianSharedNoteBy": "Shared by {name} · {date}",
+  "@guardianSharedNoteBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "audioConsentOffNotice": "Voice recordings are turned off for this child. You can skip this step and keep playing everything else.",
+  "audioMicDeniedNotice": "Microphone access is turned off right now. You can skip this step anytime.",
+  "audioMicUnavailableNotice": "A microphone is not available on this device. You can skip this step anytime.",
+  "audioRecordStart": "Start recording",
+  "audioRecordStop": "Stop recording",
+  "audioRecordingInProgress": "Listening... tap Stop when done.",
+  "audioPlayBack": "Listen back",
+  "audioStopPlayback": "Stop playback",
+  "audioRecordAgain": "Record again",
+  "audioSaveUpload": "Save recording",
+  "devAccounts": "Development accounts",
+  "devAccountGuardian": "Guardian",
+  "devAccountTeacher": "Teacher",
+  "devAccountTherapist": "Therapist",
+  "devAccountAdmin": "Admin",
+  "audioConsentCheckFailed": "Couldn’t check audio consent. Try again or skip this step.",
+  "audioRecordingFailed": "Couldn’t record audio. Please try again.",
+  "audioPlaybackFailed": "Couldn’t play the recording. You can still save it or record again.",
+  "audioPreparingUpload": "Preparing upload…",
+  "audioUploading": "Uploading recording…",
+  "audioAttaching": "Attaching recording…",
+  "audioPrepareFailed": "Couldn’t prepare the upload. Please try again.",
+  "audioUploadFailed": "Couldn’t upload the recording. Please try again.",
+  "audioAttachFailed": "Couldn’t attach the recording. Please try again.",
+  "audioCopyStorageKey": "Copy storage key",
+  "audioStorageKeyCopied": "Storage key copied.",
+  "audioStorageKeyCopyFailed": "Couldn’t copy the storage key. You can select and copy it manually.",
+  "audioUploadSaved": "Recording saved safely.",
+  "audioUploadRetry": "Try upload again",
+  "audioSkipNeutral": "Skip this step",
+  "audioClipReady": "Clip ready ({seconds} s · 16 kHz WAV)",
+  "@audioClipReady": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "debugVoiceCheckTitle": "Try Speak This Line",
+  "debugVoiceCheckSubtitle": "Record a practice line and check its transcript. This leaves Week 1 progress as it is.",
+  "debugVoiceCheckPrompt": "Say a short test phrase aloud (for example: \"The sun is bright today\"), play it back, and save to verify upload.",
+  "debugVoiceCheckSkipped": "Step skipped cleanly — no recording was uploaded.",
+  "@dashboardPlanVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "speakTextInstruction": "Read the line aloud when you’re ready.",
+  "speakTextPrompt": "The sun is bright today.",
+  "speechTranscriptPending": "Recording saved. The transcript is pending.",
+  "speechTranscriptUnavailable": "A transcript is unavailable. The recording can still be reviewed by a therapist.",
+  "speechCheckTranscript": "Check transcript",
+  "speechReviewsTitle": "Speech review",
+  "speechReviewsEmpty": "There are no recordings available to review.",
+  "speechPracticeClip": "Practice recording",
+  "speechRate": "Rate recording",
+  "speechRatingWhole": "Whole line heard",
+  "speechRatingPart": "Part of the line heard",
+  "speechRatingUnable": "Unable to rate"
 }

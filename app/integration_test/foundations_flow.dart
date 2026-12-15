@@ -122,18 +122,6 @@ Future<void> _onboard(
   await _tapKey(tester, 'onb-submit');
 }
 
-QueuedEvent _trial(String childId, Map<String, dynamic> payload) {
-  const uuid = Uuid();
-  return QueuedEvent.create(
-    childId: childId,
-    sessionId: uuid.v4(),
-    activityRunId: uuid.v4(),
-    activity: 'stars_not_clouds',
-    eventType: 'response',
-    payload: payload,
-  );
-}
-
 /// [services] must be fresh: signed out, with an empty queue.
 Future<void> runFoundationsFlow(WidgetTester tester, Services services) async {
   final queue = services.queue!;
@@ -203,8 +191,6 @@ Future<void> runFoundationsFlow(WidgetTester tester, Services services) async {
   expect(find.text('E2E Ali $tag'), findsOneWidget);
   final kids = services.children.children;
   expect(kids.map((c) => c.name), ['E2E Ali $tag', 'E2E Sara $tag']);
-  // ignore: avoid_print
-  print('E2E_CHILD_IDS=${kids.map((c) => c.id).join(',')} PHONE_TAG=$tag');
 
   // Pick the first child; the debug screen is pre-filled with their id.
   await tester.tap(find.text('E2E Ali $tag'));
@@ -225,9 +211,31 @@ Future<void> runFoundationsFlow(WidgetTester tester, Services services) async {
 
   // 4. Idempotent re-send: the same 3 events (same event_ids) go a second time, as
   // if the first response had been lost.
+  final session = await _io(
+    tester,
+    () => services.api.startSession(childId, null),
+  );
+  final run = await _io(
+    tester,
+    () => services.api.startRun(
+      sessionId: session,
+      activity: 'stars_not_clouds',
+      version: '2.0.0',
+      dayIndex: null,
+    ),
+  );
+  QueuedEvent trial(String child, Map<String, dynamic> payload) =>
+      QueuedEvent.create(
+        childId: child,
+        sessionId: session,
+        activityRunId: run,
+        activity: 'stars_not_clouds',
+        eventType: 'response',
+        payload: payload,
+      );
   final again = [
     for (var i = 0; i < 3; i++)
-      _trial(childId, {
+      trial(childId, {
         'trial_type': 'go',
         'responded': true,
         'reaction_ms': 300 + i,
@@ -253,7 +261,7 @@ Future<void> runFoundationsFlow(WidgetTester tester, Services services) async {
   await _io(
     tester,
     () => queue.enqueue(
-      _trial(const Uuid().v4(), {
+      trial(const Uuid().v4(), {
         'trial_type': 'nogo',
         'responded': false,
         'reaction_ms': null,
@@ -265,9 +273,6 @@ Future<void> runFoundationsFlow(WidgetTester tester, Services services) async {
   expect(outcome.parked, 1);
   expect(queue.parkedCount, 1);
   expect(queue.pendingCount, 0);
-
-  // ignore: avoid_print
-  print('E2E_EVENT_IDS=${again.map((e) => e.eventId).join(',')}');
 
   // 6. Sign out from the home screen: the refresh token is revoked on the server.
   await tester.pageBack();

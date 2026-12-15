@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.auth.access import Access
+from app.auth.access import Access, lock_child
 from app.auth.deps import child_access
 from app.db import get_db
 from app.models import Child, Consent, School
@@ -17,6 +17,7 @@ from app.onboarding.validation import (
     validate_schooling,
 )
 from app.schemas.children import ChildOut, ChildUpdateIn, ConsentOut, ConsentUpdateIn
+from app.speech.service import withdraw_audio
 
 router = APIRouter(tags=["children"])
 
@@ -128,6 +129,7 @@ def add_consent(
 ) -> ConsentOut:
     child = _get_child_or_404(db, child_id)
 
+    lock_child(db, child_id)
     previous = db.scalar(
         select(Consent)
         .where(Consent.child_id == child_id, Consent.revoked_at.is_(None))
@@ -145,6 +147,8 @@ def add_consent(
         teacher_share=payload.teacher_share,
     )
     db.add(consent)
+    if not payload.audio:
+        withdraw_audio(db, child_id)
     db.commit()
     db.refresh(consent)
     return ConsentOut.model_validate(consent)

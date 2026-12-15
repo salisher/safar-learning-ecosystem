@@ -6,7 +6,7 @@ from typing import Final
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Child, ChildSession, SignalEvent, SkillScore
+from app.models import ActivityRun, Child, ChildSession, SignalEvent, SkillScore
 from app.onboarding.age import age_band
 from app.scoring import (
     about_me,
@@ -123,7 +123,11 @@ def child_age_band(db: Session, child_id: uuid.UUID) -> str | None:
 
 
 def recompute_scores(
-    db: Session, child_id: uuid.UUID, is_baseline: bool = False
+    db: Session,
+    child_id: uuid.UUID,
+    is_baseline: bool = False,
+    *,
+    recheck_id: uuid.UUID | None = None,
 ) -> list[SkillScore]:
     band = child_age_band(db, child_id)
 
@@ -136,6 +140,12 @@ def recompute_scores(
                     # Agent-sourced events are provisional (decision log 2026-09-29): they
                     # never feed a skill score until validated against human ratings.
                     SignalEvent.source == "game",
+                    ~select(ActivityRun.id)
+                    .where(
+                        ActivityRun.id == SignalEvent.activity_run_id,
+                        ActivityRun.assignment_id.is_not(None),
+                    )
+                    .exists(),
                 )
             ).all()
         )
@@ -180,6 +190,8 @@ def recompute_scores(
         )
         for dimension, parts in by_dimension.items()
     ]
+    for score in new_scores:
+        score.recheck_id = recheck_id
     db.add_all(new_scores)
     db.flush()
     return new_scores

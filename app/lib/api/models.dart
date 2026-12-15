@@ -269,7 +269,10 @@ class TodaySchedule {
     this.activities,
     this.reoffer, {
     this.finishedActivities = const [],
+    this.assignments = const [],
     this.resumableRun,
+    this.planId,
+    this.recheckSequence,
   });
 
   final String phase;
@@ -277,13 +280,22 @@ class TodaySchedule {
   final List<String> activities;
   final List<String> reoffer;
   final List<String> finishedActivities;
+  final List<PracticeAssignment> assignments;
   final ResumableRun? resumableRun;
+  final String? planId;
+  final int? recheckSequence;
 
   factory TodaySchedule.fromJson(Map<String, dynamic> json) => TodaySchedule(
     json['phase'] as String,
     json['day_index'] as int?,
     List<String>.from(json['activities'] as List),
     List<String>.from((json['reoffer'] as List?) ?? const []),
+    planId: json['plan_id'] as String?,
+    recheckSequence: json['recheck_sequence'] as int?,
+    assignments: [
+      for (final item in (json['assignments'] as List?) ?? const [])
+        PracticeAssignment.fromJson(item as Map<String, dynamic>),
+    ],
     finishedActivities: List<String>.from(
       (json['finished_activities'] as List?) ?? const [],
     ),
@@ -300,6 +312,7 @@ class ResumableRun {
     required this.runId,
     required this.activity,
     required this.version,
+    this.contentVersion,
     required this.trialOrder,
     required this.acceptedEventIds,
   });
@@ -308,6 +321,7 @@ class ResumableRun {
   final String runId;
   final String activity;
   final String version;
+  final String? contentVersion;
   final List<String> trialOrder;
   final Set<String> acceptedEventIds;
 
@@ -316,7 +330,123 @@ class ResumableRun {
     runId: json['run_id'] as String,
     activity: json['activity'] as String,
     version: json['activity_version'] as String,
-    trialOrder: List<String>.from(json['trial_order'] as List),
+    contentVersion: json['content_version'] as String?,
+    trialOrder: List<String>.from((json['trial_order'] as List?) ?? const []),
     acceptedEventIds: Set<String>.from(json['accepted_event_ids'] as List),
   );
+}
+
+/// Versioned activity & stimulus catalog manifest (`GET /catalog/activities/{activity}`).
+class ActivityManifest {
+  const ActivityManifest({
+    required this.activity,
+    required this.activityVersion,
+    required this.contentVersion,
+    required this.reviewStatus,
+    required this.locales,
+    required this.timing,
+    required this.assets,
+    required this.trialSchema,
+  });
+
+  final String activity;
+  final String activityVersion;
+  final String contentVersion;
+  final String reviewStatus;
+  final List<String> locales;
+  final Map<String, dynamic> timing;
+  final Map<String, dynamic> assets;
+  final Map<String, dynamic> trialSchema;
+
+  Map<String, dynamic> toJson() => {
+    'activity': activity,
+    'activity_version': activityVersion,
+    'content_version': contentVersion,
+    'review_status': reviewStatus,
+    'locales': locales,
+    'timing': timing,
+    'assets': assets,
+    'trial_schema': trialSchema,
+  };
+
+  factory ActivityManifest.fromJson(Map<String, dynamic> json) =>
+      ActivityManifest(
+        activity: json['activity'] as String,
+        activityVersion: json['activity_version'] as String,
+        contentVersion: json['content_version'] as String,
+        reviewStatus: json['review_status'] as String,
+        locales: List<String>.from((json['locales'] as List?) ?? const []),
+        timing: Map<String, dynamic>.from(
+          (json['timing'] as Map?) ?? const <String, dynamic>{},
+        ),
+        assets: Map<String, dynamic>.from(
+          (json['assets'] as Map?) ?? const <String, dynamic>{},
+        ),
+        trialSchema: Map<String, dynamic>.from(
+          (json['trial_schema'] as Map?) ?? const <String, dynamic>{},
+        ),
+      );
+}
+
+class PlanModuleWeight {
+  const PlanModuleWeight({required this.module, required this.weight});
+
+  final String module;
+  final double weight;
+
+  factory PlanModuleWeight.fromJson(Map<String, dynamic> json) =>
+      PlanModuleWeight(
+        module: json['module'] as String,
+        weight: (json['weight'] as num).toDouble(),
+      );
+}
+
+/// `GET /children/{id}/plan` → `PlanOut`.
+class PracticePlan {
+  const PracticePlan({
+    required this.id,
+    required this.version,
+    required this.status,
+    required this.createdBy,
+    required this.modules,
+  });
+
+  final String id;
+  final int version;
+  final String status;
+  final String createdBy;
+  final List<PlanModuleWeight> modules;
+
+  factory PracticePlan.fromJson(Map<String, dynamic> json) => PracticePlan(
+    id: json['id'] as String,
+    version: json['version'] as int,
+    status: json['status'] as String,
+    createdBy: json['created_by'] as String,
+    modules: [
+      for (final m in (json['modules'] as List?) ?? const [])
+        PlanModuleWeight.fromJson(m as Map<String, dynamic>),
+    ],
+  );
+}
+
+class PracticeAssignment {
+  const PracticeAssignment({
+    required this.id,
+    required this.activity,
+    required this.completed,
+    this.dueDate,
+  });
+
+  final String id;
+  final String activity;
+  final bool completed;
+  final DateTime? dueDate;
+
+  factory PracticeAssignment.fromJson(Map<String, dynamic> json) =>
+      PracticeAssignment(
+        id: json['id'] as String,
+        activity: json['activity'] as String,
+        completed: json['status'] == 'completed',
+        dueDate: DateTime.tryParse(json['due_date'] as String? ?? ''),
+      );
 }

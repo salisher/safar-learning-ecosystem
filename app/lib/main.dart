@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
@@ -8,6 +10,7 @@ import 'app.dart';
 import 'auth/auth_controller.dart';
 import 'auth/token_store.dart';
 import 'children_controller.dart';
+import 'comfort_controller.dart';
 import 'config.dart';
 import 'events/browser_event_store.dart';
 import 'events/event_queue.dart';
@@ -28,6 +31,7 @@ Future<Services> createServices(
   TokenStore? tokenStore,
   LanguageStore? languageStore,
   OnboardingStore? onboardingStore,
+  ComfortStore? comfortStore,
   String? queueDbPath,
 }) async {
   final tokens = tokenStore ?? SecureTokenStore();
@@ -42,6 +46,10 @@ Future<Services> createServices(
     store: languageStore ?? const SecureLanguageStore(),
   );
   await locale.load();
+  final comfort = ComfortController(
+    store: comfortStore ?? const SecureComfortStore(),
+  );
+  await comfort.load();
   final children = ChildrenController(api: api);
   final onboarding = onboardingStore ?? SecureOnboardingStore();
 
@@ -54,7 +62,7 @@ Future<Services> createServices(
         );
   final queue = EventQueue(store: store, send: api.postEventBatch);
   auth.addListener(() {
-    if (auth.status == AuthStatus.signedIn) {
+    if (auth.status == AuthStatus.signedIn && auth.user?.role == 'guardian') {
       queue.start();
     } else {
       queue.stop();
@@ -70,6 +78,7 @@ Future<Services> createServices(
     queue: queue,
     children: children,
     onboardingStore: onboarding,
+    comfort: comfort,
   );
 }
 
@@ -80,16 +89,17 @@ void connectSession(
   ChildrenController children,
   OnboardingStore onboarding,
 ) {
-  var lastStatus = auth.status;
+  var lastSession = (auth.status, auth.user?.id, auth.user?.role);
   auth.addListener(() {
-    final status = auth.status;
-    if (status == lastStatus) return;
-    lastStatus = status;
-    if (status == AuthStatus.signedIn) {
-      children.refresh();
-    } else if (status == AuthStatus.signedOut) {
-      children.clear();
-      onboarding.clearAll();
+    final user = auth.user;
+    final session = (auth.status, user?.id, user?.role);
+    if (session == lastSession) return;
+    lastSession = session;
+    children.clear();
+    if (session.$1 == AuthStatus.signedIn && user?.role == 'guardian') {
+      unawaited(children.refresh());
+    } else if (session.$1 == AuthStatus.signedOut) {
+      unawaited(onboarding.clearAll());
     }
   });
 }

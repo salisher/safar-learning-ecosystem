@@ -2,9 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:safar/api/api_client.dart';
 import 'package:safar/app.dart';
+import 'package:safar/audio/audio_capture_service.dart';
 import 'package:safar/auth/auth_controller.dart';
 import 'package:safar/auth/token_store.dart';
 import 'package:safar/children_controller.dart';
+import 'package:safar/comfort_controller.dart';
 import 'package:safar/events/event_queue.dart';
 import 'package:safar/locale_controller.dart';
 import 'package:safar/main.dart';
@@ -83,12 +85,16 @@ Map<String, dynamic> childJson(String id, String name, {String? avatar}) => {
 
 /// The whole app over a fake backend, with in-memory stores.
 class AppHarness {
-  AppHarness({bool signedIn = false}) {
+  AppHarness({
+    bool signedIn = false,
+    this.publicRequestTimeout = const Duration(seconds: 25),
+  }) {
     api = ApiClient(
       baseUrl: 'http://backend.test',
       tokenStore: tokens,
       onSessionEnded: () => auth.handleSessionEnded(),
       dio: Dio()..httpClientAdapter = http,
+      publicRequestTimeout: publicRequestTimeout,
     );
     auth = AuthController(api: api, tokenStore: tokens);
     children = ChildrenController(api: api);
@@ -163,18 +169,22 @@ class AppHarness {
   }
 
   final http = FakeHttpAdapter();
+  final Duration publicRequestTimeout;
   final tokens = MemoryTokenStore();
   final languages = MemoryLanguageStore();
+  final comfortStore = MemoryComfortStore();
   final onboardingStore = MemoryOnboardingStore();
   late final ApiClient api;
   late final AuthController auth;
   late final ChildrenController children;
   late final LocaleController locale = LocaleController(store: languages);
+  late final ComfortController comfort = ComfortController(store: comfortStore);
 
   /// What `GET /me/children` returns.
   final serverChildren = <Map<String, dynamic>>[];
   Map<String, dynamic>? serverGuardian;
   EventQueue? queue;
+  AudioCaptureService? audioCapture;
 
   /// Every `POST /onboarding` body.
   final onboardingBodies = <Map<String, dynamic>>[];
@@ -189,6 +199,8 @@ class AppHarness {
     queue: queue,
     children: children,
     onboardingStore: onboardingStore,
+    comfort: comfort,
+    audioCapture: audioCapture,
   );
 
   Future<void> pump(WidgetTester tester) async {

@@ -16,9 +16,13 @@ from app.support.patterns import detect_comfort_patterns
 
 
 def recompute_and_replan(
-    db: Session, child_id: uuid.UUID, is_baseline: bool = False
+    db: Session,
+    child_id: uuid.UUID,
+    is_baseline: bool = False,
+    *,
+    recheck_id: uuid.UUID | None = None,
 ) -> tuple[list[SkillScore], Plan]:
-    scores = recompute_scores(db, child_id, is_baseline=is_baseline)
+    scores = recompute_scores(db, child_id, is_baseline=is_baseline, recheck_id=recheck_id)
     # Opens a pending signal at most; a human has to confirm it before it can reach a plan.
     detect_comfort_patterns(db, child_id)
     plan = regenerate_plan(db, child_id)
