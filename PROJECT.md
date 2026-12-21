@@ -202,7 +202,7 @@ Sessions and activity runs optionally store a caller-scoped start-key hash and a
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/onboarding` | one call: guardian + child + consent (the whole 2–3 min flow) |
-| GET | `/onboarding/options` | area list, school search, grades, languages |
+| GET | `/onboarding/options` | bearer required for all options, school search via trimmed `q` (default minimum 3 characters, maximum 20 results) |
 | PATCH | `/children/{id}` | edit onboarding answers later |
 | POST | `/children/{id}/consent` | update consent |
 | POST | `/children/{id}/teacher-input` | optional, later |
@@ -327,6 +327,7 @@ Record every decision here with its date and reason.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-21 | Authenticate the entire options endpoint. Pending team confirmation, configuration can only tighten the default 3-character minimum and 20-school maximum. | Guardians already sign in before setup. Empty queries must never list guardian-entered schools. |
 | 2026-09-23 | Backend = Python / FastAPI / Postgres | ML/speech is in Python; owner knows Python; OpenAPI contract for Flutter |
 | 2026-09-23 | Rules-based plan engine before ML | Explainable, no training data yet |
 | 2026-09-23 | First vertical: Stars not clouds, then Speak this line | No ML/mic needed to prove the loop; speech is Phase 3 |
@@ -432,6 +433,8 @@ Cost/latency per tutor turn also isn't estimated yet — flagged, not blocking t
 
 ## 13. Current status
 
+Task 5 requires sign-in for onboarding options and limits literal school searches. The Flutter client uses the existing authenticated session for initial options and subsequent searches.
+
 **Phase:** 0 (research) + 1 (backend foundation), in parallel
 **Next up:**
 1. [x] Scaffold repo + docker-compose (Postgres, MinIO)
@@ -463,6 +466,12 @@ Add a newest-first entry after each work session: what was built, files touched,
 - Next:
 - Notes/gotchas:
 ```
+
+### 2026-12-21 (Track A, Task 5)
+- Built authenticated school search with bounded results, literal wildcard handling and Flutter short-query suppression. Manual school entry remains available.
+- Files include backend onboarding API, search policy, settings and real-token tests, Flutter client, onboarding screens and tests, and API contract notes.
+- Review fixes add backend configuration validation, a defensive Flutter display cap and selection clearing on search edits. Screenshot tests use a signed-in, in-memory fixture without OTP or network access.
+- Next steps include confirming the provisional limits and coordinating backend and Flutter rollout. Older clients request options anonymously and will receive 401.
 
 ### 2026-12-15 (PR #1 CI repair)
 

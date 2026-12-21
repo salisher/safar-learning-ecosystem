@@ -10,6 +10,15 @@ class AppConfig {
 
   final String apiBaseUrl;
 
+  static const _configuredSchoolMinimum = int.fromEnvironment(
+    'SCHOOL_SEARCH_MIN_LENGTH',
+    defaultValue: 3,
+  );
+  static const schoolSearchMinLength = _configuredSchoolMinimum < 3
+      ? 3
+      : _configuredSchoolMinimum;
+  static const schoolDisplayLimit = 20;
+
   static const _fromEnvironment = String.fromEnvironment('API_BASE_URL');
   static const _devPort = String.fromEnvironment(
     'API_DEV_PORT',

@@ -1,53 +1,38 @@
 // Screenshots of every onboarding screen in English and Urdu, for layout review:
 //
 //   flutter drive --driver=test_driver/integration_test.dart \
-//     --target=integration_test/onboarding_screenshots_test.dart -d <device> \
-//     --dart-define=API_DEV_PORT=8000
+//     --target=integration_test/onboarding_screenshots_test.dart -d <device>
 //
-// The driver saves them under screenshots/onboarding/ (not committed). Options come
-// from the local backend's GET /onboarding/options; nothing is submitted. The
-// answers shown are test data.
+// The driver saves them under screenshots/onboarding/ (not committed).
+// The signed-in fixture serves all requests in memory, independent of API_BASE_URL.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:safar/api/api_client.dart';
-import 'package:safar/auth/auth_controller.dart';
-import 'package:safar/auth/token_store.dart';
-import 'package:safar/children_controller.dart';
-import 'package:safar/config.dart';
 import 'package:safar/l10n/gen/app_localizations.dart';
 import 'package:safar/locale_controller.dart';
 import 'package:safar/onboarding/onboarding_controller.dart';
-import 'package:safar/onboarding/onboarding_store.dart';
 import 'package:safar/services.dart';
 import 'package:safar/ui/onboarding/onboarding_flow.dart';
+
+import '../test/support/app_harness.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('onboarding screens in en and ur', (tester) async {
-    final api = ApiClient(
-      baseUrl: AppConfig.fromEnvironment().apiBaseUrl,
-      tokenStore: MemoryTokenStore(),
-    );
-    final locale = LocaleController(store: MemoryLanguageStore());
-    final services = Services(
-      api: api,
-      auth: AuthController(api: api, tokenStore: MemoryTokenStore()),
-      locale: locale,
-      queue: null,
-      children: ChildrenController(api: api),
-      onboardingStore: MemoryOnboardingStore(),
-    );
+    final harness = AppHarness(signedIn: true);
+    final services = harness.services;
+    final locale = harness.locale;
     final controller = OnboardingController(
-      api: api,
+      api: harness.api,
       store: services.onboardingStore,
-      userId: 'screenshots',
-      phone: '+923001234567',
+      userId: userId,
+      phone: userPhone,
       forSibling: false,
     );
     await controller.load();
-    expect(controller.options, isNotNull, reason: 'backend reachable');
+    expect(controller.options, isNotNull);
+    expect(harness.http.requests.single.headers['Authorization'], 'Bearer jwt');
 
     await tester.pumpWidget(
       ServicesScope(
@@ -106,5 +91,6 @@ void main() {
         await binding.takeScreenshot('${language.name}_${n}_${steps[i].name}');
       }
     }
+    expect(harness.http.requests.single.path, '/onboarding/options');
   });
 }

@@ -11,6 +11,7 @@ from app.db import get_db
 from app.models import Child, Consent, Guardian, School, User
 from app.onboarding import options
 from app.onboarding.age import age_band
+from app.onboarding.schools import search_schools
 from app.schemas.onboarding import OnboardingIn, OnboardingOut, OptionsOut, SchoolOut
 
 router = APIRouter(tags=["onboarding"])
@@ -19,12 +20,11 @@ router = APIRouter(tags=["onboarding"])
 CONSENT_VERSION = "1.0"
 
 
-@router.get("/onboarding/options", response_model=OptionsOut)
+@router.get(
+    "/onboarding/options", response_model=OptionsOut, dependencies=[Depends(current_principal)]
+)
 def get_options(q: str | None = None, db: Session = Depends(get_db)) -> OptionsOut:
-    stmt = select(School)
-    if q:
-        stmt = stmt.where(School.name.ilike(f"%{q}%"))
-    schools = db.scalars(stmt.order_by(School.name)).all()
+    schools = search_schools(db, q)
     return OptionsOut(
         areas=list(options.AREAS),
         relationships=list(options.RELATIONSHIPS),

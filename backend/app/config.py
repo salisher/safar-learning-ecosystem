@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -14,6 +15,8 @@ class Settings(BaseSettings):
     )
 
     env: str = "development"
+    school_search_min_length: int = Field(default=3, ge=3)
+    school_search_limit: int = Field(default=20, ge=1, le=20)
     database_url: str = "postgresql+psycopg://learning:learning@localhost:5432/learning_ecosystem"
 
     minio_endpoint: str = "localhost:9000"
