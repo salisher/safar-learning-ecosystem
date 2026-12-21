@@ -285,19 +285,17 @@ class ApiClient {
     return _dio.post(path, data: body, options: o);
   });
 
-  /// `GET /onboarding/options` (no sign-in needed). [schoolQuery] filters the school
-  /// list by name.
+  /// Signed-in onboarding options. Schools are returned only for a qualifying query.
   Future<OnboardingOptions> onboardingOptions({String? schoolQuery}) async {
-    try {
-      final q = schoolQuery?.trim();
-      final response = await _dio.get<Map<String, dynamic>>(
+    final q = schoolQuery?.trim();
+    final data = await _authed(
+      (o) => _dio.get(
         '/onboarding/options',
+        options: o,
         queryParameters: {if (q != null && q.isNotEmpty) 'q': q},
-      );
-      return OnboardingOptions.fromJson(response.data ?? const {});
-    } on DioException catch (e) {
-      throw _toApiException(e);
-    }
+      ),
+    );
+    return OnboardingOptions.fromJson(data);
   }
 
   /// `GET /me/children`: the children the signed-in user can see.

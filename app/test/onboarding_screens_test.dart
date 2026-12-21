@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:safar/config.dart';
 import 'package:safar/l10n/gen/app_localizations.dart';
 import 'package:safar/locale_controller.dart';
 import 'package:safar/onboarding/onboarding_controller.dart';
@@ -57,12 +58,24 @@ Future<void> _answerAll(
   await _choose(tester, h, 'choice-school');
   await _next(tester, h);
 
-  await tester.enterText(find.byKey(const Key('school-search')), 'city');
+  final requests = h.http.requests.where(
+    (r) => r.path == '/onboarding/options',
+  );
+  expect(requests.first.headers['Authorization'], 'Bearer jwt');
+  final before = requests.length;
+  final search = find.byKey(const Key('school-search'));
+  await tester.enterText(search, ' ci ');
+  await tester.pump(const Duration(milliseconds: 400));
+  await h.settle(tester);
+  expect(requests.length, before);
+  await tester.enterText(search, ' cit ');
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 10)),
   );
   await tester.pump(const Duration(milliseconds: 400));
   await h.settle(tester);
+  expect(requests.last.query['q'], 'cit');
+  expect(requests.last.headers['Authorization'], 'Bearer jwt');
   await _choose(tester, h, 'school-a1b2c3d4-0000-4000-8000-000000000001');
   await _next(tester, h);
   await _choose(tester, h, 'choice-3');
@@ -77,6 +90,50 @@ Future<void> _answerAll(
 }
 
 void main() {
+  test('the configured school search minimum cannot go below three', () {
+    expect(AppConfig.schoolSearchMinLength, greaterThanOrEqualTo(3));
+  });
+
+  testWidgets('school results are capped and editing clears the selection', (
+    tester,
+  ) async {
+    final h = AppHarness(signedIn: true);
+    await h.pump(tester);
+    final c = _controller(tester);
+    c.update((a) => a.schooling = 'school');
+    c.goTo(OnboardingStep.school);
+    await h.settle(tester);
+    h.http.on(
+      'GET',
+      '/onboarding/options',
+      (_) => FakeResponse(200, {
+        ...optionsJson,
+        'schools': [
+          for (var i = 1; i <= 21; i++)
+            {'id': 's$i', 'name': 'City $i', 'area': 'lahore'},
+        ],
+      }),
+    );
+    final search = find.byKey(const Key('school-search'));
+    await tester.enterText(search, 'City');
+    await tester.pump(const Duration(milliseconds: 400));
+    await h.settle(tester);
+    expect(find.byKey(const Key('school-s20')), findsOneWidget);
+    expect(find.byKey(const Key('school-s21')), findsNothing);
+    await _choose(tester, h, 'school-s1');
+    expect(c.answers.schoolId, 's1');
+    await tester.enterText(search, 'Ci');
+    await h.settle(tester);
+    expect(c.answers.schoolId, isNull);
+    expect(c.answers.schoolName, isEmpty);
+    expect(find.byKey(const Key('school-s1')), findsNothing);
+    await _next(tester, h);
+    expect(c.step, OnboardingStep.school);
+    await _choose(tester, h, 'school-not-listed');
+    expect(c.answers.schoolIsNew, isTrue);
+    expect(c.answers.schoolName, 'Ci');
+  });
+
   testWidgets('first child: every question, then the picker', (tester) async {
     tester.view.physicalSize = const Size(2560, 1600);
     tester.view.devicePixelRatio = 2;

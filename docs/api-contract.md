@@ -9,6 +9,25 @@ Phone-OTP sign-in (`POST /auth/otp/request`, `POST /auth/otp/verify`) returns a 
 - Always send a single in-flight refresh per device; replaying an already-rotated refresh token revokes every refresh token for that user and requires a fresh OTP sign-in.
 - Access tokens are sent in the `Authorization: Bearer <token>` header (never cookies).
 
+## Onboarding options and school search
+
+`GET /onboarding/options` requires an active user's bearer token, including the first
+load without a query. Missing or invalid credentials return 401. The guardian signs
+in before onboarding and can load options before creating a child.
+
+With no `q`, a blank value or fewer than 3 characters after trimming, the response
+is 200 with the usual choices and `schools: []`. Longer queries use case-insensitive
+literal substring matching. Percent signs and underscores are ordinary characters.
+The server orders by name and then ID and returns at most 20 matches. Manual
+school entry remains available through `school_name` on `POST /onboarding`.
+
+Pending team confirmation, `SCHOOL_SEARCH_MIN_LENGTH` must be at least 3 and
+`SCHOOL_SEARCH_LIMIT` must be between 1 and 20 inclusive. Invalid backend settings
+prevent startup. For a stricter minimum, match the Flutter build flag (for example
+`--dart-define=SCHOOL_SEARCH_MIN_LENGTH=4`). Flutter falls back to 3 for invalid or
+lower values, displays at most 20 matches and clears a selected school when the
+guardian edits the search. The server enforces its own limits on every request.
+
 ## Dashboard account and access
 
 The app selects the guardian, teacher, therapist, or admin landing page from authenticated

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
+import '../../config.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../onboarding/onboarding_answers.dart';
 import '../../onboarding/onboarding_controller.dart';
@@ -563,12 +564,6 @@ class _SchoolStepState extends State<_SchoolStep> {
   bool _failed = false;
 
   @override
-  void initState() {
-    super.initState();
-    _results = widget.c.options?.schools;
-  }
-
-  @override
   void dispose() {
     _debounce?.cancel();
     _query.dispose();
@@ -577,6 +572,18 @@ class _SchoolStepState extends State<_SchoolStep> {
 
   void _search(String text) {
     _debounce?.cancel();
+    final c = widget.c;
+    if (c.answers.schoolId != null) {
+      c.update((a) {
+        a.schoolId = null;
+        a.schoolName = '';
+      });
+    }
+    setState(() {
+      _results = null;
+      _failed = false;
+    });
+    if (text.trim().runes.length < AppConfig.schoolSearchMinLength) return;
     _debounce = Timer(const Duration(milliseconds: 300), () async {
       try {
         final options = await widget.c.api.onboardingOptions(schoolQuery: text);
@@ -586,7 +593,7 @@ class _SchoolStepState extends State<_SchoolStep> {
           _failed = false;
         });
       } on ApiException {
-        if (mounted) setState(() => _failed = true);
+        if (mounted && _query.text == text) setState(() => _failed = true);
       }
     });
   }
@@ -620,7 +627,7 @@ class _SchoolStepState extends State<_SchoolStep> {
         ],
       );
     }
-    final results = _results ?? c.options?.schools ?? const [];
+    final results = _results;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -639,10 +646,10 @@ class _SchoolStepState extends State<_SchoolStep> {
         const SizedBox(height: 16),
         if (_failed)
           Text(l10n.errorNoConnection)
-        else if (results.isEmpty)
+        else if (results != null && results.isEmpty)
           Text(l10n.onbSchoolNoResults, key: const Key('school-no-results'))
-        else
-          for (final s in results.take(20))
+        else if (results != null)
+          for (final s in results.take(AppConfig.schoolDisplayLimit))
             ChoiceTile(
               key: Key('school-${s.id}'),
               label: s.name,

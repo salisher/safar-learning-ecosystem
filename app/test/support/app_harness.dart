@@ -136,7 +136,8 @@ class AppHarness {
         final q = (r.query['q'] as String?)?.toLowerCase();
         final schools = [
           for (final s in optionsJson['schools']! as List)
-            if (q == null ||
+            if (q != null &&
+                q.length >= 3 &&
                 (s as Map)['name'].toString().toLowerCase().contains(q))
               s,
         ];
